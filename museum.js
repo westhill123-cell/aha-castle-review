@@ -1,0 +1,25 @@
+// 내 전시관: 직접 해 본 일과 만든 것을 모아, 옛날과 오늘날을 나란히 읽는다
+import {save,ICON} from './core.js';import {shieldOn} from './emblem.js';
+const svg=(b,v='0 0 100 100')=>`<svg viewBox="${v}" aria-hidden="true">${b}</svg>`,ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const crust=(d,m='')=>`<path d="${d}" fill="#c9853b" stroke="#8d5420" stroke-width="4" stroke-linejoin="round"/>${m}`;
+const star=(R,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;return (i?'L':'M')+(50+q*Math.cos(a)).toFixed(1)+' '+(52+q*Math.sin(a)).toFixed(1)}).join('')+'Z';
+const BREAD={round:crust('M10 58a40 30 0 0 1 80 0c0 14-16 20-40 20S10 72 10 58z',ln('M34 44l10 16M50 40l8 18M66 44l6 14','#f0cf94',5)),
+braid:[24,50,76].map(x=>`<ellipse cx="${x}" cy="54" rx="21" ry="17" transform="rotate(-28 ${x} 54)" fill="#c9853b" stroke="#8d5420" stroke-width="4"/>`).join('')+ln('M16 58q8-10 17-11M42 58q8-10 17-11M68 58q8-10 17-11','#f0cf94',4),
+star:crust(star(42,22),ln('M50 24v24M50 52l20-8M50 52l12 20M50 52l-12 20M50 52l-20-8','#f0cf94',4))};
+const two=(d,w)=>ln(d,'#2c2f36',w+5)+ln(d,'#6d7480',w);
+const IRON={shoe:two('M30 82C14 56 18 18 50 18s36 38 20 64',12)+[[28,62],[25,44],[36,29],[72,62],[75,44],[64,29]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#1c1e23"/>`).join(''),hook:two('M62 14c-24-4-30 18-14 30s28 24 12 36-34-2-28-16',9),curl:two('M50 88V56c0-26 34-28 34-6 0 16-20 16-20 4M50 56c0-26-34-28-34-6 0 16 20 16 20 4',8)};
+const mark=()=>`<rect x="6" y="10" width="88" height="80" rx="6" fill="#d9c79c" stroke="#a8925f" stroke-width="4"/>`+(save.mark||[]).map(l=>{const p=v=>22+v*14;return ln(`M${p(l[0])} ${p(l[1])}L${p(l[2])} ${p(l[3])}`,'#4a3823',5)}).join('');
+export const SHOW=[
+{k:'mark',t:'내 석공 표시',a:'석공이 자기 표시를 새긴 돌은 누가 다듬었는지 알 수 있었어요.',b:'오래된 성과 성당에 가면 지금도 돌에 남은 표시를 찾을 수 있어요.'},
+{k:'crane',t:'바퀴 기중기',a:'사람이 커다란 바퀴 안에서 걸어서 무거운 돌을 올렸어요.',b:'공사장 기중기는 엔진이나 전기 모터가 사람 대신 힘을 내요.'},
+{k:'arch',t:'무지개문',a:'나무 받침 위에 돌을 둥글게 쌓고, 다 쌓은 뒤에 받침을 뺐어요.',b:'둥근 모양은 다리와 터널에서도 볼 수 있어요.'},
+{k:'shield',t:'내 문장',a:'방패와 깃발에 그려서 멀리서도 누구인지 알게 했어요.',b:'학교와 축구팀의 상징 그림도 비슷한 일을 해요.'},
+{k:'gate',t:'창살문',a:'성문 위쪽 방에서 줄 감는 통(감개)을 돌려 무거운 문을 올리고 내렸어요.',b:'가게 셔터도 위로 감아올리는 문이에요.'},
+{k:'bread',t:'내가 구운 빵',a:'불을 때서 화덕을 달군 뒤, 재를 긁어내고 빵을 넣었어요.',b:'화덕 피자도 뜨겁게 달군 돌 위에서 구워요.'},
+{k:'forge',t:'내가 두드린 쇠',a:'대장장이가 못과 연장을 하나하나 두드려 만들었어요.',b:'지금은 기계로 많이 만들지만, 손으로 두드리는 대장장이도 있어요.'},
+{k:'knight',t:'기사 훈련',a:'빙글 도는 과녁으로 창 쓰는 연습을 했어요.',b:'이탈리아 아레초에서는 지금도 말을 타고 창으로 과녁을 맞히는 축제를 해요.'},
+{k:'feast',t:'함께 지은 성',a:'석공, 목수, 대장장이가 힘을 모아 여러 해 동안 지었어요.',b:'프랑스 게들롱에는 지금도 옛날 방식으로 성을 짓는 사람들이 있어요.'}];
+export const shown=()=>SHOW.filter(s=>save.done[s.k]).length;
+const art=k=>k==='mark'&&save.mark?svg(mark()):k==='shield'&&save.shield?'<canvas width="200" height="240"></canvas>':k==='bread'&&BREAD[save.bread]?svg(BREAD[save.bread]):k==='forge'&&IRON[save.forge]?svg(IRON[save.forge]):`<i data-i="${k}"></i>`;
+export const html=()=>`<div class="mus">${SHOW.map(s=>save.done[s.k]?`<div data-k="${s.k}"><span class="art">${art(s.k)}</span><b>${s.t}</b><button class="hear" aria-label="${s.t} 소리 내어 읽기"><i data-i="sound"></i></button><p><em>옛날에는</em>${s.a}</p><p><em class="now">오늘날에는</em>${s.b}</p></div>`:`<div class="no"><span class="art"><i data-i="${s.k}"></i></span><b>${s.k==='feast'||s.k==='gate'||s.k==='crane'||s.k==='arch'||s.k==='knight'?s.t:s.t.replace(/^내가? ?/,'')}</b><p>직접 해 보면 전시돼요.</p></div>`).join('')}</div>`;
+export function ready(e,speak){const c=e.querySelector('.mus canvas');if(c)shieldOn(c,save.shield);e.querySelectorAll('.hear').forEach(b=>b.onclick=()=>{const s=SHOW.find(s=>s.k===b.parentNode.dataset.k);speak(`${s.t}. 옛날에는, ${s.a} 오늘날에는, ${s.b}`)})}
