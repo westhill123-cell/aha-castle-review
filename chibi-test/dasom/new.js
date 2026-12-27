@@ -1,23 +1,28 @@
-// 새 다솜이: 몸·머리카락은 원본(면만 줄임), 머리·목은 VRoid 샘플 모델 HairSample_Female(CC0) 기반, 표정은 모두 그림
-import * as T from '../lib/three.module.js';import {makeGirl} from './girl.js';import {script,FRAME} from '../figure.js?v=2';
-const EYE={open:[0,0],half:[.5,0],shut:[0,.25],happy:[.5,.25]},MOUTH={closed:[0,.5],small:[.25,.5],wide:[.5,.5],round:[.75,.5],ee:[0,.625],smile:[.25,.625]};
-const lin=Float32Array.from({length:256},(_,i)=>i<11?i/3294.6:((i/255+.055)/1.055)**2.4),srgb=Float32Array.from({length:256},(_,i)=>i/255);
-function geo(dv,o,n,tab){const f=(k,s)=>new T.BufferAttribute(k,s),p=new Float32Array(n*3),m=new Float32Array(n*3),c=new Float32Array(n*3),j=new Uint16Array(n*4),w=new Float32Array(n*4);
- for(let i=0;i<n;i++,o+=16){for(let q=0;q<3;q++){p[3*i+q]=dv.getInt16(o+q*2,true)/20000;m[3*i+q]=dv.getInt8(o+6+q)/127;c[3*i+q]=tab[dv.getUint8(o+9+q)]}j[4*i]=dv.getUint8(o+12);j[4*i+1]=dv.getUint8(o+13);w[4*i+1]=dv.getUint8(o+14)/255;w[4*i]=1-w[4*i+1]}
- const g=new T.BufferGeometry();for(const[k,a,s]of[['position',p,3],['normal',m,3],['color',c,3],['skinIndex',j,4],['skinWeight',w,4]])g.setAttribute(k,f(a,s));return g}
-// 얼굴 살갗: 정면 투영으로 홍조·눈·입 그림을 덧그린다. 1/.8 은 얼굴 그림 좌표 크기
-function skin(tex,u){const m=new T.MeshStandardMaterial({roughness:.76,metalness:0});Object.assign(tex,{flipY:false,premultiplyAlpha:true,anisotropy:8,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,u,{tFace:{value:tex},uSkin:{value:new T.Vector3(.992,.800,.655)}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 color;varying vec3 vQ;varying float vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=(position-vec3(0.,1.171,0.))/.8;vO=color.r;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform sampler2D tFace;uniform vec3 uSkin;uniform vec2 uEye,uMouth;varying vec3 vQ;varying float vO;
-vec3 lay(vec3 c,vec2 o,vec2 size,vec2 tile,vec2 span){vec2 p=(vec2(vQ.x,-vQ.y)-o)/size;vec4 t=texture2D(tFace,tile+clamp(p,.004,.996)*span);return mix(c,t.rgb+c*(1.-t.a),step(.02,vQ.z));}`).replace('#include <color_fragment>',`vec3 f=lay(uSkin,vec2(-.25),vec2(.5),vec2(0.,.75),vec2(.25));f*=pow(vec3(clamp(vO,.03,1.)),vec3(.12,.26,.32));f=lay(f,vec2(-.178,-.092),vec2(.356,.178),uEye,vec2(.5,.25));f=lay(f,vec2(-.1,.085),vec2(.2,.1),uMouth,vec2(.25,.125));
-diffuseColor.rgb=mix(f/12.92,pow((f+.055)/1.055,vec3(2.4)),step(.04045,f));`).replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*vec3(.195,.145,.115);outgoingLight+=diffuseColor.rgb*.115*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);\n#include <opaque_fragment>')};return m}
+// 새 다솜이: 몸·머리카락은 원본(면만 줄임). 머리는 VRoid 샘플 모델 HairSample_Female(CC0)의 얼굴 조각(코·입술·눈꺼풀·턱)과 표정 모양을 그대로 옮긴 것
+import * as T from '../lib/three.module.js';import {makeGirl} from './girl.js';
+const lin=Float32Array.from({length:256},(_,i)=>i<11?i/3294.6:((i/255+.055)/1.055)**2.4);
+function geo(dv,o,n){const p=new Float32Array(n*3),m=new Float32Array(n*3),c=new Float32Array(n*3),j=new Uint16Array(n*4),w=new Float32Array(n*4);
+ for(let i=0;i<n;i++,o+=16){for(let q=0;q<3;q++){p[3*i+q]=dv.getInt16(o+q*2,true)/20000;m[3*i+q]=dv.getInt8(o+6+q)/127;c[3*i+q]=lin[dv.getUint8(o+9+q)]}j[4*i]=dv.getUint8(o+12);j[4*i+1]=dv.getUint8(o+13);w[4*i+1]=dv.getUint8(o+14)/255;w[4*i]=1-w[4*i+1]}
+ const g=new T.BufferGeometry();for(const[k,a,s]of[['position',p,3],['normal',m,3],['color',c,3],['skinIndex',j,4],['skinWeight',w,4]])g.setAttribute(k,new T.BufferAttribute(a,s));return g}
+// 한글 한 글자 → 입 모양 차례. 홀소리마다 모델이 가진 입 모양(아·이·우·에·오)을 섞고, ㅁㅂㅍ 은 입술을 붙인다
+const M=(a,i,u,e,o)=>({a,i,u,e,o}),A=M(.85,0,0,0,0),EO=M(.38,0,0,0,.42),O=M(0,0,0,0,.85),U=M(0,0,.9,0,0),EU=M(0,.55,0,0,0),I=M(0,.85,0,0,0),AE=M(.15,0,0,.8,0),SHUT=M(0,0,0,0,0);
+const V=[[A],[AE],[I,A],[I,AE],[EO],[AE],[I,EO],[I,AE],[O],[O,A],[O,AE],[O,AE],[I,O],[U],[U,EO],[U,AE],[U,I],[I,U],[EU],[EU,I],[I]];
+export function script(text){const q=[];let e=0;const add=(k,d)=>{e+=d;q.push([k,e])};
+ for(const c of text.normalize()){const n=c.codePointAt(0)-0xac00;if(n<0||n>=11172){add(SHUT,/\s/.test(c)?.05:.26);continue}
+  if([6,7,8,17].includes(Math.floor(n/588)))add(SHUT,.06);const v=V[Math.floor(n/28)%21],end=[16,17,18,26].includes(n%28);if(v[1])add(v[0],.055);add(v.at(-1),(v[1]?.10:.145)-(end?.03:0));if(end)add(SHUT,.06)}add(SHUT,.2);return q}
+const FORCE={a:A,o:O,i:I,e:AE,u:U,eo:EO,'':SHUT};
 // 말하기·깜빡임·웃음의 시간표. 새·이전 다솜이가 함께 쓴다
-export function mind(){const F={cues:[],t:0,blink:1.5,mood:'',wave:0,waveTo:0,walk:0,walkTo:0,force:null,shut:null,say(s){F.cues=script(s);F.t=0},
- step(dt){let k='';if(F.cues.length){F.t+=dt;const i=F.cues.findIndex(q=>q[1]>F.t);if(i>=0){const c=F.cues[i],a=i?F.cues[i-1][1]:0,p=F.cues[i-1]?.[0]??'',nx=F.cues[i+1]?.[0]??'';k=c[0];if(k==='a'&&(F.t-a<.035&&p!=='a'||c[1]-F.t<.04))k='small';else if(!k&&nx&&c[1]-a>.1&&c[1]-F.t<.035)k='small'}else F.cues=[]}
-  F.talking=F.cues.length>0;if(!F.talking&&F.mood)k=F.mood;if(F.force!==null)k=F.force;F.blink-=dt;if(F.blink<-.17)F.blink=1.8+Math.random()*3.2;const s=F.shut??(F.blink<0?(F.blink>-.04||F.blink<-.13?.5:1):0),e=1-Math.exp(-7*dt);
-  F.mouth=FRAME[k];F.eye=s>.75?(k==='smile'?'happy':'shut'):s>.25?'half':'open';F.wave+=(F.waveTo-F.wave)*e;F.walk+=(F.walkTo-F.walk)*e;F.open=(F.open??0)+(({wide:1,round:.8,small:.45,ee:.4}[F.mouth]??0)-(F.open??0))*(1-Math.exp(-28*dt))}};return F}
-export async function load(){const get=async f=>{const r=await fetch(new URL(f,import.meta.url));if(!r.ok)throw Error(f+' '+r.status);return r},[b,tex]=await Promise.all([get('./dasom.bin?v=1').then(r=>r.arrayBuffer()),new T.TextureLoader().loadAsync(new URL('./face.webp?v=1',import.meta.url).href)]);
- const dv=new DataView(b),h=dv.getUint32(0,true),d=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,h)));let o=4+h;const part=([n,f],tab)=>{const g=geo(dv,o,n,tab);o+=n*16;g.setIndex(new T.BufferAttribute(new Uint16Array(b.slice(o,o+f*6)),1));o+=f*6;return g};
- const G=makeGirl(d.rig,part(d.body,lin)),u={uEye:{value:new T.Vector2()},uMouth:{value:new T.Vector2(0,.5)}},face=new T.SkinnedMesh(part(d.head,srgb),skin(tex,u));face.castShadow=face.receiveShadow=true;face.frustumCulled=false;G.group.add(face);face.updateMatrixWorld(true);face.bind(G.mesh.skeleton,new T.Matrix4());
- return{group:G.group,face,tris:d.body[1]+d.head[1],update(t,F){u.uEye.value.set(...EYE[F.eye]);u.uMouth.value.set(...MOUTH[F.mouth]);G.update(t,{talk:F.talking?.45:0,happy:F.mood?1:0,wave:F.wave,walk:F.walk})}}}
+export function mind(){const F={cues:[],t:0,blink:1.5,mood:'',wave:0,waveTo:0,walk:0,walkTo:0,force:null,shut:null,lid:0,joy:0,smile:0,open:0,m:M(0,0,0,0,0),say(s){F.cues=script(s);F.t=0},
+ step(dt){let k=SHUT;if(F.cues.length){F.t+=dt;const c=F.cues.find(q=>q[1]>F.t);if(c)k=c[0];else F.cues=[]}F.talking=F.cues.length>0;if(FORCE[F.force])k=FORCE[F.force];
+  const f=1-Math.exp(-24*dt),e=1-Math.exp(-7*dt),glad=F.mood?1:0;for(const q in F.m)F.m[q]+=(k[q]-F.m[q])*f;F.open=Math.min(1,F.m.a+F.m.o*.8+F.m.i*.4+F.m.e*.6+F.m.u*.3);
+  F.blink-=dt;if(F.blink<-.18)F.blink=1.8+Math.random()*3.2;F.smile+=((F.talking||F.force?0:glad)-F.smile)*e;F.joy+=(glad*(F.talking?0:1)-F.joy)*(1-Math.exp(-12*dt));F.lid=F.shut??(F.blink<0?Math.sin(Math.PI*Math.min(1,-F.blink/.18))**.6:0);
+  F.wave+=(F.waveTo-F.wave)*e;F.walk+=(F.walkTo-F.walk)*e}};return F}
+export async function load(){const get=async f=>{const r=await fetch(new URL(f,import.meta.url));if(!r.ok)throw Error(f+' '+r.status);return r},[b,tex]=await Promise.all([get('./doll.bin?v=3').then(r=>r.arrayBuffer()),new T.TextureLoader().loadAsync(new URL('./doll.webp?v=3',import.meta.url).href)]);
+ const dv=new DataView(b),h=dv.getUint32(0,true),d=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,h)));let o=4+h;const[nb,fb]=d.body,g=geo(dv,o,nb);o+=nb*16;g.setIndex(new T.BufferAttribute(new Uint16Array(b.slice(o,o+fb*6)),1));o+=fb*6;o+=(4-(nb*16+fb*6)%4)%4;const G=makeGirl(d.rig,g);
+ const[n,i0,i1]=d.doll,take=(C,k)=>{const a=new C(b.slice(o,o+k*C.BYTES_PER_ELEMENT));o+=k*C.BYTES_PER_ELEMENT;return a},f3=()=>new T.BufferAttribute(Float32Array.from(take(Int16Array,n*3),v=>v/20000),3),P=f3(),MD=d.morph.map(f3),uv=new T.BufferAttribute(take(Uint16Array,n*2),2,true),I=take(Uint16Array,i0+i1),N=new T.BufferAttribute(Float32Array.from(take(Int8Array,n*3),v=>v/127),3),W=take(Uint8Array,n),j=new Uint16Array(n*4),w=new Float32Array(n*4);
+ for(let i=0;i<n;i++){j[4*i]=d.bone[0];j[4*i+1]=d.bone[1];w[4*i+1]=W[i]/255;w[4*i]=1-w[4*i+1]}
+ Object.assign(tex,{flipY:false,colorSpace:T.SRGBColorSpace,anisotropy:8});const at={position:P,normal:N,uv,skinIndex:new T.BufferAttribute(j,4),skinWeight:new T.BufferAttribute(w,4)};
+ const part=(a,c,m)=>{const q=new T.BufferGeometry();for(const k in at)q.setAttribute(k,at[k]);q.setIndex(new T.BufferAttribute(I.slice(a,a+c),1));q.morphAttributes.position=MD;q.morphTargetsRelative=true;const s=new T.SkinnedMesh(q,m);s.frustumCulled=false;G.group.add(s);s.updateMatrixWorld(true);s.bind(G.mesh.skeleton,new T.Matrix4());return s};
+ const face=part(0,i0,new T.MeshStandardMaterial({map:tex,roughness:.5,emissive:'#fff',emissiveMap:tex,emissiveIntensity:.18})),eyes=part(i0,i1,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-12}));face.castShadow=face.receiveShadow=true;eyes.renderOrder=2;
+ const ix=Object.fromEntries(d.morph.map((k,i)=>[k,i])),set=(k,v)=>{face.morphTargetInfluences[ix[k]]=eyes.morphTargetInfluences[ix[k]]=v};
+ return{group:G.group,face,eyes,tris:fb+(i0+i1)/3,update(t,F){for(const k in F.m)set(k,F.m[k]);set('joy',F.joy);set('close',Math.max(0,F.lid-F.joy));set('happy',F.smile*.75);set('fun',.85*(1-F.smile)*(1-F.open*.6));G.update(t,{talk:F.talking?.45:0,happy:F.mood?1:0,wave:F.wave,walk:F.walk})}}}
