@@ -14,11 +14,11 @@ export const SHOW=[
 {k:'crane',t:'바퀴 기중기',a:'사람이 커다란 바퀴 안에서 걸어서 무거운 돌을 올렸어요.',b:'공사장 기중기는 엔진이나 전기 모터가 사람 대신 힘을 내요.'},
 {k:'arch',t:'무지개문',a:'나무 받침 위에 돌을 둥글게 쌓고, 다 쌓은 뒤에 받침을 뺐어요.',b:'둥근 모양은 다리와 터널에서도 볼 수 있어요.'},
 {k:'shield',t:'내 문장',a:'방패와 깃발에 그려서 멀리서도 누구인지 알게 했어요.',b:'학교와 축구팀의 상징 그림도 비슷한 일을 해요.'},
-{k:'gate',t:'창살문',a:'성문 위쪽 방에서 줄 감는 통(감개)을 돌려 무거운 문을 올리고 내렸어요.',b:'가게 셔터도 위로 감아올리는 문이에요.'},
+{k:'gate',t:'창살문',a:'성문 위쪽 방에서 줄 감는 <span class="nb">통(감개)을</span> 돌려 무거운 문을 올리고 내렸어요.',b:'가게 셔터도 위로 감아올리는 문이에요.'},
 {k:'bread',t:'내가 구운 빵',a:'불을 때서 화덕을 달군 뒤, 재를 긁어내고 빵을 넣었어요.',b:'화덕 피자도 뜨겁게 달군 돌 위에서 구워요.'},
 {k:'forge',t:'내가 두드린 쇠',a:'대장장이가 못과 연장을 하나하나 두드려 만들었어요.',b:'지금은 기계로 많이 만들지만, 손으로 두드리는 대장장이도 있어요.'},
 {k:'knight',t:'기사 훈련',a:'빙글 도는 과녁으로 창 쓰는 연습을 했어요.',b:'이탈리아 아레초에서는 지금도 말을 타고 창으로 과녁을 맞히는 축제를 해요.'},
-{k:'feast',t:'함께 지은 성',a:'석공, 목수, 대장장이가 힘을 모아 여러 해 동안 지었어요.',b:'프랑스 게들롱에는 지금도 옛날 방식으로 성을 짓는 사람들이 있어요.'}];
+{k:'feast',t:'함께 지은 성',a:'석공, 목수, 대장장이가 힘을 모아 여러 해 동안 지었어요.',b:'프랑스 게들롱에서는 1997년부터 옛날 방법으로 진짜 성을 짓고 있어요. 1283년에 짓기 시작한 영국 콘위 성은 지금도 가 볼 수 있어요.'}];
 export const shown=()=>SHOW.filter(s=>save.done[s.k]).length;
 const art=k=>k==='mark'&&save.mark?svg(mark()):k==='shield'&&save.shield?'<canvas width="200" height="240"></canvas>':k==='bread'&&BREAD[save.bread]?svg(BREAD[save.bread]):k==='forge'&&IRON[save.forge]?svg(IRON[save.forge]):`<i data-i="${k}"></i>`;
 export const html=()=>`<div class="mus">${SHOW.map(s=>save.done[s.k]?`<div data-k="${s.k}"><span class="art">${art(s.k)}</span><b>${s.t}</b><button class="hear" aria-label="${s.t} 소리 내어 읽기"><i data-i="sound"></i></button><p><em>옛날에는</em>${s.a}</p><p><em class="now">오늘날에는</em>${s.b}</p></div>`:`<div class="no"><span class="art"><i data-i="${s.k}"></i></span><b>${s.k==='feast'||s.k==='gate'||s.k==='crane'||s.k==='arch'||s.k==='knight'?s.t:s.t.replace(/^내가? ?/,'')}</b><p>직접 해 보면 전시돼요.</p></div>`).join('')}</div>`;

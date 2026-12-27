@@ -12,7 +12,12 @@
 <div id="toast" hidden role="status"></div><div id="sheet" hidden></div>
 <div id="intro"><div id="title"><p class="eye">아하월드 · 1240년 무렵 서유럽</p><h1>성을 짓는 마을</h1><p id="lead">돌을 다듬고, 올리고, 쌓아서<br>마지막 탑을 함께 완성해요.</p><div class="load"><div id="bar"></div></div><div id="go" hidden></div><p id="note">상상으로 꾸민 마을이에요. 도구와 일하는 방법은 옛 기록과 그림을 바탕으로 했어요.</p></div></div>
 <noscript>이 체험은 자바스크립트가 켜져 있어야 열려요.</noscript><script>
-// 연결이 끊겨 파일을 못 받으면 멈춘 채로 두지 않고 다시 열기 단추를 보여 준다
-(function(){var shown=false;function bad(){if(shown||window.__ready)return;shown=true;var g=document.getElementById('go');document.getElementById('lead').innerHTML='DecompressionStream' in window?'마을을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.':'이 기기는 프로그램이 오래되어 마을을 열 수 없어요.<br>어른에게 기기 업데이트를 부탁해 주세요.';g.hidden=false;g.innerHTML='<button class="main" data-k="reload">다시 열기</button>';g.firstChild.onclick=function(){location.reload()}}
-addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT'||e.message&&!window.__s)bad()},true);addEventListener('unhandledrejection',function(){if(!window.__s)bad()});setTimeout(function(){if(!window.__s)document.getElementById('note').textContent='조금만 더 기다려 주세요. 돌과 나무를 옮기고 있어요.'},15000)})();
+// 마을을 못 열면 멈춘 채로 두지 않고, 까닭에 맞는 안내와 다시 열기 단추를 보여 준다. 실제 오류는 console.error로 남긴다
+(function(){var shown=false,SAY={
+ no3d:'이 기기에서는 3D 그림을 켤 수 없어요.<br>어른에게 브라우저 설정을 부탁해 주세요.',
+ file:'마을 파일을 받지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.',
+ old:'이 기기는 프로그램이 오래되어 마을을 열 수 없어요.<br>어른에게 기기 업데이트를 부탁해 주세요.',
+ etc:'마을을 여는 중에 문제가 생겼어요.<br>다시 열어 보고, 또 안 되면 어른에게 알려 주세요.'};
+function bad(why,err){if(window.__ready)return;why=why==='no3d'?why:!('DecompressionStream' in window)?'old':why||'etc';console.error('[성을 짓는 마을] 열지 못함 · 까닭 '+why,err);if(shown)return;shown=true;var g=document.getElementById('go');document.getElementById('lead').innerHTML=SAY[why];document.querySelector('.load').hidden=true;document.getElementById('title').setAttribute('data-why',why);g.hidden=false;g.innerHTML='<button class="main" data-k="reload">다시 열기</button>';g.firstChild.onclick=function(){location.reload()}}
+addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT')bad('file',e.target.src);else if(e.message&&!window.__s){var x=e.error||window.__why||e.message;bad(x.why,x)}},true);addEventListener('unhandledrejection',function(e){if(!window.__s){var x=e.reason||window.__why;bad(x&&x.why,x)}});setTimeout(function(){if(!window.__s&&!shown)document.getElementById('note').textContent='조금만 더 기다려 주세요. 돌과 나무를 옮기고 있어요.'},15000)})();
 </script><script type="module" src="main.js"></script></body></html>
