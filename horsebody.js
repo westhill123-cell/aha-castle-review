@@ -1,8 +1,8 @@
 // 말의 몸: 다듬은 모형과 뼈 동작(horse.bin)을 읽어 걷기와 달리기를 섞어 움직인다
 // 바탕 모형: Quaternius "Animated Animals"(CC0). 털빛, 갈기, 눈, 마구는 이 마을에 맞춰 새로 만들었다
-import {T,scene,newMat,shade,Q} from './engine.js';
-const H=await fetch('horse.json').then(r=>{if(!r.ok)throw Error('horse.json '+r.status);return r.json()});
-const B=await fetch('horse.bin').then(r=>{if(!r.ok)throw Error('horse.bin '+r.status);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()});
+import {T,scene,newMat,shade,Q,get} from './engine.js';
+const H=await get('horse.json',r=>r.json());
+const B=await get('horse.bin',r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 export const DATA=H;
 const at=(k,A)=>new A(B,...H.at[k]);
 function geo(){const g=new T.BufferGeometry(),p=at('p',Uint16Array),P=new Float32Array(p.length);for(let i=0;i<P.length;i++)P[i]=p[i]/65535*H.s+H.lo[i%3];const s=(k,a,n,z)=>g.setAttribute(k,new T.BufferAttribute(a,n,z));

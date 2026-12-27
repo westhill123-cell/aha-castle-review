@@ -9,6 +9,8 @@ export const Qname=qs.get('q')||saved||(weak?'low':'high');
 export const Q=Qname==='high'?{msaa:4,dpr:1.5,shadow:4096,every:2,grass:1,aniso:8}:{msaa:2,dpr:1,shadow:2048,every:4,grass:.45,aniso:2,half:true};
 // 못 켠 까닭을 갈라 둔다: no3d = 3D를 켤 수 없음, file = 파일을 못 받음. 안내 문구는 index.html이 고른다
 const because=(why,e)=>{const x=e instanceof Error?e:Error(String(e));x.why=why;window.__why=x;return x};
+// 망이 잠깐 끊기면 0.5초, 1초, 2초 쉬고 다시 받는다
+export const get=async(u,f)=>{for(let i=0;;i++)try{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return await f(r)}catch(e){if(i>2)throw because('file',e);await new Promise(k=>setTimeout(k,500*2**i))}};
 export const cv=document.getElementById('c'),R=(()=>{let g=null;const c=document.createElement('canvas');
  try{g=c.getContext('webgl2')||c.getContext('webgl')}catch(e){throw because('no3d',e)}
  if(!g)throw because('no3d',Error('이 브라우저는 webgl2도 webgl도 내주지 않음'));
@@ -17,11 +19,11 @@ export const cv=document.getElementById('c'),R=(()=>{let g=null;const c=document
 // 태블릿이 그래픽 메모리를 거둬 가면 다시 연다(진행은 저장돼 있다). 30초 안에 되풀이하지 않는다
 let lost=false;cv.addEventListener('webglcontextlost',()=>{if(lost)return;lost=true;const K='aha_castle_lost',go=()=>{if(document.hidden){document.addEventListener('visibilitychange',go,{once:true});return}let t=0;try{t=+sessionStorage.getItem(K)||0}catch{}setTimeout(()=>{try{sessionStorage.setItem(K,Date.now())}catch{}location.reload()},800+Math.max(0,t+3e4-Date.now()))};go()});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.NoToneMapping;R.info.autoReset=false;R.localClippingEnabled=true;
-export const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1.6,.08,420),time={value:0};const L0=new T.TextureLoader(),TX={n:0,end:0},L={load(u,f){TX.n++;const fin=()=>TX.end++;return L0.load(u,t=>{f&&f(t);fin()},undefined,()=>{console.error('그림 못 불러옴',u);fin()})}};
+export const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1.6,.08,420),time={value:0};const L0=new T.TextureLoader(),TX={n:0,end:0},L={load(u,f){TX.n++;const fin=()=>TX.end++;const t=L0.load(u,()=>{f&&f(t);fin()},undefined,()=>again(0)),again=i=>{if(i>2){console.error('그림 못 불러옴',u);return fin()}setTimeout(()=>new T.ImageLoader().load(u,m=>{t.image=m;t.needsUpdate=true;f&&f(t);fin()},undefined,()=>again(i+1)),500*2**i)};return t}};
 // ---- 불러오기
 const bar=f=>{const b=document.getElementById('bar');if(b)b.style.width=Math.round(f*100)+'%'};
-async function raw(){const r=await fetch('scene.bin'),len=+r.headers.get('content-length')||1.05e7;if(!r.ok)throw Error('scene.bin '+r.status);let n=0;const c=new TransformStream({transform(k,o){n+=k.byteLength;bar(.85*Math.min(1,n/len));o.enqueue(k)}});return new Uint8Array(await new Response(r.body.pipeThrough(c).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
-export const M=await fetch('scene.json').then(r=>{if(!r.ok)throw Error('scene.json '+r.status);return r.json()}).catch(e=>{throw because('file',e)});const buf=await raw().catch(e=>{throw because('file',e)});
+const raw=()=>get('scene.bin',async r=>{const len=+r.headers.get('content-length')||1.05e7;let n=0;const c=new TransformStream({transform(k,o){n+=k.byteLength;bar(.85*Math.min(1,n/len));o.enqueue(k)}});return new Uint8Array(await new Response(r.body.pipeThrough(c).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())});
+export const M=await get('scene.json',r=>r.json()),buf=await raw();
 function dec(o,n,c,k){const a=k===1?new Uint8Array(n*c):new Uint16Array(n*c);for(let j=0;j<c;j++){let v=0;const p=o+j*k*n;if(k===1)for(let i=0;i<n;i++)a[i*c+j]=v=(v+buf[p+i])&255;else for(let i=0;i<n;i++)a[i*c+j]=v=(v+buf[p+i]+(buf[p+n+i]<<8))&65535}return a}
 function pad(a,n,c,A=Uint8Array,fill=255){const b=new A(n*4);for(let i=0;i<n;i++){for(let j=0;j<c;j++)b[i*4+j]=a[i*c+j];if(c<4)b[i*4+3]=fill}return b}
 // 같은 그림은 그래픽 메모리에 한 번만 올린다. 가벼운 모드는 절반 크기를 쓴다

@@ -1,9 +1,9 @@
 // 말옷: 내 문장으로 천을 물들이고, 도장을 찍고, 테두리를 꿰매 말에게 입힌다
 // 1230년대부터 기사 도장에 문장을 넣은 말옷이 나타난다(앞자락과 뒷자락, 양쪽에 같은 무늬)
-import {T,cam,newMat,mk,Q} from './engine.js';
+import {T,cam,newMat,mk,Q,get} from './engine.js';
 import {COL,CH,DEF,charge} from './emblem.js';import {S} from './sound.js';
 import {el,save,tween,ease,cine} from './core.js';
-const B=await fetch('horsecloth.bin').then(r=>{if(!r.ok)throw Error('horsecloth.bin '+r.status);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}),nh=new DataView(B).getUint32(0,true),M=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,nh))),at=(k,A)=>new A(B.slice(4+nh+M.at[k][0],4+nh+M.at[k][0]+M.at[k][1]*A.BYTES_PER_ELEMENT));
+const B=await get('horsecloth.bin',r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),nh=new DataView(B).getUint32(0,true),M=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,nh))),at=(k,A)=>new A(B.slice(4+nh+M.at[k][0],4+nh+M.at[k][0]+M.at[k][1]*A.BYTES_PER_ELEMENT));
 const FR=M.fr,TALL=M.tall,WD=M.w,CW=1152,CHH=616,PX=CW/(WD[0]+WD[1]),P=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),LINEN='#eadfc4';
 export const canvas=document.createElement('canvas');canvas.width=CW;canvas.height=CHH;const X=canvas.getContext('2d',{willReadFrequently:false}),map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=Q.aniso;
 const mat=newMat('mine');mat.map=map;

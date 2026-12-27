@@ -64,7 +64,7 @@ function adapt(ms){if(still||qs.has('fix')||document.hidden)return;acc+=ms;if(++
 function tick(ms){const raw=ms-last,dt=Math.min(.05,raw/1000);last=ms;time.value=still?2.4:ms/1000;const t=time.value;if(raw<400)adapt(raw);
  X.setBlock(t);move(dt);eye(dt);stepCore(dt,t);guide(t,dt);dog(dt);stepAll(dt,t,me);stepTown(dt,t,me);stepSound(dt);if(f%6===0){if(X.party()&&!busy){const px=me.x,pz=me.z+32,d=Math.hypot(px,pz);if(d>26||d>14&&(Math.sin(me.yaw)*px+Math.cos(me.yaw)*pz)/d<.1)X.partyHome()}scan();zoneStep()}
  if(me.moved-st>.82){st=me.moved;S.step()}
- cam.getWorldDirection(dir);const l=Math.hypot(dir.x,dir.z)||1;aim.set(cam.position.x+dir.x/l*12,floor(me.x,me.z,me.fy),cam.position.z+dir.z/l*12);aimSun(aim);R.shadowMap.needsUpdate=f<3||!!me.ride||f%Q.every===0;R.info.reset();draw();f++;if(f===4)window.__ready=true;requestAnimationFrame(tick)}
+ cam.getWorldDirection(dir);const l=Math.hypot(dir.x,dir.z)||1;aim.set(cam.position.x+dir.x/l*12,floor(me.x,me.z,me.fy),cam.position.z+dir.z/l*12);aimSun(aim);R.shadowMap.needsUpdate=f<3||!!me.ride||f%Q.every===0;R.info.reset();draw();f++;if(f>3&&window.__s)window.__ready=true;requestAnimationFrame(tick)}
 // ---- 첫 화면
 await texReady;place(0,3.2,0);
 const VIEW={main:[0,1.5,0,.05],crane:[2.2,-6.2,-.75,.22],arch:[-5.2,-10.8,.62,.12],gate:[0,-17,0,.2],court:[0,-27.5,.1,-.02],oven:[-2.6,-28.2,.72,.0],well:[1.8,-29.0,-.9,-.05],tower:[3.0,-13.5,-.3,.55],hall:[13.3,-35.4,-1.6,.02,.4],wall:[-27.6,-31.6,.8,.02,6.1],siege:[-19.6,-36.2,.95,.05],south:[0,-4,3.14,.03],studio:[-2.6,-3.6,.6,.02],bench:[1.6,-3.2,-.75,-.05],back:[0,-35,3.14,.1],yard:[7.0,6.2,-.75,.05],lane:[10.05,7.0,-.08,.02],tent:[9.6,.8,-2.35,.05],forge:[-4.45,-17.75,.88,-.02],forge2:[-5.3,-18.35,.80,-.22]};
