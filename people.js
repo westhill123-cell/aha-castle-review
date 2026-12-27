@@ -1,6 +1,6 @@
 // 사람과 동물: 뼈대, 자세, 걷기, 눈 깜빡임, 말하기
 import {T,scene,cam,M,geom,newMat,ground,shade,Qname} from './engine.js';
-import {portrait} from './mouth.js';
+import {portrait} from './mouth.js';import {floor} from './floor.js';
 const LD=Qname==='high'?[11,28]:[7,18];   // 가까이·중간·멀리에서 쓸 모형을 나누는 거리(m)
 const G={};   // 형상은 한 번만 풀어 여러 명이 함께 쓴다
 // 한 사람의 여러 조각을 하나로 합쳐 한 번에 그린다. 조각의 질감 번호는 tint 의 넷째 칸에 적는다
@@ -22,7 +22,7 @@ constructor(model,o={}){
  this.J=C.J;this.ph=Math.random()*9;this.blink=1+Math.random()*3;this.talk=0;this.act=o.act||'idle';this.path=o.path;this.pi=0;this.wait=0;this.spd=o.spd||.9;this.r=o.r??(this.human?.34:.4);this.solid=o.solid!==false;this.look=0;this.lit=o.lit||0;this.vis=true;this.lod=0;
  if(this.human)this.faceRig=portrait(this);
  this.put(o.x||0,o.z||0,o.yaw||0,o.y);scene.add(this.root);list.push(this)}
-put(x,z,yaw,y){this.x=x;this.z=z;this.y=y;if(yaw!==undefined)this.yaw=yaw;this.root.position.set(x,y??ground(x,z),z);this.root.rotation.y=this.yaw;const l=Math.max(shade(x,z),this.lit||0);for(const m of this.mats)m.userData.L.value=l}
+put(x,z,yaw,y){this.x=x;this.z=z;this.y=y;if(yaw!==undefined)this.yaw=yaw;this.root.position.set(x,y??floor(x,z,Math.max(.3,this.root.position.y)),z);this.root.rotation.y=this.yaw;const l=Math.max(shade(x,z),this.lit||0);for(const m of this.mats)m.userData.L.value=l}
 face(x,z){this.want=Math.atan2(x-this.x,z-this.z)}
 remove(){scene.remove(this.root);list.splice(list.indexOf(this),1)}
 // 손 위치(세계 좌표)
@@ -30,18 +30,18 @@ hand(right=true,out=new T.Vector3()){const e=this.b[right?4:6];return e.localToW
 step(dt,t,me){
  const B=this.b,h=this.human,near=me?Math.hypot(me.x-this.x,me.z-this.z):99;let moving=false,v=this.spd;
  const cd=cam.position.distanceTo(this.root.position)*cam.fov/58;this.lod=cd>LD[1]?2:cd>LD[0]?1:0;
- if(near>46&&!this.o.always){this.root.visible=false;if(!this.path)return}else this.root.visible=this.vis;
+ if(near>(this.o.far||46)&&!this.o.always){this.root.visible=false;if(!this.path)return}else this.root.visible=this.vis;
  if(this.goal){const g=this.goal,dx=g[0]-this.x,dz=g[1]-this.z,d=Math.hypot(dx,dz);if(d>.12){moving=true;v=g[2]||this.spd;const k=Math.min(d,v*dt);this.want=Math.atan2(dx,dz);this.put(this.x+dx/d*k,this.z+dz/d*k)}else{const f=this.arrive;this.goal=null;this.arrive=null;if(g[3]!==undefined)this.want=g[3];f&&f()}}
  else if(this.path&&!(this.talk>0)&&!(near<1.15&&this.solid)){if(this.wait>0)this.wait-=dt;else{for(let i=0;i<this.path.length&&gate.shut&&(this.z>gate.z)!==(this.path[this.pi][1]>gate.z);i++)this.pi=(this.pi+1)%this.path.length;   // 창살문이 닫혀 있으면 같은 쪽에서만 걷는다
  const g=this.path[this.pi],dx=g[0]-this.x,dz=g[1]-this.z,d=Math.hypot(dx,dz);if(d<.1){this.pi=(this.pi+1)%this.path.length;this.wait=g[2]||0;if(g[3]!==undefined)this.want=g[3]}else{moving=true;const k=Math.min(d,v*dt);this.want=Math.atan2(dx,dz);this.put(this.x+dx/d*k,this.z+dz/d*k)}}}
- else if(this.busy){moving=this.mv>.05;v=this.mv||0} else if(me&&this.o.greet!==false&&(near<2.6||this.talk>0)&&!this.busy){this.face(me.x,me.z)}else if(this.o.yaw!==undefined&&!this.path&&!this.goal&&!this.free)this.want=this.o.yaw;
+ else if(this.busy){moving=Math.abs(this.mv||0)>.05;v=this.mv||0} else if(me&&this.o.greet!==false&&(near<2.6||this.talk>0)&&!this.busy){this.face(me.x,me.z)}else if(this.o.yaw!==undefined&&!this.path&&!this.goal&&!this.free)this.want=this.o.yaw;
  if(this.want!==undefined){let d=((this.want-this.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;this.yaw+=d*Math.min(1,dt*(moving?7:4));this.root.rotation.y=this.yaw}
  this.moving=moving;if(!this.root.visible)return;
  this.ph+=dt*(moving?v*(h?5.6/this.s:9/Math.max(.5,this.o.leg||1)):0);this.go=(this.go||0)+((moving?1:0)-(this.go||0))*Math.min(1,dt*7);
  const s=Math.sin(this.ph),c=Math.cos(this.ph),g=this.go,br=Math.sin(t*1.9+this.o.x*3);
  this.blink-=dt;if(this.blink<-.13)this.blink=1.4+Math.random()*3.6;const eye=this.blink<0?.08:1;this.talk=Math.max(0,this.talk-dt);
  if(h){
-  const A=this.act,run=Math.min(1.25,v/1.0);let r3=0,r4=0,r5=0,r6=0,z3=0,z5=0,lean=0,bob=0,hx=0,hy=0,hz=0,tw=0;
+  const A=this.act,run=Math.min(1.25,Math.abs(v));let r3=0,r4=0,r5=0,r6=0,z3=0,z5=0,lean=0,bob=0,hx=0,hy=0,hz=0,tw=0;
   if(this.talk>0){r5=-.35-.25*Math.sin(t*3.1);r6=-.55-.3*Math.sin(t*4.3);z5=.12;hx=.05*Math.sin(t*5);hz=.05*Math.sin(t*2.3)}
   else if(A==='hammer'&&!moving){const q=(t*1.5+this.o.x)%1,u=q<.62?q/.62:1-(q-.62)/.38;r3=-.25-.75*u*u;r4=-.35-.35*u;lean=.10+.03*u;hx=.16}
   else if(A==='chop'&&!moving){const q=(t*.75)%1,u=q<.7?Math.sin(q/.7*Math.PI/2):1-(q-.7)/.3;r3=-.35-1.5*u;r4=-.35-.3*u;r5=-.45-1.1*u;r6=-.5;lean=.22-.20*u;hx=.12}

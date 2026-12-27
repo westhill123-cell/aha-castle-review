@@ -58,4 +58,20 @@ body:has(#talk:not([hidden])) :is(#keys,#stick,#toast:not(.star)){visibility:hid
 @media(max-width:560px) and (min-height:621px){#panel:not(:has(.side)) .bar{top:84px;margin:0;width:max-content;max-width:92vw;font-size:19px;padding:10px 16px}.gatev{width:272px;right:12px;top:176px;display:grid;grid-template-columns:84px 1fr;column-gap:10px;align-items:center}.gatev>b{grid-area:2/1}.gatev>ul{grid-area:1/2/3/3;margin:0;padding:0;border:0}.gatev li{grid-template-columns:36px 1fr;font-size:14px}.gatev li b{font-size:15px}.gauge[style*="bottom:140px"]{bottom:216px!important}.gauge:not([style]){top:176px;bottom:216px;width:84px;right:16px}.gauge:not([style]) span{right:94px}}
 @media(min-width:561px) and (max-width:1000px) and (min-height:621px){.gatev{top:190px}}
 @media(max-width:380px){.foot{gap:8px}.foot button{padding-inline:14px;font-size:18px}}
+.aim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pips{display:flex;gap:10px;justify-content:center;margin-top:8px}.pips i{width:20px;height:20px;border-radius:50%;border:3px solid #8a5a2c;background:#fffaf0}.pips i.on{background:#ffb81f}.foot button.let{min-width:74px;min-height:74px;font:700 40px Georgia,'Times New Roman',serif}.foot button .ink{display:inline-block;width:26px;height:26px;border-radius:50%;margin-right:8px;vertical-align:-4px;border:2px solid #0003}.foot button.sel{border-color:#bf8417;background:#ffe9b0}.mus .art img{width:92%;height:92%;object-fit:contain;border-radius:4px}
 .grip{position:absolute;inset:0;touch-action:none;cursor:grab}.grip:active{cursor:grabbing}.ghand{position:absolute;left:0;top:0;pointer-events:none;filter:drop-shadow(0 3px 5px #0008)}.foot button.help{min-height:62px;font-size:19px;background:#fffaf0;color:#4a3823}
+
+/* 가로 휴대폰: 손동작 중에는 단추를 오른쪽 아래로, 안내를 한 줄로 */
+@media(max-height:520px) and (orientation:landscape){#panel:has(.grip) .foot{left:auto;right:max(18px,env(safe-area-inset-right));bottom:18px;transform:none;flex-direction:column;align-items:stretch}#panel:has(.grip):not(:has(.gatev)) .bar{max-width:calc(100vw - 300px);width:max-content;font-size:18px;padding:9px 16px}}
+
+/* 안내 띠의 강조 글자는 기울이지 않고 굵은 노랑 */
+.bar i,.bar em{font-style:normal;font-weight:800;color:#ffd75e}
+/* 투석기: 바닥의 돌을 단추가 가리지 않게 */
+@media(min-width:561px){#panel:has(.grip[data-k=stone]) .foot{left:auto;right:28px;transform:none}}
+@media(max-width:560px){#panel:has(.grip[data-k=stone]) .foot{left:auto;right:14px;bottom:16px;transform:none}}
+
+/* 조준 동그라미·횟수 점은 손가락을 막지 않는다 */
+#panel>.aim,#panel>.pips,#panel .aim *{pointer-events:none!important}
+/* 조준 고리는 커져도 선 굵기가 그대로다 */
+#panel .aim *{vector-effect:non-scaling-stroke}
+#panel>.bar,#panel>.foot,#panel>.quit{z-index:2}

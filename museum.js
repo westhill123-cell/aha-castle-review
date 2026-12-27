@@ -18,8 +18,16 @@ export const SHOW=[
 {k:'bread',t:'내가 구운 빵',a:'불을 때서 화덕을 달군 뒤, 재를 긁어내고 빵을 넣었어요.',b:'화덕 피자도 뜨겁게 달군 돌 위에서 구워요.'},
 {k:'forge',t:'내가 두드린 쇠',a:'대장장이가 못과 연장을 하나하나 두드려 만들었어요.',b:'지금은 기계로 많이 만들지만, 손으로 두드리는 대장장이도 있어요.'},
 {k:'knight',t:'기사 훈련',a:'빙글 도는 과녁으로 창 쓰는 연습을 했어요.',b:'이탈리아 아레초에서는 지금도 말을 타고 창으로 과녁을 맞히는 축제를 해요.'},
-{k:'feast',t:'함께 지은 성',a:'석공, 목수, 대장장이가 힘을 모아 여러 해 동안 지었어요.',b:'프랑스 게들롱에서는 1997년부터 옛날 방법으로 진짜 성을 짓고 있어요. 1283년에 짓기 시작한 영국 콘위 성은 지금도 가 볼 수 있어요.'}];
+{k:'feast',t:'함께 지은 성',a:'석공, 목수, 대장장이가 힘을 모아 여러 해 동안 지었어요.',b:'프랑스 게들롱에서는 1997년부터 옛날 방법으로 진짜 성을 짓고 있어요. 1283년에 짓기 시작한 영국 콘위 성은 지금도 가 볼 수 있어요.'},
+{k:'bow',t:'성벽 위 활쏘기',a:'파수꾼은 성벽 위에서 먼 곳을 살피고, 활로 성을 지켰어요.',b:'활쏘기는 올림픽 경기인 양궁으로 이어지고 있어요.'},
+{k:'bell',t:'망루의 종',a:'시계가 드물던 때라, 종소리로 시간과 위험을 알렸어요.',b:'휴대 전화의 재난 알림도 한꺼번에 많은 사람에게 소식을 알려요.'},
+{k:'harp',t:'음유 시인의 하프',a:'노래하는 사람들이 성을 다니며 옛이야기와 소식을 전했어요.',b:'기타도 줄을 짧게 누르면 높은 소리가 나요.'},
+{k:'quill',t:'내가 꾸민 첫 글자',a:'깃털 펜으로 한 글자씩 베꼈고, 첫 글자는 그림처럼 꾸몄어요.',b:'수백 년 전 양피지 책을 지금도 도서관과 박물관에서 볼 수 있어요.'},
+{k:'morris',t:'세 줄 놀이',a:'돌이나 나무에 줄을 긋고 말을 놓으며 놀았어요.',b:'우리나라의 고누도 판에 줄을 긋고 말을 움직이는 놀이예요.'},
+{k:'loom',t:'내 문장 벽걸이',a:'차가운 돌벽에 천을 걸어 바람을 막고 방을 꾸몄어요.',b:'지금도 많은 옷감을 세로 실과 가로 실을 엇갈려 짜요. 기계가 아주 빠르게 해 주지요.'},
+{k:'treb',t:'투석기',a:'무거운 추가 떨어지는 힘으로 긴 팔을 돌려 돌을 던졌어요.',b:'시소도 투석기처럼 받침점에 걸친 막대가 움직이는 지렛대예요.'},
+{k:'cannon',t:'성벽을 바꾼 대포',a:'이 성보다 200년쯤 뒤, 대포가 널리 쓰이면서 높은 성벽이 힘을 잃었어요.',b:'네덜란드 나르던에는 대포에 맞서 낮고 두껍게 쌓은 별 모양 성벽이 남아 있어요.'}];
 export const shown=()=>SHOW.filter(s=>save.done[s.k]).length;
-const art=k=>k==='mark'&&save.mark?svg(mark()):k==='shield'&&save.shield?'<canvas width="200" height="240"></canvas>':k==='bread'&&BREAD[save.bread]?svg(BREAD[save.bread]):k==='forge'&&IRON[save.forge]?svg(IRON[save.forge]):`<i data-i="${k}"></i>`;
-export const html=()=>`<div class="mus">${SHOW.map(s=>save.done[s.k]?`<div data-k="${s.k}"><span class="art">${art(s.k)}</span><b>${s.t}</b><button class="hear" aria-label="${s.t} 소리 내어 읽기"><i data-i="sound"></i></button><p><em>옛날에는</em>${s.a}</p><p><em class="now">오늘날에는</em>${s.b}</p></div>`:`<div class="no"><span class="art"><i data-i="${s.k}"></i></span><b>${s.k==='feast'||s.k==='gate'||s.k==='crane'||s.k==='arch'||s.k==='knight'?s.t:s.t.replace(/^내가? ?/,'')}</b><p>직접 해 보면 전시돼요.</p></div>`).join('')}</div>`;
+const art=k=>k==='mark'&&save.mark?svg(mark()):k==='shield'&&save.shield?'<canvas width="200" height="240"></canvas>':k==='bread'&&BREAD[save.bread]?svg(BREAD[save.bread]):k==='forge'&&IRON[save.forge]?svg(IRON[save.forge]):k==='quill'&&save.page?`<img src="${save.page}" alt="내가 꾸민 글자">`:`<i data-i="${k}"></i>`;
+export const html=()=>`<div class="mus">${SHOW.map(s=>save.done[s.k]?`<div data-k="${s.k}"><span class="art">${art(s.k)}</span><b>${s.t}</b><button class="hear" aria-label="${s.t} 소리 내어 읽기"><i data-i="sound"></i></button><p><em>옛날에는</em>${s.a}</p><p><em class="now">오늘날에는</em>${s.b}</p></div>`:`<div class="no"><span class="art"><i data-i="${s.k}"></i></span><b>${s.t.replace(/^(내가 |내 )/,'')}</b><p>직접 해 보면 전시돼요.</p></div>`).join('')}</div>`;
 export function ready(e,speak){const c=e.querySelector('.mus canvas');if(c)shieldOn(c,save.shield);e.querySelectorAll('.hear').forEach(b=>b.onclick=()=>{const s=SHOW.find(s=>s.k===b.parentNode.dataset.k);speak(`${s.t}. 옛날에는, ${s.a} 오늘날에는, ${s.b}`)})}

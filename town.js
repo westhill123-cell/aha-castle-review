@@ -9,7 +9,10 @@ walker:new Actor('walker',{x:7.9,z:-14.9,yaw:-.6}),mason:new Actor('mason',{x:-8
 guard:new Actor('guard',{x:-2.35,z:-23.1,yaw:.15}),martha:new Actor('martha',{x:-3.35,z:-30.15,yaw:.55}),carp:new Actor('carp',{x:-9.6,z:-8.6,yaw:-2.9,act:'chop'}),
 knight:new Actor('knight',{x:8.6,z:5.4,yaw:-1.2}),smith:new Actor('smith',{x:-6.72,z:-18.72,yaw:2.2,act:'hammer',lit:1.15}),anna:new Actor('anna',{x:3.6,z:-30.1,yaw:2.2,spd:.95,path:[[3.6,-30.1,5,2.2],[.95,-28.6,0],[.75,-22,0],[.9,-17.6,3,-.4],[.75,-22,0],[.95,-28.6,0]]}),lady:new Actor('lady',{x:.2,z:-34.9,yaw:0}),
 hen:new Actor('hen',{x:5.8,z:-32.8,yaw:1,solid:false,path:[[5.8,-32.8,4],[5,-34.4,5],[6.2,-35.4,3],[5.2,-33.4,6]],spd:.5}),pig:new Actor('pig',{x:-7.6,z:-34.6,yaw:1.2,path:[[-7.6,-34.6,7],[-8.8,-33.2,6],[-7.2,-33.0,5]],spd:.45}),
-lamb:new Actor('lamb',{x:-6.3,z:-1.1,yaw:.9,act:'graze'})};
+lamb:new Actor('lamb',{x:-6.3,z:-1.1,yaw:.9,act:'graze'}),
+// 성벽 위, 투석기 뒤뜰, 큰 홀
+archer:new Actor('archer',{x:-29.4,z:-29.9,yaw:1.6,y:M.crane.keep.fz,lit:1.15}),engin:new Actor('engin',{x:-21.4,z:-38.0,yaw:.7}),
+minstrel:new Actor('minstrel',{x:20.75,z:-34.55,yaw:-1.9,lit:.62,far:24}),scribe:new Actor('scribe',{x:15.1,z:-33.75,yaw:3.0,lit:.62,far:24}),weaver:new Actor('weaver',{x:19.1,z:-36.45,yaw:-2.4,lit:.62,far:24})};
 if(!low)Object.assign(A,{porter:new Actor('porter',{x:-1.9,z:-13.2,yaw:0,spd:1.0,hold:.05,path:[[-2.0,-12.4,3],[-1.8,-17,0],[-1.2,-21.5,0],[-1.15,-28,0],[-2.6,-29.2,4],[-1.15,-28,0],[-1.2,-21.5,0],[-1.8,-17,0]]}),donkey:new Actor('donkey',{x:4.6,z:-16.9,yaw:-.9,r:.6}),
 hen2:new Actor('hen2',{x:6.4,z:-31.9,yaw:-1,solid:false,path:[[6.4,-32,5],[7.4,-31,4],[6.0,-30.4,6]],spd:.5}),lamb2:new Actor('lamb',{x:7.2,z:1.2,yaw:-1.2,act:'graze',s:1.1}),lamb3:new Actor('lamb',{x:8.6,z:-.4,yaw:2.2,act:'graze',s:.8}),stone2:new Actor('mason',{x:5.0,z:-19.35,yaw:.1,act:'hammer',name:'stone2'}),
 worker2:new Actor('porter',{x:4.35,z:-34.6,yaw:-1.5,act:'idle',hold:.05,name:'worker2'})});
@@ -27,4 +30,4 @@ export function stepTown(dt,t,me){
  D.mill.in.rotation.z=-t*.42;
  for(let i=0;i<bn;i++){const a=t*(.16+.02*(i%5))+i*2.4,r=9+3.2*(i%4),y=17+2.2*Math.sin(i*1.7)+.8*Math.sin(t*.5+i),f=Math.sin(t*(7+i%3)+i)*.65*(Math.sin(t*.4+i)>-.2?1:.15);for(const s of[0,1]){o.position.set(-2+r*Math.cos(a)*1.4,y,-29+r*Math.sin(a));o.rotation.set(0,-a+(s?P:0)*0,s?-f:f,'YXZ');o.scale.setScalar(.8);o.updateMatrix();birds.setMatrixAt(i*2+s,o.matrix)}}birds.instanceMatrix.needsUpdate=true;
  for(const s of smokes){const u=(s.ph+t*.10)%1;s.position.set(s.at[0]+u*1.7+.2*Math.sin(t*.6+s.ph*9),s.at[1]+u*3.4,s.at[2]-u*.5);s.scale.setScalar(.35+u*1.9);s.material.opacity=s.a*Math.sin(P*Math.min(1,u*1.05))*(1-u)}
- const a=mg.attributes.position.array;for(let i=0;i<mn;i++){a[i*3]+=(.16+.1*Math.sin(t+i))*dt;a[i*3+1]+=.07*Math.sin(t*.7+i*2)*dt;a[i*3+2]+=.08*Math.cos(t*.5+i)*dt}for(let i=0;i<mn;i++){if(a[i*3]>13)a[i*3]-=26}mg.attributes.position.needsUpdate=true;motes.position.set(me.x,ground(me.x,me.z)+.2,me.z);sky.position.set(me.x,0,me.z)}
+ const a=mg.attributes.position.array;for(let i=0;i<mn;i++){a[i*3]+=(.16+.1*Math.sin(t+i))*dt;a[i*3+1]+=.07*Math.sin(t*.7+i*2)*dt;a[i*3+2]+=.08*Math.cos(t*.5+i)*dt}for(let i=0;i<mn;i++){if(a[i*3]>13)a[i*3]-=26}mg.attributes.position.needsUpdate=true;motes.position.set(me.x,me.y+.2,me.z);sky.position.set(me.x,0,me.z)}
