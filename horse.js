@@ -2,11 +2,11 @@
 import {T,cam,scene,ground,far,mk,qs,Q,parts,R} from './engine.js';
 import {me,stick,place} from './player.js';import {A} from './town.js';import {S} from './sound.js';
 import {$,el,ICON,save,store,wait,tween,ease,loops,cine,fade,say,ask,toast,card,hud,hold,setFov,FOV,icons} from './core.js';
-import {confetti,puff} from './fx.js';import {Horse,DATA} from './horsebody.js';import * as MD from './meadow.js';
+import {confetti,puff} from './fx.js';import {Horse,DATA} from './horsebody.js';import * as MD from './meadow.js';import * as HC from './horsecloth.js';
 const F=DATA.field,TR=[...F.tree.map(t=>[t[0],t[1],t[2]]),[24,40,3.4]],P=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>((a+P)%(2*P)+2*P)%(2*P)-P;
 far.f=(x,z)=>{if(MD.inside(x,z))return MD.height(x,z);const u=clamp(x-F.x,0,F.w-1.001),v=clamp(z-F.z,0,F.h-1.001),i=u|0,j=v|0,f=u-i,g=v-j,o=j*F.w+i,y=F.y;return (y[o]*(1-f)+y[o+1]*f)*(1-g)+(y[o+F.w]*(1-f)+y[o+F.w+1]*f)*g};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,H=save.horse=Object.assign({},save.horse&&typeof save.horse==='object'?save.horse:{}),NM=['밤톨이','번개','구름이','달빛이'];if(!NM.includes(H.name))delete H.name;
-const h=new Horse(),kn=A.knight,touch=()=>document.body.classList.contains('touch');export const horse=h;
+const h=new Horse(),kn=A.knight,touch=()=>document.body.classList.contains('touch');export const horse=h;HC.attach(h,DATA);if(H.cloth&&!HC.valid(H.cloth))delete H.cloth;HC.wear(h,H.cloth);
 // 이름 뒤에 붙는 토씨
 const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b);
 // ---- 들판의 풀: 빠르기를 느끼게 해 주는 풀포기와 들꽃
@@ -188,9 +188,19 @@ async function leaping(){phase='leap';for(const m of[...fA,...fB,sA,sB,...arcs])
  const g=await askK(`보통으로 달릴 때는 ${a.toFixed(1)}m를 뛰었지. <em>두 배 빠르게</em> 달리면 얼마나 멀리 뛸까?`,['똑같다','두 배쯤 멀리','네 배쯤 멀리']);const b=await hopRun(8,1,LX-1.35);if(b===null)return end();
  H.far=1;store();S.star();await card('빨리 달리면 멀리 뛰어요',`<div class="cmp"><div>보통으로 달리기<i style="width:${100*a/b}%">${a.toFixed(1)}m</i></div><div>두 배 빠르게<i class="b" style="width:100%">${b.toFixed(1)}m</i></div></div><p>${g===1?'<b>잘 짐작했어요!</b>':'<b>생각과 달랐지요?</b>'} 떠 있던 시간은 두 번 모두 <b>${JT.toFixed(1)}초</b>! 빠르기가 두 배라서 뛴 거리도 <b>두 배</b>가 되었어요.</p><p style="font-size:20px;max-width:760px">똑같은 시간 동안 빨리 움직이면 더 멀리 가요. <b>거리 = 빠르기 × 시간</b>이에요.${H.stop?' 멈추는 거리는 네 배쯤이었지요? 멈출 때는 걸리는 시간까지 길어지기 때문이에요.':''}</p><p style="font-size:17px;color:#6b5236;max-width:760px">이 체험에서는 두 번 모두 같은 높이로 뛰게 했어요. 진짜 말은 빠르기에 따라 뛰는 높이도 달라져요.</p>`);
  await sayK('그래서 넓은 개울을 넘을 때는 <em>멀리서부터 달려와</em> 뛰는 거란다. 너도 멀리뛰기할 때 달려와서 뛰지?');end();function end(){back();exp.visible=false;force=null;onJump=null;gait=0;ui?.tip('')}}
+// ---- 내 말 꾸미기: 말옷을 만들어 입히고, 멀리서도 알아볼 수 있는지 확인한다
+async function dress(){phase='dress';let d=H.cloth||null,first=!d;await fade(async()=>{uiOff();home();h.tack(true)});h.root.updateMatrixWorld(true);
+ if(first)await sayK(['투구를 쓰면 얼굴이 안 보이지? 그래서 요즘 기사들은 <em>말에게도 문장을 입힌단다</em>.',save.shield?`${H.name}에게도 네 방패와 같은 말옷을 만들어 주자!`:`${H.name}에게도 멋진 말옷을 만들어 주자!`]);
+ for(;;){await fade(async()=>{kn.vis=false});phase='cloth';const r=await HC.studio({h,panel,until,hud,old:d}),W=(x,y,z)=>new T.Vector3(x,y,z).applyMatrix4(h.root.matrixWorld).toArray(),up=innerWidth<innerHeight;
+  if(!r){kn.vis=true;HC.wear(h,H.cloth);break}
+  phase='wear';HC.wear(h,r);h.cloth.visible=false;const D=up?6.4:4.3;await cine(W(D,1.7,.35),W(0,1.15,.12),.5,up?62:50);await HC.drape(h);S.neigh();S.star();{const p=W(0,2.1,0);confetti(...p,140,6)}tween(1.2,u=>h.nod=.16*Math.sin(P*2*u)*(1-u));await wait(1.1);await cine(W(D*.62,1.9,D*.72),W(0,1.25,.15),1.5,up?62:50);await wait(.8);await cine(W(D*.66,1.9,-D*.72),W(0,1.2,-.1),1.7,up?62:50);await wait(.9);
+  // 멀리서 보기
+  kn.vis=true;await cine(W(13,2.3,3.5),W(0,1.2,up?.35:.1),1.4,up?58:46);await wait(.7);const v=HC.judge(r);d=r;H.cloth=r;store();me.cine=false;setFov(FOV);
+  await fade(async()=>home());await sayK([{ok:'멀리서도 한눈에 <em>네 말</em>인 줄 알겠구나! 밝은 색과 진한 색이 만나서 또렷한 거란다.',weak:'은은하고 멋지구나! 멀리서 더 또렷하게 보이려면 <em>금색이나 은색</em>을 <em>진한 색</em>과 섞어 보렴.',same:'그림이 천과 같은 색이라 멀리서는 숨어 버렸어. 색을 바꾸면 또렷해질 거야.',bare:'깔끔하구나! 그림을 찍으면 멀리서도 누구 말인지 더 쉽게 알 수 있단다.'}[v],first?'말옷은 안장 앞뒤로 나뉘고, 그림은 <em>양쪽에 똑같이</em> 들어가지. 어느 쪽에서 봐도 알아볼 수 있게 말이야.':`${H.name}도 새 옷이 마음에 드는 모양이야.`]);first=false;if(await askK('이대로 입힐까?',['마음에 들어요!','조금 고칠래요'])===0)break}
+ await mount()}
 // ---- 쉬기 판
-async function hub(){for(;;){phase='hub';noPoint();ui.tip('');ui.rest=false;gait=0;await until(()=>h.v<.05);let k='free';await card(`${jo(H.name,'과','와')} 무엇을 할까요?`,`<div class="menu"><button data-k="course"><b>깃발 길 달리기</b><small>${H.best?`가장 빠른 기록 ${H.best}초`:'깃발 문 아홉 개를 차례로 지나요'}</small></button><button data-k="tour"><b>초원 한 바퀴</b><small>${H.lap?`가장 빠른 기록 ${H.lap}초`:'개울, 울타리, 통나무를 뛰어넘어요'}</small></button><button data-k="stop"><b>멈추는 거리 실험</b><small>빨리 달리면 얼마나 더 갈까요?</small></button><button data-k="leap"><b>멀리뛰기 실험</b><small>빨리 달리면 얼마나 멀리 뛸까요?</small></button><button data-k="free"><b>자유롭게 달리기</b><small>들판을 마음껏 달려요</small></button><button data-k="off"><b>말에서 내리기</b><small>${jo(H.name,'을','를')} 쓰다듬고 인사해요</small></button></div>`,{close:false,on:(e,c)=>e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.click();k=b.dataset.k;c()})});
- if(k==='course')await course();else if(k==='tour')await tour();else if(k==='stop')await stopping();else if(k==='leap')await leaping();else if(k==='free')await free();else return}}
+async function hub(){for(;;){phase='hub';noPoint();ui.tip('');ui.rest=false;gait=0;await until(()=>h.v<.05);let k='free';await card(`${jo(H.name,'과','와')} 무엇을 할까요?`,`<div class="menu"><button data-k="course"><b>깃발 길 달리기</b><small>${H.best?`가장 빠른 기록 ${H.best}초`:'깃발 문 아홉 개를 차례로 지나요'}</small></button><button data-k="tour"><b>초원 한 바퀴</b><small>${H.lap?`가장 빠른 기록 ${H.lap}초`:'개울, 울타리, 통나무를 뛰어넘어요'}</small></button><button data-k="stop"><b>멈추는 거리 실험</b><small>빨리 달리면 얼마나 더 갈까요?</small></button><button data-k="leap"><b>멀리뛰기 실험</b><small>빨리 달리면 얼마나 멀리 뛸까요?</small></button><button data-k="dress"><b>내 말 꾸미기</b><small>${H.cloth?'말옷의 색과 그림을 바꿔요':'내 문장으로 말옷을 만들어 입혀요'}</small></button><button data-k="free"><b>자유롭게 달리기</b><small>들판을 마음껏 달려요</small></button><button data-k="off"><b>말에서 내리기</b><small>${jo(H.name,'을','를')} 쓰다듬고 인사해요</small></button></div>`,{close:false,on:(e,c)=>e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.click();k=b.dataset.k;c()})});
+ if(k==='course')await course();else if(k==='tour')await tour();else if(k==='stop')await stopping();else if(k==='leap')await leaping();else if(k==='dress')await dress();else if(k==='free')await free();else return}}
 async function dismount(){phase='off';await fade(async()=>{uiOff();home();h.tack(true)});h.look=0;S.nicker();tween(1,u=>h.look=-.35*ease(u));await sayK([`${H.name} 표정을 봐라. 너를 아주 믿는 눈치구나. 가슴이 뭉클한걸.`,H.stop?'빨리 달리는 것보다 잘 멈추는 게 먼저. 오늘 네가 배운 게 바로 그거란다.':'다음에는 멈추는 거리도 함께 재어 보자.']);const i=await askK('이제 무엇을 할까?',['다시 탈래요','마을로 갈래요']);if(i){const u=new URL(location);u.searchParams.delete('horse');u.searchParams.delete('auto');location.href=u;return false}return true}
 // ---- 처음부터
 export async function begin(){const again=!!(H.name&&H.ride);await fade(async()=>{h.tack(again);rein.forEach(m=>m.visible=again);home();me.cine=false;setFov(FOV)});me.lock=0;phase='meet';S.nicker();
@@ -199,4 +209,4 @@ export async function begin(){const again=!!(H.name&&H.ride);await fade(async()=
  if(gr){await groom();home();await sayK(H.saddle?'좋아, 털이 반짝반짝하구나! 이제 마구를 차례로 얹어 주렴.':['털이 반짝반짝하구나! 이제 안장을 얹을 차례다.','걸이대에 있는 것을 손으로 들어 하나씩 말에게 얹어 주렴.']);await saddle();home();await sayK(['단단히 잘 얹었구나! 발은 <em>등자</em>에 걸고, 몸은 가운데에!','등자는 발을 받쳐 몸이 흔들리지 않게 도와준단다.'])}
  for(;;){await mount();if(!H.ride)await lesson();await hub();if(!await dismount())return}}catch(e){console.error('말 타기 오류',e.stack||e);toast('잠깐 문제가 생겼어요. 화면을 새로 열어 주세요.',{t:8})}}
 // 시험용 손잡이
-export const dev={TOUR,JI,JO,OB,OBS,MD,set:setHorse,get jy(){return jy},get jt(){return jt},h,gates,up1,slower,get force(){return force},get ui(){return ui},home,mount,TR,exp,saddle,TK,rack,set gait(v){gait=v}};
+export const dev={TOUR,JI,JO,OB,OBS,MD,set:setHorse,get jy(){return jy},get jt(){return jt},h,gates,up1,slower,get force(){return force},get ui(){return ui},home,mount,dress,HC,TR,exp,saddle,TK,rack,set gait(v){gait=v}};

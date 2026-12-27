@@ -15,7 +15,7 @@ const HEADS=['Neck','Head'],NK=BI('Neck'),HD=BI('Head'),SH=BI('Shoulders');
 export class Horse{
  // 마구를 벗기거나 씌운다
  // n: 0 맨몸, 1 담요, 2 안장, 3 뱃대끈, 4 굴레까지 다(true = 4, false = 0)
- tack(n){n=n===true?4:n|0;const g=this.mesh.geometry;g.setDrawRange(0,[H.tack,H.part.blanket,H.part.saddle,H.part.girth,H.part.bridle][n]);g.setAttribute('gi',!n?this.g0:n>3?this.g1:this.gm[n-1])}
+ tack(n){n=n===true?4:n|0;this.tk=n;if(this.cloth)this.cloth.visible=!!this.worn&&n>3;const g=this.mesh.geometry;g.setDrawRange(0,[H.tack,H.part.blanket,H.part.saddle,H.part.girth,H.part.bridle][n]);g.setAttribute('gi',!n?this.g0:n>3?this.g1:this.gm[n-1])}
  // 아직 얹지 않은 마구 한 가지만 따로 보여 주는 조각(0 담요 … 3 굴레)
  piece(k,mat){const K=['blanket','saddle','girth','bridle'],s=this.mesh.geometry,g=new T.BufferGeometry(),a=k?H.part[K[k-1]]:H.tack;for(const n of['position','normal','uv','tint'])g.setAttribute(n,s.attributes[n]);g.setAttribute('gi',this.g0);g.setIndex(s.index);g.setDrawRange(a,H.part[K[k]]-a);const m=new T.Mesh(g,mat||this.mat);m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=m.receiveShadow=!mat;return m}
  // 뼈가 처음 자리에서 얼마나 움직였는지
