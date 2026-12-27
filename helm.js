@@ -58,7 +58,7 @@ export async function helmet(){report('forge','helmet');const a=A.smith,again=!!
   const re=async g=>{if(firing||busyH)return;firing=g.busy=true;ham.visible=false;const p0=h.position.clone(),q=fo(.10,.86,-.35);S.fire();s.tip('풀무로 바람을 훅훅! 쇠가 다시 달아올라요.');await tween(.5,u=>{h.position.lerpVectors(p0,new T.Vector3(...q),ease(u))});const h0=heat;for(let i=0;i<2;i++){S.whoosh();spark(q,5);await tween(.42,u=>{heat=h0+(.98-h0)*(i+u)/2})}await tween(.5,u=>{h.position.lerpVectors(new T.Vector3(...q),p0,ease(u))});heat=.98;ham.visible=true;hamAt(0);firing=g.busy=false;s.tip(tips[1])};
   const r=await beat(s,{k:'hammer',btn:'같이 두드려요',at:where(0),extra:phase==='rivet'?[]:[{t:'다시 달구기',k:'fire',f:re}],tick:(dt,g)=>{gg=g;const b=s.foot.querySelector('[data-k=fire]');b&&b.classList.toggle('go',heat<.42)},auto:g=>phase!=='rivet'&&heat<.42&&(re(g),true),lift:u=>{if(firing||busyH)return;lf=u*.6;hamAt(-lf)},on:async g=>{if(g.over||firing||busyH)return;busyH=true;const l0=lf,soft=phase==='rivet'||heat>=.40;await tween(.08,u=>hamAt(u*u-(1-u)*l0));const p=base();S.smith(soft?1:0);if(soft){spark(p,phase==='rivet'?5:12);const k=n;n++;tween(.12,u=>f(k+u));if(phase!=='rivet')heat=Math.max(.12,heat-.012);s.tip(tips[Math.min(tips.length-1,1+Math.floor(n/N*(tips.length-1)))])}else s.tip('땅! 빛이 사라져서 <b>딱딱해졌어요</b>. 다시 달궈요!');await tween(.13,u=>hamAt(1-ease(u)));lf=0;busyH=false;if(n>=N)g.end(0)}});gg=null;while(busyH||firing)await wait(.05);f(N);ham.visible=false;return r};
  // 눈금판
- const rows=[],B=el('<div class="dent" hidden><b>찰흙이 납작해진 만큼</b><ul></ul></div>',s.panel),bar=(t,v)=>{const e=el(`<li><span>${t}</span><i>${'<u></u>'.repeat(10)}</i></li>`,B.querySelector('ul')),U=[...e.querySelectorAll('u')];rows.push([t,v]);let k=0;return tween(.09*v+.1,u=>{const m=Math.round(u*v);while(k<m){U[k++].className='on'}})};
+ const rows=[],B=el('<div class="dent" hidden><b>찰흙이 납작해진 만큼</b><ul></ul></div>',s.panel),bar=(t,v)=>{const e=el(`<li><span>${t}</span><i>${'<u></u>'.repeat(10)}</i></li>`,B.querySelector('ul')),U=[...e.querySelectorAll('u')];rows.push([t,v]);B.hidden=false;let k=0;return tween(.09*v+.1,u=>{const m=Math.round(u*v);while(k<m){U[k++].className='on'}})};
  try{
   // 1 몸통 말기: 모루 뿔 위에서 쇠판이 둥글게 감긴다
   h=helm('round');h.live=true;h.cap.visible=h.front.visible=h.rim.visible=false;scene.add(h);ps.push(h);const X=new T.Vector3(),Yv=new T.Vector3(),Zv=new T.Vector3(),m4=new T.Matrix4(),lie=()=>{const e=(x,y,z)=>new T.Vector3(...fo(x,y,z)).sub(new T.Vector3(...fo(0,0,0)));m4.makeBasis(X.copy(e(0,0,1)),Yv.copy(e(1,0,0)),Zv.copy(e(0,1,0)));h.quaternion.setFromRotationMatrix(m4)};lie();
@@ -83,7 +83,7 @@ export async function helmet(){report('forge','helmet');const a=A.smith,again=!!
   const lay=()=>{h.quaternion.identity();o.quaternion.identity();h.position.set(-.52,.25,.44);o.position.set(.52,.25,.44);h.rotation.y=.35;o.rotation.y=-.35};
   const C0=()=>[rg(up()?0:-.10,1.62,up()?4.7:3.15),rg(up()?0:.30,up()?1.28:1.24,0),up()?52:50];
   await fade(async()=>{if(show)show.visible=false;scene.remove(h);rig.add(h,o);ps.push(o);lay();rest();bag.position.y=1.42;ropes(1.65);await cine(...C0().slice(0,2),.01,C0()[2])});
-  B.hidden=false;let nth=0;
+  let nth=0;
   const trial=async(H1,cloth,label,val,tip)=>{
    // 밧줄 당겨 자루 올리기
    squash(0);hung=true;s.tip(tip);if(await pull(s,{k:'rope',btn:'같이 당겨요',from:rg(.60,1.65,.10),to:rg(.60,.80,.10),at:.6,set:u=>{bag.position.y=1.42+(H1?.16:0)+(HI-1.42-(H1?.16:0))*u;ropes(1.65-.80*u)}})===-1)return -1;S.rope();

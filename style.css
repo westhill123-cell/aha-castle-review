@@ -62,7 +62,7 @@ body:has(#talk:not([hidden])) :is(#keys,#stick,#toast:not(.star)){visibility:hid
 .grip{position:absolute;inset:0;touch-action:none;cursor:grab}.grip:active{cursor:grabbing}.ghand{position:absolute;left:0;top:0;pointer-events:none;filter:drop-shadow(0 3px 5px #0008)}.foot button.help{min-height:62px;font-size:19px;background:#fffaf0;color:#4a3823}
 
 /* 가로 휴대폰: 손동작 중에는 단추를 오른쪽 아래로, 안내를 한 줄로 */
-@media(max-height:520px) and (orientation:landscape){#panel:has(.grip) .foot{left:auto;right:max(18px,env(safe-area-inset-right));bottom:18px;transform:none;flex-direction:column;align-items:stretch}#panel:has(.grip):not(:has(.gatev)) .bar{max-width:calc(100vw - 300px);width:max-content;font-size:18px;padding:9px 16px}}
+@media(max-height:520px) and (orientation:landscape){#panel:has(.grip) .foot{left:auto;right:max(18px,env(safe-area-inset-right));bottom:18px;transform:none;flex-direction:column;align-items:stretch}#panel:not(:has(.gatev)) .bar{max-width:calc(100vw - 300px);width:max-content;font-size:18px;padding:9px 16px}}
 
 /* 안내 띠의 강조 글자는 기울이지 않고 굵은 노랑 */
 .bar i,.bar em{font-style:normal;font-weight:800;color:#ffd75e}
