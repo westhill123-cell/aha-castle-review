@@ -8,9 +8,11 @@ const btnOf=s=>s.foot.querySelector('.help');
 export function layer(s,o,hand){const L=el(`<div class="grip" data-k="${o.k}"></div>`),H=el(`<div class="ghand">${HAND}</div>`,L);s.panel.prepend(L);L.path=hand;s.foot.innerHTML='';let idle=0,t=0,miss=o.miss||0,down=null,btn=null;const ex=o.extra||[],bar=h=>{const B=s.buttons([...ex,...(h?[h]:[])]);ex.forEach((e,i)=>B[i].onclick=()=>{if(g.busy||g.over)return;S.click();e.f(g)});return B[ex.length]};
  const g={L,over:false,get down(){return down}};let end;const fin=new Promise(r=>end=r);
  g.idle=()=>idle;const tick=dt=>{t+=dt;if(!down)idle+=dt;H.hidden=!!down||g.busy;if(!H.hidden){const u=(t%1.9)/1.9,p=hand(Math.min(1,u*1.25));H.style.transform=`translate(${p[0]-38}px,${p[1]-9}px)`;H.style.opacity=u<.1?u*10:u>.85?(1-u)/.15:1}if((idle>(s.helped||o.soon?1:6)||miss>2||t>30)&&!btn&&!g.busy){btn=bar({t:o.btn,c:'help',k:o.k});btn.onclick=()=>{if(g.busy||g.over)return;s.helped=true;S.click();btn.disabled=true;g.help()}}o.tick&&o.tick(dt,g)};loops.add(tick);if(ex.length)bar();
- L.onpointerdown=e=>{if(down||g.busy)return;try{L.setPointerCapture(e.pointerId)}catch{}down={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};g.start&&g.start()};
- L.onpointermove=e=>{if(!down||e.pointerId!==down.id)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;g.move(dx,dy,down)};
- L.onpointerup=L.onpointercancel=e=>{if(!down||e.pointerId!==down.id)return;down=null;g.up&&g.up()};
+ // 물건이 움직이는 사이에 먼저 누른 손가락은 기억했다가, 끝나면 처음 누른 자리부터 잡은 것으로 본다
+ let early=null;const press=(id,x,y)=>{early=null;try{L.setPointerCapture(id)}catch{}down={id,x0:x,y0:y,x,y};g.start&&g.start()};
+ L.onpointerdown=e=>{if(down)return;if(g.busy){early=[e.pointerId,e.clientX,e.clientY];return}press(e.pointerId,e.clientX,e.clientY)};
+ L.onpointermove=e=>{if(!down&&!g.busy&&!g.over&&early&&early[0]===e.pointerId)press(...early);if(!down||e.pointerId!==down.id)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;g.move(dx,dy,down)};
+ L.onpointerup=L.onpointercancel=e=>{if(early&&early[0]===e.pointerId)early=null;if(!down||e.pointerId!==down.id)return;down=null;g.up&&g.up()};
  g.wake=()=>{idle=0};g.miss=()=>{miss++};g.end=v=>{if(g.over)return;g.over=true;loops.delete(tick);L.remove();s.foot.innerHTML='';end(v)};s.quit.then(()=>g.end(-1));return [g,fin]}
 // 물건을 from 에서 to 로 끌기. set(0~1)
 export function pull(s,o){let a,b,len;const at=o.at||.55;const aim=()=>{a=px(o.from);b=px(o.to);let d=[b[0]-a[0],b[1]-a[1]];len=Math.hypot(...d)||1;const m=Math.min(innerWidth,innerHeight)*.24;if(len<m){d=d.map(q=>q/len*m);len=m;b=[a[0]+d[0],a[1]+d[1]]}
