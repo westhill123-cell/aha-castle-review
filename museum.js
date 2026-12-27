@@ -6,6 +6,7 @@ const star=(R,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,
 const BREAD={round:crust('M10 58a40 30 0 0 1 80 0c0 14-16 20-40 20S10 72 10 58z',ln('M34 44l10 16M50 40l8 18M66 44l6 14','#f0cf94',5)),
 braid:[24,50,76].map(x=>`<ellipse cx="${x}" cy="54" rx="21" ry="17" transform="rotate(-28 ${x} 54)" fill="#c9853b" stroke="#8d5420" stroke-width="4"/>`).join('')+ln('M16 58q8-10 17-11M42 58q8-10 17-11M68 58q8-10 17-11','#f0cf94',4),
 star:crust(star(42,22),ln('M50 24v24M50 52l20-8M50 52l12 20M50 52l-12 20M50 52l-20-8','#f0cf94',4))};
+const HELM=Object.fromEntries([['flat','M20 24L22 16H78L80 24'],['round','M20 24C22 4 78 4 80 24']].map(([k,t])=>[k,`<path d="${t}V70C74 82 60 90 50 92 40 90 26 82 20 70z" fill="#8b929d" stroke="#2c2f36" stroke-width="4" stroke-linejoin="round"/><path d="M20 42H80M50 24V91" stroke="#c9a13a" stroke-width="15"/><path d="M24 42H46M54 42H76" stroke="#101114" stroke-width="6"/>${[[32,60],[32,70],[39,65],[68,60],[68,70],[61,65]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="#101114"/>`).join('')}`]));
 const two=(d,w)=>ln(d,'#2c2f36',w+5)+ln(d,'#6d7480',w);
 const IRON={shoe:two('M30 82C14 56 18 18 50 18s36 38 20 64',12)+[[28,62],[25,44],[36,29],[72,62],[75,44],[64,29]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#1c1e23"/>`).join(''),hook:two('M62 14c-24-4-30 18-14 30s28 24 12 36-34-2-28-16',9),curl:two('M50 88V56c0-26 34-28 34-6 0 16-20 16-20 4M50 56c0-26-34-28-34-6 0 16 20 16 20 4',8)};
 const mark=()=>`<rect x="6" y="10" width="88" height="80" rx="6" fill="#d9c79c" stroke="#a8925f" stroke-width="4"/>`+(save.mark||[]).map(l=>{const p=v=>22+v*14;return ln(`M${p(l[0])} ${p(l[1])}L${p(l[2])} ${p(l[3])}`,'#4a3823',5)}).join('');
@@ -17,6 +18,7 @@ export const SHOW=[
 {k:'gate',t:'창살문',a:'성문 위쪽 방에서 줄 감는 <span class="nb">통(감개)을</span> 돌려 무거운 문을 올리고 내렸어요.',b:'가게 셔터도 위로 감아올리는 문이에요.'},
 {k:'bread',t:'내가 구운 빵',a:'불을 때서 화덕을 달군 뒤, 재를 긁어내고 빵을 넣었어요.',b:'화덕 피자도 뜨겁게 달군 돌 위에서 구워요.'},
 {k:'forge',t:'내가 두드린 쇠',a:'대장장이가 못과 연장을 하나하나 두드려 만들었어요.',b:'지금은 기계로 많이 만들지만, 손으로 두드리는 대장장이도 있어요.'},
+{k:'helm',t:'내가 만든 투구',a:'처음에는 윗면이 평평한 투구를 썼고, 뒤에 힘을 비껴 보내는 둥근 투구가 나왔어요. 속에는 천을 댔지요.',b:'자전거 안전모도 겉은 둥글고 단단하고, 속은 폭신해요.'},
 {k:'knight',t:'기사 훈련',a:'빙글 도는 과녁으로 창 쓰는 연습을 했어요.',b:'이탈리아 아레초에서는 지금도 말을 타고 창으로 과녁을 맞히는 축제를 해요.'},
 {k:'feast',t:'함께 지은 성',a:'석공, 목수, 대장장이가 힘을 모아 여러 해 동안 지었어요.',b:'프랑스 게들롱에서는 1997년부터 옛날 방법으로 진짜 성을 짓고 있어요. 1283년에 짓기 시작한 영국 콘위 성은 지금도 가 볼 수 있어요.'},
 {k:'bow',t:'성벽 위 활쏘기',a:'파수꾼은 성벽 위에서 먼 곳을 살피고, 활로 성을 지켰어요.',b:'활쏘기는 올림픽 경기인 양궁으로 이어지고 있어요.'},
@@ -28,6 +30,6 @@ export const SHOW=[
 {k:'treb',t:'투석기',a:'무거운 추가 떨어지는 힘으로 긴 팔을 돌려 돌을 던졌어요.',b:'시소도 투석기처럼 받침점에 걸친 막대가 움직이는 지렛대예요.'},
 {k:'cannon',t:'성벽을 바꾼 대포',a:'이 성보다 200년쯤 뒤, 대포가 널리 쓰이면서 높은 성벽이 힘을 잃었어요.',b:'네덜란드 나르던에는 대포에 맞서 낮고 두껍게 쌓은 별 모양 성벽이 남아 있어요.'}];
 export const shown=()=>SHOW.filter(s=>save.done[s.k]).length;
-const art=k=>k==='mark'&&save.mark?svg(mark()):k==='shield'&&save.shield?'<canvas width="200" height="240"></canvas>':k==='bread'&&BREAD[save.bread]?svg(BREAD[save.bread]):k==='forge'&&IRON[save.forge]?svg(IRON[save.forge]):k==='quill'&&save.page?`<img src="${save.page}" alt="내가 꾸민 글자">`:`<i data-i="${k}"></i>`;
+const art=k=>k==='mark'&&save.mark?svg(mark()):k==='shield'&&save.shield?'<canvas width="200" height="240"></canvas>':k==='bread'&&BREAD[save.bread]?svg(BREAD[save.bread]):k==='forge'&&IRON[save.forge]?svg(IRON[save.forge]):k==='helm'&&HELM[save.helm]?svg(HELM[save.helm]):k==='quill'&&save.page?`<img src="${save.page}" alt="내가 꾸민 글자">`:`<i data-i="${k}"></i>`;
 export const html=()=>`<div class="mus">${SHOW.map(s=>save.done[s.k]?`<div data-k="${s.k}"><span class="art">${art(s.k)}</span><b>${s.t}</b><button class="hear" aria-label="${s.t} 소리 내어 읽기"><i data-i="sound"></i></button><p><em>옛날에는</em>${s.a}</p><p><em class="now">오늘날에는</em>${s.b}</p></div>`:`<div class="no"><span class="art"><i data-i="${s.k}"></i></span><b>${s.t.replace(/^(내가 |내 )/,'')}</b><p>직접 해 보면 전시돼요.</p></div>`).join('')}</div>`;
 export function ready(e,speak){const c=e.querySelector('.mus canvas');if(c)shieldOn(c,save.shield);e.querySelectorAll('.hear').forEach(b=>b.onclick=()=>{const s=SHOW.find(s=>s.k===b.parentNode.dataset.k);speak(`${s.t}. 옛날에는, ${s.a} 오늘날에는, ${s.b}`)})}
