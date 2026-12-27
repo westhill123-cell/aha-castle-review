@@ -1,6 +1,6 @@
 // 사람과 동물: 뼈대, 자세, 걷기, 눈 깜빡임, 말하기
 import {T,scene,cam,M,geom,newMat,ground,shade,Qname} from './engine.js';
-import {portrait} from './mouth.js';import {floor} from './floor.js';
+import {strip,face} from './face.js';import {floor} from './floor.js';
 const LD=Qname==='high'?[11,28]:[7,18];   // 가까이·중간·멀리에서 쓸 모형을 나누는 거리(m)
 const G={};   // 형상은 한 번만 풀어 여러 명이 함께 쓴다
 // 한 사람의 여러 조각을 하나로 합쳐 한 번에 그린다. 조각의 질감 번호는 tint 의 넷째 칸에 적는다
@@ -18,9 +18,9 @@ constructor(model,o={}){
  this.b=C.J.map((j,i)=>{const b=new T.Bone(),p=C.par[i];b.position.set(...(p<0?j:j.map((v,k)=>v-C.J[p][k])));b.home=b.position.clone();return b});C.par.forEach((p,i)=>p<0?0:this.b[p].add(this.b[i]));this.root.add(this.b[0]);this.root.updateMatrixWorld(true);
  this.sk=new T.Skeleton(this.b);this.root.scale.setScalar(this.s);   // 크기는 뼈대를 묶은 뒤에 바꾼다(먼저 바꾸면 관절 중심이 어긋난다)
  this.mats=[];
- for(const [k,g] of load(model)){const m=newMat('person'),e=new T.SkinnedMesh(g,m);e.bind(this.sk,new T.Matrix4());e.bindMode='attached';e.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),this.human?1.9:1.5);e.castShadow=k!=='spark';e.receiveShadow=true;const z=g.lod.length-1;e.onBeforeRender=()=>e.geometry.setDrawRange(...g.lod[Math.min(z,this.lod)]);e.onBeforeShadow=()=>e.geometry.setDrawRange(...g.lod[Math.min(z,this.lod+1)]);this.root.add(e);if(m.userData.L)this.mats.push(m)}
+ let F=null;for(const [k,g0] of load(model)){if(this.human){F=strip(model,C.J,g0);G[model]=[[k,F.g]]}const g=F?F.g:g0,m=newMat('person'),e=new T.SkinnedMesh(g,m);e.bind(this.sk,new T.Matrix4());e.bindMode='attached';e.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),this.human?1.9:1.5);e.castShadow=k!=='spark';e.receiveShadow=true;const z=g.lod.length-1;e.onBeforeRender=()=>e.geometry.setDrawRange(...g.lod[Math.min(z,this.lod)]);e.onBeforeShadow=()=>e.geometry.setDrawRange(...g.lod[Math.min(z,this.lod+1)]);this.root.add(e);if(m.userData.L)this.mats.push(m)}
  this.J=C.J;this.ph=Math.random()*9;this.blink=1+Math.random()*3;this.talk=0;this.act=o.act||'idle';this.path=o.path;this.pi=0;this.wait=0;this.spd=o.spd||.9;this.r=o.r??(this.human?.34:.4);this.solid=o.solid!==false;this.look=0;this.lit=o.lit||0;this.vis=true;this.lod=0;
- if(this.human)this.faceRig=portrait(this);
+ if(this.human)this.faceRig=face(this,F);
  this.put(o.x||0,o.z||0,o.yaw||0,o.y);scene.add(this.root);list.push(this)}
 put(x,z,yaw,y){this.x=x;this.z=z;this.y=y;if(yaw!==undefined)this.yaw=yaw;this.root.position.set(x,y??floor(x,z,Math.max(.3,this.root.position.y)),z);this.root.rotation.y=this.yaw;const l=Math.max(shade(x,z),this.lit||0);for(const m of this.mats)m.userData.L.value=l}
 face(x,z){this.want=Math.atan2(x-this.x,z-this.z)}
