@@ -108,11 +108,11 @@ export async function helmet(){report('forge','helmet');const a=A.smith,again=!!
   // 천 대기
   coif.visible=true;coif.scale.y=1;const cY=PT+CR;s.tip('투구 속에 <b>두툼한 천</b>을 대면 어떨까요? 천을 끌어다 씌워요.');if(await pull(s,{k:'coif',btn:'천 씌우기',from:rg(-.62,1.02,.42),to:rg(0,cY+.05,0),at:.6,set:u=>coif.position.set(-.62*(1-u),cY+.22*Math.sin(u*P)-.05*(1-u),.42*(1-u))})===-1)return false;S.pop();await wear(h);h.position.y+=.026;
   if(await trial(h,1,'내 투구 + 천',CUT[kind+'C'],'천 위에 <b>내 투구</b>를 씌웠어요. 마지막 시험!')===-1)return false;
-  s.tip('<b>둥근 윗면</b>은 힘을 옆으로 비껴 보내고, <b>천</b>은 충격을 줄여 줘요!');S.star();await s.pick([{t:'알았어요!',c:'go',k:'ok'}]);if(s.stopped)return false;B.hidden=true;s.foot.innerHTML='';
+  s.tip('<b>둥근 윗면</b>은 힘을 옆으로 비껴 보내고, <b>천</b>은 충격을 줄여 줘요!');S.star();await s.pick([{t:'알았어요!',c:'go',k:'ok'}]);B.hidden=true;s.foot.innerHTML='';   // 시험을 다 마쳤으니 여기서 그만두어도 만든 투구는 남는다
   // 평평하게 만든 아이에게는 고칠 기회를 준다
-  if(kind==='flat'){s.tip('내 투구의 윗면을 어떻게 할까요? 평평한 투구를 먼저 쓰다가 <b>뒤에 둥근 투구</b>가 나왔대요.');const r=await s.pick([{t:'둥글게 고칠래요',k:'fix'},{t:'그대로 쓸래요',k:'keep'}]);if(r<0)return false;s.foot.innerHTML='';if(r===0){for(let i=0;i<4;i++){S.smith(1);spark(rg(h.position.x,h.position.y+H+.05,h.position.z+.05),7);await tween(.22,u=>h.lid((i+u)/4,1))}h.top=kind='round';S.good()}}
+  if(kind==='flat'&&!s.stopped){s.tip('내 투구의 윗면을 어떻게 할까요? 평평한 투구를 먼저 쓰다가 <b>뒤에 둥근 투구</b>가 나왔대요.');const r=await s.pick([{t:'둥글게 고칠래요',k:'fix'},{t:'그대로 쓸래요',k:'keep'}]);s.foot.innerHTML='';if(r===0){for(let i=0;i<4;i++){S.smith(1);spark(rg(h.position.x,h.position.y+H+.05,h.position.z+.05),7);await tween(.22,u=>h.lid((i+u)/4,1))}h.top=kind='round';S.good()}}
   // 6 써 보기
-  s.tip('');await visor(s);
+  s.tip('');if(!s.stopped)await visor(s);
   save.helm=kind;ok=done('helm')?2:1;store()
  }finally{loops.delete(tick);removeEventListener('keydown',key);gg=null;B.remove();await fade(async()=>{for(const m of[h,o])if(m)rig.remove(m);ps.forEach(tidy);h=o=null;helmState();s.end();a.vis=true;await cineEnd(.01)},.25);helmEye=()=>({})}
  const fst=ok===2;await say(a,['진짜 기사들도 투구 속에 천을 대고, 천으로 된 모자까지 받쳐 썼어요. <em>쇠와 천이 함께</em> 머리를 지킨 거지요.','만든 투구는 대장간 옆 시험대에 둘게요. 자전거 안전모도 속이 폭신하지요? 같은 까닭이랍니다!']);return fst}
@@ -120,5 +120,5 @@ export async function helmet(){report('forge','helmet');const a=A.smith,again=!!
 async function visor(s){const V=el('<div class="visor"></div>'),draw=()=>{const w=innerWidth,H=innerHeight,g=Math.max(46,H*.17),y=H*.44,m=w*.04,nb=Math.max(26,w*.035),x0=w/2-nb/2,x1=w/2+nb/2,r=g*.24,hole=(a,b)=>`M${a+r} ${y-g/2}H${b-r}Q${b} ${y-g/2} ${b} ${y-g/2+r}V${y+g/2-r}Q${b} ${y+g/2} ${b-r} ${y+g/2}H${a+r}Q${a} ${y+g/2} ${a} ${y+g/2-r}V${y-g/2+r}Q${a} ${y-g/2} ${a+r} ${y-g/2}Z`;let d='',c='';const q=Math.min(w,H)*.012;for(const k of[-1,1])for(let i=0;i<4;i++)for(let j=0;j<2;j++){const X=w/2+k*(w*.10+i*w*.055+(j%2)*w*.027),Y=y+g*.5+H*.10+j*H*.055;c+=`M${X-q} ${Y}a${q} ${q} 0 1 0 ${2*q} 0a${q} ${q} 0 1 0 ${-2*q} 0Z`}d=hole(m,x0)+hole(x1,w-m)+c;
   V.innerHTML=`<svg width="${w}" height="${H}"><defs><radialGradient id="vg" cx="50%" cy="44%" r="75%"><stop offset="0" stop-color="#3b3d44"/><stop offset=".5" stop-color="#1b1c21"/><stop offset="1" stop-color="#08080a"/></radialGradient></defs><path fill-rule="evenodd" fill="url(#vg)" stroke="#6c7078" stroke-width="2.5" d="M0 0H${w}V${H}H0Z${d}"/></svg>`};
  let yaw=RY,pitch=.02,dn=null;const pos=rg(0,1.5,3.3);const f=()=>face(pos,yaw,pitch);await fade(async()=>{await cine(pos,rg(0,1.4,0),.01,62);s.panel.prepend(V);draw();f()},.3);S.clink(.1);loops.add(f);addEventListener('resize',draw);
- V.onpointerdown=e=>{dn=[e.clientX,e.clientY];try{V.setPointerCapture(e.pointerId)}catch{}};V.onpointermove=e=>{if(!dn)return;yaw+=(e.clientX-dn[0])*.0042;pitch=clamp(pitch+(e.clientY-dn[1])*.003,-.5,.5);dn=[e.clientX,e.clientY]};V.onpointerup=V.onpointercancel=()=>dn=null;
+ V.onpointerdown=e=>{if(dn)return;dn=[e.clientX,e.clientY];try{V.setPointerCapture(e.pointerId)}catch{}};V.onpointermove=e=>{if(!dn)return;yaw+=(e.clientX-dn[0])*.0042;pitch=clamp(pitch+(e.clientY-dn[1])*.003,-.5,.5);dn=[e.clientX,e.clientY]};V.onpointerup=V.onpointercancel=()=>dn=null;
  try{s.tip('투구를 써 봤어요! 눈구멍이 좁아서 <b>조금만 보이네요</b>. 화면을 끌어 둘러봐요.');await s.pick([{t:'투구 벗기',c:'go',k:'off'}])}finally{loops.delete(f);removeEventListener('resize',draw);V.remove();s.foot.innerHTML='';s.tip('')}}

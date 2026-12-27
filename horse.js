@@ -208,8 +208,9 @@ async function hub(){for(;;){phase='hub';noPoint();ui.tip('');ui.rest=false;gait
  if(k==='course')await course();else if(k==='tour')await tour();else if(k==='stop')await stopping();else if(k==='leap')await leaping();else if(k==='dress')await dress();else if(k==='free')await free();else return}}
 async function dismount(){phase='off';await fade(async()=>{uiOff();home();h.tack(true)});h.look=0;S.nicker();tween(1,u=>h.look=-.35*ease(u));await sayK([`${H.name} 표정을 봐라. 너를 아주 믿는 눈치구나. 가슴이 뭉클한걸.`,H.stop?'빨리 달리는 것보다 잘 멈추는 게 먼저. 오늘 네가 배운 게 바로 그거란다.':'다음에는 멈추는 거리도 함께 재어 보자.']);const i=await askK('이제 무엇을 할까?',['다시 탈래요','마을로 갈래요']);if(i){const u=new URL(location);u.searchParams.delete('horse');u.searchParams.delete('auto');location.href=u;return false}return true}
 // ---- 처음부터
-export async function begin(){const again=!!(H.name&&H.ride);await fade(async()=>{h.tack(again);rein.forEach(m=>m.visible=again);home();me.cine=false;setFov(FOV)});me.lock=0;phase='meet';S.nicker();
+export async function begin(){const again=!!(H.name&&(H.ride||H.saddle));await fade(async()=>{h.tack(again);rein.forEach(m=>m.visible=again);home();me.cine=false;setFov(FOV)});me.lock=0;phase='meet';S.nicker();
  try{let gr=true;if(again){await sayK(`어서 와라! ${jo(H.name,'이','가')} 네 발소리를 듣고 귀를 쫑긋했단다.`);gr=await askK('바로 탈까, 빗질하고 안장부터 얹어 줄까?',['바로 탈래요','빗질하고 안장 얹기'])===1}
+ else if(H.name)await sayK(`어서 와라! ${jo(H.name,'이','가')} 너를 기다리고 있었단다. 먼저 몸에 묻은 흙을 빗으로 쓸어 주렴.`);   // 이름만 짓고 닫았던 아이
  else{await sayK(['왔구나! 오늘은 네게 소개할 친구가 있다.','이 말은 겁이 조금 많지만 마음이 아주 따뜻하단다.']);const i=await askK('아직 이름이 없어. 네가 지어 주겠니?',NM);H.name=NM[i];store();S.nicker();h.nod=.25;await sayK([`${H.name}! 고개를 끄덕이는 걸 보니 마음에 드는 모양이야.`,'타기 전에 먼저 친해져야지. 몸에 묻은 흙을 빗으로 쓸어 주렴.']);h.nod=0}
  if(gr){await groom();home();await sayK(H.saddle?'좋아, 털이 반짝반짝하구나! 이제 마구를 차례로 얹어 주렴.':['털이 반짝반짝하구나! 이제 안장을 얹을 차례다.','걸이대에 있는 것을 손으로 들어 하나씩 말에게 얹어 주렴.']);await saddle();home();await sayK(['단단히 잘 얹었구나! 발은 <em>등자</em>에 걸고, 몸은 가운데에!','등자는 발을 받쳐 몸이 흔들리지 않게 도와준단다.'])}
  for(;;){await mount();if(!H.ride)await lesson();await hub();if(!await dismount())return}}catch(e){console.error('말 타기 오류',e.stack||e);toast('잠깐 문제가 생겼어요. 화면을 새로 열어 주세요.',{t:8})}}
