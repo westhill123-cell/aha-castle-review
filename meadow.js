@@ -64,10 +64,14 @@ export const E={x:0,z:97,a:64,b:44.5},ell=(x,z)=>((x-E.x)/E.a)**2+((z-E.z)/E.b)*
 const SRC=[[34.6,44.9,1.37],[-4.4,60.2,3.75],[31.8,57.2,2.19]].map(([x,z,y])=>['bark','leaf'].map(k=>{const A=parts[k][0].geometry.attributes,p=A.position.array,L=[],R=k==='bark'?1.6:4.1;for(const m of parts[k]){const I=m.geometry.index.array;for(let t=0;t<I.length;t+=3){const u=(p[I[t]*3]+p[I[t+1]*3]+p[I[t+2]*3])/3-x,v=(p[I[t]*3+2]+p[I[t+1]*3+2]+p[I[t+2]*3+2])/3-z;if(u*u+v*v<R*R)L.push(I[t],I[t+1],I[t+2])}}
  const M=new Map(),O=[];for(const i of L)if(!M.has(i)){M.set(i,O.length);O.push(i)}const g=new T.BufferGeometry();for(const a in A){const s=A[a],c=s.itemSize,o=new s.array.constructor(O.length*c);O.forEach((i,q)=>{for(let e=0;e<c;e++)o[q*c+e]=s.array[i*c+e]});if(a==='position')for(let q=0;q<o.length;q+=3){o[q]-=x;o[q+1]-=y;o[q+2]-=z}g.setAttribute(a,new T.BufferAttribute(o,c,s.normalized))}g.setIndex(L.map(i=>M.get(i)));g.computeBoundingSphere();return{g,m:parts[k][0].material,d:parts[k][0].customDepthMaterial}}));
 info.tree=SRC.map(s=>s.map(q=>q.g.attributes.position.count));
-export const trees=[];const plant=(x,z,k,s,r)=>{const g=new T.Group();g.position.set(x,height(x,z)-.06,z);g.rotation.y=r;g.scale.setScalar(s);for(const q of SRC[k%3]){const m=new T.Mesh(q.g,q.m);m.castShadow=m.receiveShadow=true;if(q.d)m.customDepthMaterial=q.d;g.add(m)}g.updateMatrixWorld(true);g.traverse(o=>o.matrixAutoUpdate=false);scene.add(g);trees.push([x,z,.55*s])};
+export const trees=[];let wood=[];const plant=(x,z,k,s,r)=>{wood.push([SRC[k%3],new T.Matrix4().compose(new T.Vector3(x,height(x,z)-.06,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),r),new T.Vector3(s,s,s))]);trees.push([x,z,.55*s])};
+// 이웃한 나무 몇 그루를 한 덩이로 합쳐 그리는 횟수를 줄인다
+const grove=()=>{for(const j of[0,1]){const X=wood.map(([q,m])=>q[j].g.clone().applyMatrix4(m)),g=new T.BufferGeometry(),I=[];let o=0;for(const x of X){for(const i of x.index.array)I.push(i+o);o+=x.attributes.position.count}
+ for(const a in X[0].attributes){const A=X.map(x=>x.attributes[a]),c=A[0].itemSize,b=new A[0].array.constructor(o*c);let i=0;for(const v of A){b.set(v.array,i);i+=v.array.length}g.setAttribute(a,new T.BufferAttribute(b,c,A[0].normalized))}
+ g.setIndex(I);g.computeBoundingSphere();const q=wood[0][0][j],m=new T.Mesh(g,q.m);m.name='grove';m.castShadow=m.receiveShadow=true;if(q.d)m.customDepthMaterial=q.d;m.matrixAutoUpdate=false;scene.add(m)}wood=[]};
 let sd=23;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-for(let i=0;i<30;i++){const a=(-.10+1.20*i/29)*Math.PI,r=1.05+rnd()*.10,x=E.x+Math.cos(a)*E.a*r,z=Math.min(146,E.z+Math.sin(a)*E.b*r);plant(Math.max(X0+3,Math.min(X1-3,x)),z,i,1+rnd()*.45,rnd()*6.28)}
-for(const [x,z,k,s] of [[7,101,0,1.55],[-15,96,1,1.2],[-19.5,100.5,2,1.3],[24,108,1,1.1]])plant(x,z,k,s,x);
+for(let i=0;i<30;i++){const a=(-.10+1.20*i/29)*Math.PI,r=1.05+rnd()*.10,x=E.x+Math.cos(a)*E.a*r,z=Math.min(146,E.z+Math.sin(a)*E.b*r);plant(Math.max(X0+3,Math.min(X1-3,x)),z,i,1+rnd()*.45,rnd()*6.28);if(i%5===4)grove()}
+for(const [x,z,k,s] of [[7,101,0,1.55],[-15,96,1,1.2],[-19.5,100.5,2,1.3],[24,108,1,1.1]])plant(x,z,k,s,x);grove();
 // ---- 길가의 울타리·깃발·통나무. 말 타기 쪽의 도구를 빌려 만든다
 const spot=(x,z,o)=>{const b=near(loop,x,z)[1],p=loop[b];return{i:b,x:p.x,z:p.z,y:p.y,yaw:p.yaw,w:2.7,h:.56,...o}};
 export const fence=[],LOG=spot(-42.6,97.3,{k:'log',n:'통나무'}),RAIL=spot(-23.7,132.8,{k:'rail',n:'울타리'});BROOK.i=near(loop,15.8,129.4)[1];BROOK.at(loop[BROOK.i].x,loop[BROOK.i].z);
