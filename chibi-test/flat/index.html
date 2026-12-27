@@ -2,5 +2,5 @@
 // 본판 화면을 그대로 불러와 그 위에 시험용 얼굴·손만 덧입힌다. 본판 파일과 본판 저장 기록은 건드리지 않는다.
 (async()=>{const here=new URL('.',location).href,root=new URL('../../',location).href,t=await(await fetch(root+'index.html',{cache:'no-cache'})).text();
 const pre=`<base href="${root}"><meta name="robots" content="noindex"><script>(()=>{const P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,k='flat_trial:';P.getItem=function(n){return g.call(this,k+n)};P.setItem=function(n,v){return s.call(this,k+n,v)};P.removeItem=function(n){return r.call(this,k+n)}})()<\/script>`;
-const html=t.replace('<head>','<head>'+pre).replace('</body>',`<script type="module" src="${here}trial.js?v=2"><\/script></body>`);document.open();document.write(html);document.close()})();
+const html=t.replace('<head>','<head>'+pre).replace('</body>',`<script type="module" src="${here}trial.js?v=3"><\/script></body>`);document.open();document.write(html);document.close()})();
 </script></body></html>

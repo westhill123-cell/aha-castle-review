@@ -10,6 +10,10 @@ export const LOOK={tom:{iris:'#8a5a2c',freckle:1},kid:{iris:'#6b4526'},anna:{iri
  knight:{iris:'#4d7fae'},guard:{iris:'#5d7f58'},smith:{iris:'#7a5a34'},carp:{iris:'#6f8f4a'},engin:{iris:'#54809a'},minstrel:{iris:'#7c68a8',lash:.5},hugo:{iris:'#5f86a0',old:1},mason:{iris:'#6a4a2a'},walker:{iris:'#5a3a22'},porter:{iris:'#6f7f3e'},archer:{iris:'#5c8a4c'}};
 const X=.21,UP=.135,DN=.185,W=512,HH=Math.round(W*(UP+DN)/(2*X));   // 얼굴 그림의 크기(머리 크기를 1로 본 길이)와 칸 수
 const INK='#3b251b';
+// 눈 모양: 기본, 힘 뺀 눈, 졸린 눈, 눈웃음, 걱정, 놀람(fix: 사람마다 다른 눈꺼풀 높이를 더하지 않음). 감은 눈·활짝 웃는 눈은 선으로 그린다
+export const EYES={open:{up:0,low:0},half:{up:.16,low:.04,tilt:.002},doze:{up:.23,low:.08,tilt:.003},smile:{up:.05,low:.27},sad:{up:.08,low:.03,tilt:.007},wide:{up:0,low:0,big:1.06,iris:.88,fix:1}};
+// 사람마다 다른 눈꺼풀 높이(lid)와 눈꼬리(tilt: + 처짐, - 올라감)
+const LID={hugo:[.22,.006],mason:[.20,.003],smith:[.17,-.002],martha:[.15,.006],scribe:[.23,.003],minstrel:[.17,.005],walker:[.16,.003],guard:[.18,-.001],knight:[.15,-.003],porter:[.20,.006],engin:[.18,0],carp:[.14,.002],weaver:[.15,.004],lady:[.15,-.002],rose:[.16,.003],anna:[.15,.003],archer:[.17,-.002],tom:[.14,.002],kid:[.13,.002]};
 
 // ---- 표정 그리기: 눈 사이 한가운데가 (0,0), 위가 +
 export function draw(c,L,s){
@@ -17,19 +21,23 @@ export function draw(c,L,s){
  const el=(x,y,a,b,f,r=0)=>{c.beginPath();c.ellipse(x,y,a,b,r,0,7);c.fillStyle=f;c.fill()},line=(w,col,f)=>{c.beginPath();f();c.lineWidth=w;c.strokeStyle=col;c.stroke()};
  for(const d of[-1,1]){const x=d*L.ex;
   if(L.freckle)for(const[a,b]of[[.104,-.070],[.122,-.079],[.090,-.083]])el(d*a,b,.0036,.0033,'rgba(168,92,52,.6)');
-  if(s.eye==='open'||s.eye==='wide'){const big=s.eye==='wide'?1.1:1,a=.0345*big,b=.0475*big;
-   c.save();c.beginPath();c.ellipse(x,0,a,b,0,0,7);c.fillStyle='#fffaf2';c.fill();c.clip();
-   const ix=x+s.look*.006-d*.0025,iy=-.001,r=big>1?.86:1,g=c.createLinearGradient(0,iy+.036,0,iy-.036);g.addColorStop(.08,INK);g.addColorStop(.42,L.iris);g.addColorStop(1,L.light);
-   el(ix,iy,.0285*r,.0450*r,INK);el(ix,iy-.001,.0252*r,.0415*r,g);el(ix,iy+.002,.0145*r,.0245*r,'#22130d');
-   el(ix-.0085,iy+.0190,.0088,.0110,'#fff');el(ix+.0095,iy-.0200,.0044,.0054,'rgba(255,255,255,.85)');
-   el(x,b*1.05,a*1.2,.020,'rgba(70,38,24,.32)');c.restore();
-   line(.0036,'rgba(59,37,27,.55)',()=>c.ellipse(x,0,a,b,0,0,7));
-   line(.0105,INK,()=>c.ellipse(x,0,a,b,0,.10*Math.PI,.90*Math.PI));
-   if(L.lash)for(const[t,l]of(L.lash<1?[[.20,.013]]:[[.13,.015],[.26,.016]])){const q=d>0?t*Math.PI:Math.PI*(1-t);line(.0062,INK,()=>{c.moveTo(x+a*Math.cos(q),b*Math.sin(q));c.lineTo(x+(a+l)*Math.cos(q),b*Math.sin(q)+l*.62)})}
-  }else if(s.eye==='joy')line(.0110,INK,()=>{c.moveTo(x-.036,-.014);c.quadraticCurveTo(x,.046,x+.036,-.014)});
-  else line(.0100,INK,()=>{c.moveTo(x-.035,-.006);c.quadraticCurveTo(x,-.034,x+.035,-.006)});
+  const E=EYES[s.eye];if(E){
+   // 눈: 큰 타원을 윗눈꺼풀(up: 0 활짝 ~ 1 감음)과 아랫눈꺼풀(low)로 가린다. 사람마다 눈꺼풀 높이와 눈꼬리 기울기가 다르다
+   const a=.0470,b=.0590*(E.big||1),up=Math.max(0,E.up+(E.fix?0:L.lid)),tilt=L.tilt+(E.tilt||0),round=t=>Math.sqrt(Math.max(0,1-t*t)),top=t=>b*(1-1.9*up)*round(t)**.86-tilt*t,bot=t=>-b*(1-1.7*E.low)*round(t)-tilt*t;
+   const U=[],D=[];for(let i=0;i<=40;i++){const t=-1+i/20,u=top(t),v=bot(t);if(u>=v-1e-6){U.push([x+d*a*t,u]);D.push([x+d*a*t,v])}}
+   const path=(P,go=1)=>P.forEach((p,i)=>i||!go?c.lineTo(...p):c.moveTo(...p));
+   c.save();c.beginPath();path(U);path(D.slice().reverse(),0);c.closePath();c.fillStyle='#fffaf2';c.fill();c.clip();
+   const m=top(0),ix=x+s.look*.0065-d*.003,iy=-.003-up*.010,r=E.iris||1,g=c.createLinearGradient(0,iy+.045,0,iy-.045);g.addColorStop(.08,INK);g.addColorStop(.42,L.iris);g.addColorStop(1,L.light);
+   el(ix,iy,.0375*r,.0520*r,INK);el(ix,iy-.001,.0338*r,.0482*r,g);el(ix,iy+.001,.0185*r,.0280*r,'#22130d');
+   el(ix-.0110,Math.min(iy+.0220,m-.0160),.0105,.0122,'#fff');el(ix+.0125,iy-.0225,.0054,.0062,'rgba(255,255,255,.8)');
+   line(.026,'rgba(70,38,24,.26)',()=>path(U));c.restore();
+   line(.0036,'rgba(59,37,27,.5)',()=>path(D));line(.0100,INK,()=>path(U));
+   if(up>.12)line(.0034,'rgba(110,62,42,.42)',()=>path(U.slice(5,-4).map(([X,Y])=>[X,Y+.0135])));   // 쌍꺼풀 선
+   if(L.lash){const e=U.length-1;for(const[n,l]of(L.lash<1?[[3,.012]]:[[1,.014],[6,.013]])){const[X,Y]=U[Math.max(0,e-n)];line(.0060,INK,()=>{c.moveTo(X,Y);c.lineTo(X+d*l,Y+l*.62)})}}
+  }else if(s.eye==='joy')line(.0110,INK,()=>{c.moveTo(x-.045,-.018);c.quadraticCurveTo(x,.050,x+.045,-.018)});
+  else line(.0100,INK,()=>{c.moveTo(x-.044,-.012);c.quadraticCurveTo(x,-.040,x+.044,-.012)});
   // 눈썹
-  {const up=s.brow==='up'?.013:s.brow==='joy'?.006:0,tilt=s.brow==='worry'?.015:s.brow==='up'?0:-.002,y=.083+up;line(L.beard?.0150:L.lash?.0085:.0115,L.brow,()=>{c.moveTo(x-d*.034,y+tilt-.002);c.quadraticCurveTo(x,y+.013,x+d*.034,y-tilt-.004)})}
+  {const up=s.brow==='up'?.010:s.brow==='joy'?.006:0,tilt=s.brow==='worry'?.015:s.brow==='up'?0:-.002,y=.093+up-(E&&!E.fix?E.up*.012:0);line(L.beard?.0150:L.lash?.0085:.0115,L.brow,()=>{c.moveTo(x-d*.034,y+tilt-.002);c.quadraticCurveTo(x,y+.013,x+d*.034,y-tilt-.004)})}
   if(L.old)line(.0040,'rgba(140,80,50,.5)',()=>{c.moveTo(x+d*.050,-.016);c.lineTo(x+d*.064,-.022);c.moveTo(x+d*.051,-.005);c.lineTo(x+d*.067,-.004)});
  }
  // 입
@@ -85,9 +93,14 @@ function prepare(T,a,src,l0){
    const B=((x-v[0][0])*(v[2][1]-v[0][1])-(v[2][0]-v[0][0])*(y-v[0][1]))/d,D=((v[1][0]-v[0][0])*(y-v[0][1])-(x-v[0][0])*(v[1][1]-v[0][1]))/d;if(B<-1e-4||D<-1e-4||B+D>1.0001)continue;const z=v[0][2]+B*(v[1][2]-v[0][2])+D*(v[2][2]-v[0][2]),k=y*NX+x;if(z>h[k])h[k]=z}}
  const has=h.map(v=>v>-8?1:0);for(let k=0;k<h.length;k++)if(!has[k]){let z=0,w=9e9;for(let m=0;m<h.length;m++)if(has[m]){const e=(m%NX-k%NX)**2+((m/NX|0)-(k/NX|0))**2;if(e<w){w=e;z=h[m]}}h[k]=z}
  // 눈·입이 놓이는 자리는 주근깨 같은 작은 조각이 있어도 비우지 않는다
- for(let y=0;y<NY;y++)for(let x=0;x<NX;x++)if(Math.abs(x0+x*st-cx)<e1+.012*hs&&y0+y*sy>my-.03*hs&&y0+y*sy<ey+.035*hs)has[y*NX+x]=1;
+ for(let y=0;y<NY;y++)for(let x=0;x<NX;x++)if(Math.abs(x0+x*st-cx)<e1+.024*hs&&y0+y*sy>my-.03*hs&&y0+y*sy<ey+.056*hs)has[y*NX+x]=1;
  for(let r=0;r<2;r++){const q=h.slice();for(let y=1;y<NY-1;y++)for(let x=1;x<NX-1;x++){const k=y*NX+x;h[k]=(q[k]*4+q[k-1]+q[k+1]+q[k-NX]+q[k+NX])/8}}
  const FP=[],FN=[],UV=[],FI=[],gi=[0,0,0,0];let m=0;for(let i=0;i<n;i++)if(b(i)===2&&kind(i)===0&&near(i)&&P.getZ(i)>ez-.07*hs&&Math.abs(P.getY(i)-ey)<.11*hs){m++;for(let k=0;k<4;k++)gi[k]+=G.array[4*i+k]}for(let k=0;k<4;k++)gi[k]=m?gi[k]/m:200;
+ // 옛 입체 눈·입 밑에 구워져 있던 그늘 자국을 둘레 살갗의 밝기로 지운다
+ {const G2=G.clone(),ex=(e0+e1)/2;for(const[X,Y,w,v]of[[cx-ex,ey,.062,.074],[cx+ex,ey,.062,.074],[cx,my,.060,.036]]){const In=[],Out=[];
+  for(let i=0;i<n;i++)if(b(i)===2&&kind(i)===0&&P.getZ(i)>J[2][2]&&skin(i)){const r=Math.hypot((P.getX(i)-X)/(w*hs),(P.getY(i)-Y)/(v*hs));if(r<1.25)In.push([i,r]);if(r>1&&r<1.7)Out.push(i)}
+  if(Out.length>5)for(const[i,r]of In){const f=Math.min(1,(1.25-r)/.35);let W=0;const c=[0,0,0,0];for(const j of Out){const d=1/((P.getX(j)-P.getX(i))**2+(P.getY(j)-P.getY(i))**2+1e-5);W+=d;for(let k=0;k<4;k++)c[k]+=d*G.array[4*j+k]}for(let k=0;k<4;k++)G2.array[4*i+k]=G2.array[4*i+k]*(1-f)+c[k]/W*f}}
+  g.setAttribute('gi',G2)}
  const at=(x,y)=>h[Math.max(0,Math.min(NY-1,y))*NX+Math.max(0,Math.min(NX-1,x))];
  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){const u=-(at(x+1,y)-at(x-1,y))/(2*st),v=-(at(x,y+1)-at(x,y-1))/(2*sy),l=Math.hypot(u,v,1);FP.push(x0+x*st-J[2][0]+u/l*.0022,y0+y*sy-J[2][1]+v/l*.0022,at(x,y)-J[2][2]+.0022/l);FN.push(u/l,v/l,1/l);UV.push(x/(NX-1),y/(NY-1));if(x<NX-1&&y<NY-1&&(has[y*NX+x]||has[y*NX+x+1]||has[(y+1)*NX+x]||has[(y+1)*NX+x+1])){const k=y*NX+x;FI.push(k,k+1,k+NX,k+1,k+NX+1,k+NX)}}
  // 기본 바탕에서 쓰는 속성(빛깔 0.79 = 흰색, 매끈한 조각)
@@ -105,21 +118,24 @@ export function wear(E,a,HANDS){
  const{T,newMat}=E,body=a.root.children.find(c=>c.isSkinnedMesh);if(!body||!a.human)return null;
  const src=body.geometry,old={geo:src,rig:a.faceRig,speak:a.speak,r:body.onBeforeRender,s:body.onBeforeShadow,add:a.b[2].children.filter(c=>c.isMesh)};
  const l0=body.__lod||(body.__lod=lods(src,body));const F=prepare(T,a,src,l0),z=F.lod.length-1;
- const o=LOOK[a.model]||{},L={iris:'#6b4526',...F.L,...o};L.light='#'+new T.Color(L.iris).lerp(new T.Color('#ffd98a'),.38).getHexString();
+ const o=LOOK[a.model]||{},L={iris:'#6b4526',...F.L,...o};[L.lid,L.tilt]=LID[a.model]||[.15,.002];L.light='#'+new T.Color(L.iris).lerp(new T.Color('#ffd98a'),.38).getHexString();
  const cv=document.createElement('canvas');cv.width=W;cv.height=HH;const cx=cv.getContext('2d'),tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.channel=1;tex.anisotropy=4;
  const fm=newMat('person');fm.map=tex;fm.transparent=true;fm.depthWrite=false;fm.polygonOffset=true;fm.polygonOffsetFactor=-2;fm.polygonOffsetUnits=-2;const face=new T.Mesh(F.face,fm);face.receiveShadow=true;face.frustumCulled=false;a.b[2].add(face);
  const hm=newMat('person'),H={};fm.userData.L.value=hm.userData.L.value=a.mats[0]?.userData.L.value??1;a.mats.push(fm,hm);
  for(const q of[4,6])for(const k of['fist','point','grip']){const d=HANDS[k+(q===6?'L':'R')],key=q+k,g=F[key]||(F[key]=attrs(T,d.p,d.n,d.i,F.hand[q].tint,F.hand[q].gi)),m=new T.Mesh(g,hm);m.castShadow=m.receiveShadow=true;m.visible=false;a.b[q].add(m);H[key]=m}
  const show=(q,k)=>{for(const n of['fist','point','grip'])H[q+n].visible=n===k};
- const s={eye:'open',brow:'rest',mouth:'rest',look:0};let last='',cues=[],index=0,duration=0,forced=null,glance=2,held={},up=0;
+ const s={eye:'open',brow:'rest',mouth:'rest',look:0};let last='',cues=[],index=0,duration=0,forced=null,glance=2,held={},up=0,rest='open',ease=1+Math.random()*4;
  const paint=()=>{const k=s.eye+s.brow+s.mouth+s.look;if(k===last)return;last=k;draw(cx,L,s);tex.needsUpdate=true};paint();
  for(const q of[4,6])held[q]=F.tool[q].m>60;   // 소매 끝 고리만 있으면 51~52점, 도구를 들면 88점부터
- const rig={L,F,s,pose(k){forced=k},hand:null,step(dt,blink){
+ const rig={L,F,s,eye:null,pose(k){forced=k},hand:null,step(dt,blink){
   const time=duration-a.talk;while(index<cues.length&&time>=cues[index].end)index++;
   const talk=a.talk>0,m=a.mood,cheer=a.act==='cheer';
   if((glance-=dt)<0){glance=s.look?1.5+Math.random()*4:.6+Math.random()*.7;s.look=s.look||talk?0:Math.random()<.5?-1:1}
   s.mouth=forced?({closed:'rest',smile:'laugh'})[forced]||forced:talk?cues[index]?.key||'rest':m==='happy'||cheer?'laugh':m==='surprise'?'shock':m==='worry'?'worry':'rest';
-  s.eye=blink<.5?'shut':(m==='happy'||cheer)&&!talk?'joy':m==='surprise'?'wide':'open';s.brow=m==='worry'?'worry':m==='surprise'?'up':m==='happy'||cheer?'joy':'rest';
+  // 가만히 있을 때와 말할 때 몇 초마다 눈의 힘을 바꾼다: 기본 → 힘 뺀 눈·눈웃음·(가끔) 졸린 눈 → 기본
+  if((ease-=dt)<0){const r=Math.random();rest=rest!=='open'?'open':talk?(r<.7?'smile':'half'):r<.45?'half':r<.88?'smile':'doze';ease=rest==='open'?2.5+Math.random()*3.5:1.6+Math.random()*2.2}
+  if(talk&&rest==='doze')rest='open';
+  s.eye=rig.eye||(blink<.5?'shut':(m==='happy'||cheer)&&!talk?'joy':m==='surprise'?'wide':m==='worry'?'sad':rest);s.brow=m==='worry'?'worry':m==='surprise'?'up':m==='happy'||cheer?'joy':'rest';
   face.visible=a.lod<3;paint();
   // 말하는 동안 가끔 왼팔을 들어 검지를 세운다(뼈대 각도만 바꿈)
   const tip=talk&&!held[6]&&!a.moving&&!a.busy&&Math.sin((duration-a.talk)*1.5-.4)>.25;up+=((tip?1:0)-up)*Math.min(1,dt*7);if(up>.01){const A=a.b[5].rotation,B=a.b[6].rotation,k=up;A.x+=(-.75-A.x)*k;A.z+=(.22-A.z)*k;B.x+=(-1.95-B.x)*k}
