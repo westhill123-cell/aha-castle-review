@@ -38,12 +38,12 @@ function tug(s,need,pips){let n=0,last=0,armed=true,u=0;const [g,fin]=layer(s,{k
 // ---------------------------------------------------------------- 투석기
 const TB=[K.treb[0],K.treb[1],K.treb[2]],TY=K.treb[3],AX=K.treb[4],tl=loc(TB,TY),LOAD=.70,NS=6;let stones=[],shotBall=null,sling=null;
 const arm=t=>{D.tarm.in.rotation.z=t;const p=tl(1.12*Math.cos(t),AX+1.12*Math.sin(t),0);D.tbox.position.set(...p)},tail=(t,l=4.1)=>tl(-l*Math.cos(t),AX-l*Math.sin(t),0);
-function rest(){arm(0);for(const m of stones)m.parent&&m.parent.remove(m);stones=[];if(sling)sling.visible=false;if(shotBall)shotBall.visible=false}
+function rest(){arm(0);for(const m of stones)m.parent&&m.parent.remove(m);stones=[];if(sling)for(const r of sling)r.visible=false;if(shotBall)shotBall.visible=false}
 // 떨어진 자리에 깃발: 실은 돌 수만큼 단다
 const flag=(p,n)=>{const g=new T.Group(),y=ground(p[0],p[2]),r=rod(.035,'#8a5a2c');r.scale.y=2.3;r.position.y=1.15;g.add(r);for(let i=0;i<n;i++){const f=box(.62,.24,.03,i%2?'#f0c04a':'#c3342b');f.position.set(.32,2.12-i*.29,0);g.add(f)}g.position.set(p[0],y,p[2]);g.rotation.y=Math.atan2(cam.position.x-p[0],cam.position.z-p[2]);scene.add(g);return g};
 const slot=i=>[(i%2?.22:-.22),-1.66+.10+.15+.28*(i>>2),((i>>1)%2?.2:-.2)];
 export async function treb(){report('siege','treb');const a=A.engin;await say(a,save.done.treb?['돌담은 석공들이 다시 쌓아 두었지. 이번엔 돌을 몇 개 실어 볼 텐가?']:['성이 다 완성됐다지? 그럼 드디어 이 녀석을 움직여 볼 때가 왔군!','이름은 <em>투석기</em>. 한쪽에 무거운 돌 상자를 달고, 그 상자가 떨어지는 힘으로 반대쪽 공을 날린다네.','저 언덕에 쌓은 <em>연습용 돌담</em>이 보이나? 저걸 맞혀 보세!']);
- const s=stage();if(!shotBall){shotBall=copy('tball');sling=[0,1].map(()=>{const r=rod(.014,'#cdb98a');scene.add(r);return r});sling.visible=true}const slingAt=(t,b)=>sling.forEach((r,i)=>{r.visible=true;span(r,tail(t,3.95+.15*i),b)});
+ const s=stage();if(!shotBall){shotBall=copy('tball');sling=[0,1].map(()=>{const r=rod(.014,'#cdb98a');scene.add(r);return r})}const slingAt=(t,b)=>sling.forEach((r,i)=>{r.visible=true;span(r,tail(t,3.95+.15*i),b)});
  let tries=0,last=0,sw=null;const log=[],flags=[];try{buildWall();const T0=0;
  for(;;){rest();for(const r of sling)r.visible=false;arm(T0);const C1=tl(3.3,2.35,4.9),L1=tl(1.1,1.45,.1);await cine(C1,L1,tries?1.1:1.5,56);let n=0;const pile=tl(1.9,.35,2.3);
   while(n<NS){if(n===4&&tries>4)break;s.tip(n?`무게 돌 <b>${n}개</b>를 실었어요.`+(tries>2&&n<4?' 네 개까지 실어 봐요.':''):last?`${log.slice(-3).join(' · ')}<br>${tries>2?'기욤이 말해요. “<b>네 개</b>를 실어 보게!”':'이번에는 몇 개가 좋을까요?'}`:'무게 돌을 끌어다 상자에 실어요. 여섯 개까지 실을 수 있어요.');const m=copy('tstone'),bx=()=>D.tbox.position,q=slot(n),to=()=>loc(bx().toArray(),TY)(...q),above=()=>loc(bx().toArray(),TY)(q[0],-.72,q[2]+.1);m.rotation.y=TY+rnd(-.2,.2);let ended=false;
