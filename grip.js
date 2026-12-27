@@ -14,7 +14,7 @@ export function layer(s,o,hand){const L=el(`<div class="grip" data-k="${o.k}"></
  let early=null;const press=(id,x,y)=>{early=null;try{L.setPointerCapture(id)}catch{}down={id,x0:x,y0:y,x,y,t:performance.now(),mv:false};g.start&&g.start()};
  L.onpointerdown=e=>{if(down&&!rest())return;if(g.busy){early=[e.pointerId,e.clientX,e.clientY];return}press(e.pointerId,e.clientX,e.clientY)};
  L.onpointermove=e=>{if((!down||rest())&&!g.busy&&!g.over&&early&&early[0]===e.pointerId)press(...early);if(!down||e.pointerId!==down.id)return;if(!down.mv&&Math.hypot(e.clientX-down.x0,e.clientY-down.y0)>12)down.mv=true;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;g.move(dx,dy,down)};
- L.onpointerup=L.onpointercancel=e=>{if(early&&early[0]===e.pointerId)early=null;if(!down||e.pointerId!==down.id)return;down=null;g.up&&g.up()};
+ L.onpointerup=L.onpointercancel=e=>{if(early&&early[0]===e.pointerId)early=null;if(!down||e.pointerId!==down.id)return;down=null;g.up&&g.up(e.type==='pointercancel')};
  g.wake=()=>{idle=0};g.miss=()=>{miss++};g.end=v=>{if(g.over)return;g.over=true;loops.delete(tick);L.remove();s.foot.innerHTML='';end(v)};s.quit.then(()=>g.end(-1));return [g,fin]}
 // 물건을 from 에서 to 로 끌기. set(0~1)
 export function pull(s,o){let a,b,len;const at=o.at||.55;const aim=()=>{a=px(o.from);b=px(o.to);let d=[b[0]-a[0],b[1]-a[1]];len=Math.hypot(...d)||1;const m=Math.min(innerWidth,innerHeight)*.24;if(len<m){d=d.map(q=>q/len*m);len=m;b=[a[0]+d[0],a[1]+d[1]]}
@@ -32,4 +32,4 @@ export function rub(s,o){let p=0;const R=()=>Math.min(innerWidth,innerHeight)*(o
 export function beat(s,o){const H=()=>Math.min(innerWidth,innerHeight);let hi=0,low=0,armed=true,moved=false,busy=false;const hit=async()=>{if(busy||g.over)return;busy=true;g.wake();try{await o.on(g)}finally{busy=false}};
  const [g,fin]=layer(s,o,u=>{const p=seen(px(o.at),48,H()*.10+60,H()*.05+110);return [p[0],p[1]-H()*.10+H()*.15*Math.max(0,(u-.4)/.6)]});g.hit=hit;
  g.start=()=>{hi=low=g.down.y;armed=true;moved=false};g.move=(dx,dy,p)=>{const y=p.y;if(Math.abs(y-p.y0)>8)moved=true;low=Math.max(low,y);if(armed)hi=Math.min(hi,y);else if(low-y>H()*.03){armed=true;hi=y}if(!busy&&o.lift)o.lift(Math.max(0,Math.min(1,(low-y)/(H()*.16))));if(armed&&y-hi>H()*.055){armed=false;low=y;hit()}};
- g.up=()=>{if(!moved)hit();else if(!busy&&o.lift)o.lift(0)};g.help=async()=>{g.busy=true;if(!(o.auto&&o.auto(g)))for(let i=0;i<(o.n||3)&&!g.over;i++){while(busy)await wait(.05);await hit();await wait(.12)}g.busy=false;const b=btnOf(s);if(b)b.disabled=false};return fin}
+ g.up=c=>{if(!moved&&!c)hit();else if(!busy&&o.lift)o.lift(0)};g.help=async()=>{g.busy=true;const r=o.auto&&o.auto(g);if(r)await r;else for(let i=0;i<(o.n||3)&&!g.over;i++){while(busy)await wait(.05);await hit();await wait(.12)}g.busy=false;const b=btnOf(s);if(b)b.disabled=false};return fin}

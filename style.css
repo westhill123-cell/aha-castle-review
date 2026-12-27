@@ -65,7 +65,7 @@ body:has(#talk:not([hidden])) :is(#keys,#stick,#toast:not(.star)){visibility:hid
 @media(max-height:520px) and (orientation:landscape){#panel:has(.grip) .foot{left:auto;right:max(18px,env(safe-area-inset-right));bottom:18px;transform:none;flex-direction:column;align-items:stretch}#panel:not(:has(.gatev)) .bar{max-width:calc(100vw - 300px);width:max-content;font-size:18px;padding:9px 16px}}
 
 /* 안내 띠의 강조 글자는 기울이지 않고 굵은 노랑 */
-.bar i,.bar em{font-style:normal;font-weight:800;color:#ffd75e}
+.bar i,.bar em,#toast:not(.star) em{font-style:normal;font-weight:800;color:#ffd75e}
 /* 투석기: 바닥의 돌을 단추가 가리지 않게 */
 @media(min-width:561px){#panel:has(.grip[data-k=stone]) .foot{left:auto;right:28px;transform:none}}
 @media(max-width:560px){#panel:has(.grip[data-k=stone]) .foot{left:auto;right:14px;bottom:16px;transform:none}}
