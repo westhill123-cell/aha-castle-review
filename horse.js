@@ -51,18 +51,21 @@ function ride(dt,K){const k=me.lock?{}:K,f=(k.f?1:0)||(!me.lock&&stick.y<-.6?1:0
  if(f){if(!pf&&!k.f)up1();if((rep+=dt)>1.1){up1();rep=0}}else rep=0;pf=f;if(b){if(!bh&&!k.b&&!ui?.wo.on)slower();bh+=dt;if(bh>.3&&!force)gait=0}else bh=0;if(me.lock&&!force)gait=0;
  const top=force?force.v:Math.min(cap,SP[gait]),v=h.v,ac=v<1.8?1.7:v<4?2.1:2.3;brake=v>top+.02&&!(gait===3&&cap>8);
  // 힘껏 달리다 크게 돌면 말이 스스로 조금 늦춘다(고삐를 당기는 몸짓은 하지 않는다)
- const tv=force||gait<3?top:Math.min(top,8-3.2*clamp((Math.abs(steer)-.35)/.5,0,1));h.v=brake?Math.max(tv,v-BR*dt):Math.min(tv,v+ac*dt);
+ let tv=force||gait<3?top:Math.min(top,8-3.2*clamp((Math.abs(steer)-.35)/.5,0,1));
+ // 앞에 사람이 서 있으면 말이 스스로 걸음을 늦춘다
+ if(!force){const dx=KT[0]-h.x,dz=KT[1]-h.z,S1=Math.sin(h.yaw),C1=Math.cos(h.yaw),a=dx*S1+dz*C1;if(a>0&&a<8&&Math.abs(dx*C1-dz*S1)<2.4)tv=Math.min(tv,1.8+Math.max(0,a-3.2)*1.25)}
+ h.v=brake?Math.max(tv,v-BR*dt):Math.min(tv,v+ac*dt);
  if(jt<0&&!force&&Math.min(MD.wet(h.x,h.z),MD.wet(h.x+Math.sin(h.yaw),h.z+Math.cos(h.yaw)))<-.15){if(h.v>2.1)h.v=Math.max(2.1,h.v-9*dt);if(!wade){S.splash();onWade?.(1)}wade=.35;if((ws+=h.v*dt)>.62){ws=0;S.splash(.6);const a=Math.sin(h.yaw),b=Math.cos(h.yaw),w=h.y+.85;for(const o of[-.85,.85])puff(h.x+a*2.7+b*o,w,h.z+b*2.7-a*o,6,'#e6f6fa',.36,2.4);puff(h.x-a*.7,w,h.z-b*.7,4,'#dff3f8',.45,1.4)}}else if(wade>0&&(wade-=dt)<=0){wade=0;onWade?.()}
  let s=(k.r?1:0)-(k.l?1:0)+(k.tr?1:0)-(k.tl?1:0)+(me.lock?0:Math.abs(stick.x)>.12?stick.x:0);s=clamp(s,-1,1);if(force){const e=wrap(force.yaw-h.yaw),dx=force.x-h.x;s=clamp(-(e*2+dx*.35*Math.cos(force.yaw)),-1,1)}
  // 나무는 말이 스스로 비켜 간다. 들판 끝에서는 천천히 안쪽으로 돈다
- const sn=Math.sin(h.yaw),cs=Math.cos(h.yaw);if(!force)for(const t of TR){const dx=t[0]-h.x,dz=t[1]-h.z,a=dx*sn+dz*cs,l=dx*cs-dz*sn,R0=t[2]+1.3;if(a>-.3&&a<1.6+h.v*.85+t[2]&&Math.abs(l)<R0)s+=(l>0?1:-1)*1.5*(1-Math.abs(l)/R0*.5)*(1-.5*a/(1.6+h.v*.85+t[2]))}
+ const sn=Math.sin(h.yaw),cs=Math.cos(h.yaw);if(!force)for(const t of TR){const dx=t[0]-h.x,dz=t[1]-h.z,a=dx*sn+dz*cs,l=dx*cs-dz*sn,R0=t[2]+(t===KT?2.3:1.3);if(a>-.3&&a<1.6+h.v*.85+t[2]&&Math.abs(l)<R0)s+=(l>0?1:-1)*1.5*(1-Math.abs(l)/R0*.5)*(1-.5*a/(1.6+h.v*.85+t[2]))}
  const e1=((h.x-5)/21.5)**2+((h.z-36.5)/25.8)**2,e2=MD.ell(h.x,h.z),e0=Math.min(e1,e2);if(e0>1&&!force){const w=wrap((e1<e2?Math.atan2(5-h.x,36.5-h.z):Math.atan2(MD.E.x-h.x,MD.E.z-h.z))-h.yaw);if(Math.abs(w)>.5)s+=-Math.sign(w)*Math.min(1.6,(e0-1)*(e1<e2?9:14))}
  // 울타리를 만나면 울타리를 따라 나란히 달린다
  if(!force&&e2<1.3){let q=null,d=9;for(const f of MD.fence){const e=(f[0]-h.x)**2+(f[1]-h.z)**2;if(e<d){d=e;q=f}}if(q){const nx=Math.cos(q[2]),nz=-Math.sin(q[2]),k=(h.x-q[0])*nx+(h.z-q[1])*nz,sd=k<0?-1:1;if((sn*nx+cs*nz)*sd<0){const ty=Math.cos(q[2]-h.yaw)<0?q[2]+P:q[2];s+=-Math.sign(wrap(ty-h.yaw))*1.3*(1-Math.abs(k)/3.2)}if(Math.abs(k)<.95){h.x+=nx*sd*(.95-Math.abs(k));h.z+=nz*sd*(.95-Math.abs(k))}}}
  if(force||jt>=0||gait<1||Math.hypot(h.x-ex0,h.z-ez0)>(esc?3.2:1.3)){ex0=h.x;ez0=h.z;et=0;esc=null}else if((et+=dt)>2.4){et=0;esc={yaw:wayOut()}}if(esc)s=-wrap(esc.yaw-h.yaw)*2.2;
  s=clamp(s,-1.5,1.5);s=leap(dt,s,sn,cs);
  steer+=(s-steer)*Math.min(1,dt*(h.v>5?4.5:6));const w=-steer*(h.v<.15?(s?.75:0):Math.min(1.2,7.2/Math.max(1,h.v)));h.yaw+=w*dt;turned+=Math.abs(w*dt);h.turn+=(clamp(w*1.3,-1,1)-h.turn)*Math.min(1,dt*5);
- h.x+=Math.sin(h.yaw)*h.v*dt;h.z+=Math.cos(h.yaw)*h.v*dt;for(const t of TR){const dx=h.x-t[0],dz=h.z-t[1],d=Math.hypot(dx,dz),m=t[2]+.92;if(d<m){h.x=t[0]+dx/d*m;h.z=t[1]+dz/d*m;h.v=Math.min(h.v,2.4);gait=Math.min(gait,1)}}h.z=Math.max(10.4,h.z);if(!force){const a=e1of(h.x,h.z)/1.5,b=MD.ell(h.x,h.z)/1.3;if(a>1&&b>1){const c=a<b?[5,36.5,a]:[MD.E.x,MD.E.z,b],f=1/Math.sqrt(c[2]);h.x=c[0]+(h.x-c[0])*f;h.z=c[1]+(h.z-c[1])*f}}
+ h.x+=Math.sin(h.yaw)*h.v*dt;h.z+=Math.cos(h.yaw)*h.v*dt;for(const t of TR){const dx=h.x-t[0],dz=h.z-t[1],d=Math.hypot(dx,dz),m=t[2]+(t===KT?2.1:.92);if(d<m){h.x=t[0]+dx/d*m;h.z=t[1]+dz/d*m;h.v=Math.min(h.v,2.4);gait=Math.min(gait,1)}}h.z=Math.max(10.4,h.z);if(!force){const a=e1of(h.x,h.z)/1.5,b=MD.ell(h.x,h.z)/1.3;if(a>1&&b>1){const c=a<b?[5,36.5,a]:[MD.E.x,MD.E.z,b],f=1/Math.sqrt(c[2]);h.x=c[0]+(h.x-c[0])*f;h.z=c[1]+(h.z-c[1])*f}}
  const fx=.83*Math.sin(h.yaw),fz=.83*Math.cos(h.yaw),brk=jt>=0&&over===MD.BROOK,yf=brk?over.y:ground(h.x+fx,h.z+fz),yb=brk?over.y:ground(h.x-fx,h.z-fz),q=Math.min(1,dt*10);gy+=((yf+yb)/2-gy)*q;gp+=(Math.atan2(yb-yf,1.66)*.85-gp)*Math.min(1,dt*6);h.y=gy+jy;h.pitch=gp+jp;pull+=((brake?1:0)-pull)*Math.min(1,dt*7);h.nod=-.22*pull;h.rider=on,h.step(dt);
  if(h.beat){S.hoof(h.gk>.5?1:.25);if(h.beat==='run'&&h.v>5&&Math.random()<.45)puff(h.x-fx*1.5,h.y+.08,h.z-fz*1.5,2,'#d9cda0',.45,.8)}
  // 눈: 말 등 위. 흔들림은 실제의 3분의 1만 전한다

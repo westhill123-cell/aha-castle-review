@@ -17,7 +17,10 @@ export const loops=new Set();   // 체험 중 매 화면마다 부를 일
 export function stepCore(dt,t){for(const w of [...tw]){w.t+=dt;const u=Math.min(1,w.t/w.d);w.f(u);if(u>=1){tw.delete(w);w.r()}}for(const f of [...loops])f(dt,t)}
 // ---- 카메라 연출
 const q0=new T.Quaternion(),q1=new T.Quaternion(),m4=new T.Matrix4(),UP=new T.Vector3(0,1,0);
-export async function cine(p,l,d=1.1,fov=58){me.cine=true;me.lock=2;const a=cam.position.clone(),b=new T.Vector3(...p),f=cam.fov;q0.copy(cam.quaternion);const A=q0.clone(),B=new T.Quaternion().setFromRotationMatrix(m4.lookAt(b,new T.Vector3(...l),UP));await tween(d,u=>{const e=ease(u);cam.position.lerpVectors(a,b,e);cam.quaternion.slerpQuaternions(A,B,e);cam.fov=f+(fov-f)*e;cam.updateProjectionMatrix()})}
+// 연출 도중 화면이 좁아지면(가로→세로로 돌림) 그만큼 넓게 비춰 양옆 물건이 잘리지 않게 한다
+let shotF=58,shotA=1;const wide=()=>{const k=shotA/(innerWidth/innerHeight)*.85;return k<=1?shotF:Math.min(92,Math.atan(Math.tan(shotF*Math.PI/360)*k)*360/Math.PI)};
+addEventListener('resize',()=>{if(me.cine){cam.fov=wide();cam.updateProjectionMatrix()}});
+export async function cine(p,l,d=1.1,fov=58){me.cine=true;shotF=fov;shotA=innerWidth/innerHeight;me.lock=2;const a=cam.position.clone(),b=new T.Vector3(...p),f=cam.fov;q0.copy(cam.quaternion);const A=q0.clone(),B=new T.Quaternion().setFromRotationMatrix(m4.lookAt(b,new T.Vector3(...l),UP));await tween(d,u=>{const e=ease(u);cam.position.lerpVectors(a,b,e);cam.quaternion.slerpQuaternions(A,B,e);cam.fov=f+(wide()-f)*e;cam.updateProjectionMatrix()})}
 export async function cineEnd(d=.9){const a=cam.position.clone(),A=cam.quaternion.clone(),f=cam.fov,b=new T.Vector3(me.x,floor(me.x,me.z,me.fy)+me.h,me.z),B=new T.Quaternion().setFromEuler(new T.Euler(me.pitch,me.yaw,0,'YXZ'));await tween(d,u=>{const e=ease(u);cam.position.lerpVectors(a,b,e);cam.quaternion.slerpQuaternions(A,B,e);cam.fov=f+(FOV-f)*e;cam.updateProjectionMatrix()});me.cine=false;me.lock=0}
 export let FOV=58;export const setFov=v=>{FOV=v;if(!me.cine){cam.fov=v;cam.updateProjectionMatrix()}};
 export async function turnTo(x,z,y,d=.5,mx=me.x,mz=me.z){const dx=x-mx,dz=z-mz,D=Math.hypot(dx,dz),w=Math.atan2(-dx,-dz),p=y===undefined?-.02:Math.atan2(y-me.y-me.h,D),a=me.yaw,b=me.pitch;let k=((w-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;await tween(d,u=>{me.yaw=a+k*ease(u);me.pitch=b+(p-b)*ease(u)})}
