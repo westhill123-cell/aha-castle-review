@@ -108,7 +108,7 @@ for(const [n,p] of Object.entries(M.props)){const g=new T.Group(),q=new T.Group(
 // 땅 높이와 자리 밝기
 const GR=M.grid,gz=dec(GR.z,GR.w*GR.h,1,2),gl=dec(GR.l,GR.w*GR.h,1,1);
 const grid=(a,x,z)=>{const u=Math.max(0,Math.min(GR.w-1.001,(x-GR.x)/GR.d)),v=Math.max(0,Math.min(GR.h-1.001,(-z-GR.y)/GR.d)),i=u|0,j=v|0,f=u-i,g=v-j,o=j*GR.w+i;return (a[o]*(1-f)+a[o+1]*f)*(1-g)+(a[o+GR.w]*(1-f)+a[o+GR.w+1]*f)*g};
-export const ground=(x,z)=>grid(gz,x,z)/1000-10;
+export const far={f:null};export const ground=(x,z)=>far.f&&z>13?far.f(x,z):grid(gz,x,z)/1000-10;   // far: 말 타기 들판의 땅 높이
 export const shade=(x,z)=>{const v=grid(gl,x,z)/255;return Math.max(.28,Math.min(1,v*v*M.gm/.62))};
 // 즉석에서 만드는 작은 물체(빵, 불꽃, 꽃가루 등)
 export function mk(g,color,k='plain',gi=.62){const n=g.attributes.position.count,c=new T.Color(color),a=new Uint8Array(n*4),b=new Uint8Array(n*4),e=v=>Math.min(255,Math.sqrt(v/1.6)*255),l=Math.sqrt(gi/M.gm)*255;for(let i=0;i<n;i++){a.set([e(c.r),e(c.g),e(c.b),0],i*4);b.set([l,l,l*1.03,255],i*4)}g.setAttribute('tint',new T.BufferAttribute(a,4,true));g.setAttribute('gi',new T.BufferAttribute(b,4,true));if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));const m=new T.Mesh(g,mat(k));m.castShadow=m.receiveShadow=true;return m}

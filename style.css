@@ -75,3 +75,14 @@ body:has(#talk:not([hidden])) :is(#keys,#stick,#toast:not(.star)){visibility:hid
 /* 조준 고리는 커져도 선 굵기가 그대로다 */
 #panel .aim *{vector-effect:non-scaling-stroke}
 #panel>.bar,#panel>.foot,#panel>.quit{z-index:2}
+
+/* 말 타기 시험판 */
+.riding #goal,.riding #tools,.riding #arrow,.riding #act{display:none!important}
+.reins{position:absolute;right:28px;bottom:28px;display:flex;gap:14px;align-items:flex-end;z-index:2}.reins button{width:128px;height:128px;border-radius:50%;font-size:29px;font-weight:850;padding:0;touch-action:none;border-bottom:7px solid var(--line)}.reins button.go{border-color:#bf8417;width:148px;height:148px;font-size:33px}
+.gait{position:absolute;right:28px;bottom:190px;width:290px;display:flex;gap:6px;z-index:2;pointer-events:none!important}.gait span{flex:1;text-align:center;font-size:17px;padding:5px 2px;border-radius:10px;background:#173562b8;color:#cfe0f5}.gait span.on{background:var(--gold);color:var(--ink);font-weight:850}
+.way{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;color:var(--gold);pointer-events:none!important;filter:drop-shadow(0 2px 0 #1735628c)}.way i{width:100%;height:100%}
+.menu{display:grid;gap:10px;min-width:min(520px,82vw)}.menu button{text-align:left;background:var(--paper2);padding:12px 20px}.menu b{display:block;font-size:22px;line-height:1.35}.menu small{font-size:17px;color:#6b5236}
+.cmp{display:grid;gap:10px;margin:6px 0 14px}.cmp div{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:12px;font-size:19px}.cmp i{display:flex;align-items:center;justify-content:flex-end;font-style:normal;height:44px;border-radius:10px;color:#fff;font-weight:850;padding-right:10px;background:var(--blue);white-space:nowrap;width:auto}.cmp i.b{background:var(--red)}.cmp+p{font-size:20px;margin:0 0 10px;max-width:760px}
+@media(max-height:620px),(max-width:900px){.reins{right:18px;bottom:18px;gap:10px}.reins button{width:92px;height:92px;font-size:23px}.reins button.go{width:108px;height:108px;font-size:26px}.gait{right:18px;bottom:136px;width:212px}.gait span{font-size:14px}.cmp div{grid-template-columns:104px 1fr;font-size:16px}}
+@media(max-height:620px) and (min-width:640px){.menu{grid-template-columns:1fr 1fr;min-width:min(700px,86vw)}.menu b{font-size:19px}.menu small{font-size:15px}.cmp{margin:0 0 8px}.cmp i{height:32px}.cmp+p{font-size:17px;margin:0 0 6px}}
+.viewing .reins,.viewing .gait,.viewing #stick,.viewing #keys{display:none!important}

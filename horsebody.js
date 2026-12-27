@@ -1,0 +1,38 @@
+// 말의 몸: 다듬은 모형과 뼈 동작(horse.bin)을 읽어 걷기와 달리기를 섞어 움직인다
+// 바탕 모형: Quaternius "Animated Animals"(CC0). 털빛, 갈기, 눈, 마구는 이 마을에 맞춰 새로 만들었다
+import {T,scene,newMat,shade,Q} from './engine.js';
+const H=await fetch('horse.json').then(r=>{if(!r.ok)throw Error('horse.json '+r.status);return r.json()});
+const B=await fetch('horse.bin').then(r=>{if(!r.ok)throw Error('horse.bin '+r.status);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()});
+export const DATA=H;
+const at=(k,A)=>new A(B,...H.at[k]);
+function geo(){const g=new T.BufferGeometry(),p=at('p',Uint16Array),P=new Float32Array(p.length);for(let i=0;i<P.length;i++)P[i]=p[i]/65535*H.s+H.lo[i%3];const s=(k,a,n,z)=>g.setAttribute(k,new T.BufferAttribute(a,n,z));
+ s('position',P,3);s('normal',at('n',Int8Array),4,true);s('uv',at('uv',Float32Array),2);s('tint',at('c',Uint8Array),4,true);s('gi',at('g',Uint8Array),4,true);s('skinIndex',at('j',Uint8Array),4);s('skinWeight',at('w',Uint8Array),4,true);g.setIndex(new T.BufferAttribute(at('i',Uint32Array),1));return g}
+const N=H.bones.length,C={};for(const k in H.clips)C[k]={...H.clips[k],q:at(k+'q',Int16Array),p:at(k+'p',Int16Array)};
+const q0=new T.Quaternion(),q1=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),BI=n=>H.bones.indexOf(n);
+// 동작 하나에서 u(0~1) 자리의 자세를 읽는다
+function read(c,u,i,q,v){const f=u*(c.n-1),a=Math.min(c.n-2,Math.floor(f)),t=f-a,o=(a*N+i)*4,m=(a*N+i)*3;q.set(c.q[o],c.q[o+1],c.q[o+2],c.q[o+3]).normalize();q0.set(c.q[o+N*4],c.q[o+N*4+1],c.q[o+N*4+2],c.q[o+N*4+3]).normalize();q.slerp(q0,t);const k=1/8000;v.set((c.p[m]*(1-t)+c.p[m+N*3]*t)*k,(c.p[m+1]*(1-t)+c.p[m+N*3+1]*t)*k,(c.p[m+2]*(1-t)+c.p[m+N*3+2]*t)*k)}
+const HEADS=['Neck','Head'],NK=BI('Neck'),HD=BI('Head'),SH=BI('Shoulders');
+export class Horse{
+ // 마구를 벗기거나 씌운다
+ tack(on){const g=this.mesh.geometry;g.setDrawRange(0,on?Infinity:H.tack);g.setAttribute('gi',on?this.g1:this.g0)}
+ constructor(){
+ const m=this.mat=newMat('person');this.root=new T.Group();this.bones=H.J.map(j=>{const b=new T.Bone();b.position.set(...j);this.root.add(b);return b});
+ this.mesh=new T.SkinnedMesh(geo(),m);this.mesh.frustumCulled=false;this.mesh.castShadow=this.mesh.receiveShadow=true;this.root.add(this.mesh);this.g1=this.mesh.geometry.attributes.gi;this.g0=new T.BufferAttribute(at('gb',Uint8Array),4,true);this.root.updateMatrixWorld(true);this.mesh.bind(new T.Skeleton(this.bones));
+ this.x=this.z=this.y=this.yaw=this.pitch=this.v=0;this.ph=0;this.idle=0;this.w=0;this.nod=0;this.turn=0;this.look=0;this.lookW=0;this.t=0;this.foot=0;scene.add(this.root)}
+ put(x,z,yaw,y){this.x=x;this.z=z;this.yaw=yaw;this.y=y;this.sync()}
+ sync(){this.root.position.set(this.x,this.y,this.z);this.root.rotation.set(this.pitch,this.yaw,0,'YXZ')}
+ // v: 앞으로 가는 빠르기. 걸음 폭은 빠르기에 맞춰 발이 미끄러지지 않게 한다
+ step(dt){const v=this.v;this.t+=dt;const g=Math.max(0,Math.min(1,(v-2.1)/1.7)),gk=g*g*(3-2*g),mv=Math.min(1,v/.55);this.w+=((v>.04?mv:0)-this.w)*Math.min(1,dt*6);
+  const cw=C.Walk,cr=C.Run,dw=(cw.n-1)/cw.fps,dr=(cr.n-1)/cr.fps,fw=v/cw.v/dw*.80,fr=(.62+.38*v/cr.v)/dr*1.12;   // 1초에 몇 걸음
+  const was=this.ph;this.ph=(this.ph+(fw*(1-gk)+fr*gk)*dt*(v>.04?1:0))%1;this.beat=null;const L=gk>.5?[.05,.25,.45,.62]:[0,.25,.5,.75];for(let i=0;i<4;i++){const a=L[i],hit=was<=this.ph?a>was&&a<=this.ph:a>was||a<=this.ph;if(hit&&v>.2)this.beat=gk>.5?'run':'walk'}
+  this.idle=(this.idle+dt/((C.Idle.n-1)/C.Idle.fps))%1;this.gk=gk;
+  for(let i=0;i<N;i++){const b=this.bones[i];read(C.Idle,this.idle,i,b.quaternion,b.position);if(this.w>.001){if(gk<1){read(cw,this.ph,i,q1,v1);b.quaternion.slerp(q1,this.w);b.position.lerp(v1,this.w)}if(gk>0){read(cr,this.ph,i,q1,v1);b.quaternion.slerp(q1,gk*this.w);b.position.lerp(v1,gk*this.w)}}}
+  // 목과 머리: 달리는 쪽으로 굽히고, 고개를 숙이거나 돌아본다
+  this.bend(SH,this.turn*.10+this.look*.25,this.nod*.30);this.bend(NK,this.turn*.18+this.look*.4,this.nod*.45);this.bend(HD,this.turn*.16+this.look*.4,this.nod*.12);
+  const tl=Math.sin(this.t*1.7)*.10+Math.sin(this.t*.63)*.12;this.bend(BI('Tail1'),0,0,tl*(1-.6*gk));this.sync()}
+ // 한 마디를 돌리면 그 아래 마디도 함께 따라간다
+ bend(i,y,x,z=0){if(!y&&!x&&!z)return;const K=KIDS[i],o=this.bones[i].position;q1.setFromEuler(EU.set(x,y,z,'YXZ'));for(const k of K){const b=this.bones[k];if(k!==i){v0.copy(b.position).sub(o).applyQuaternion(q1);b.position.copy(o).add(v0)}b.quaternion.premultiply(q1)}}
+ // 뼈에 붙은 자리가 지금 어디 있는지(말의 틀 기준)
+ point(name,p,out=new T.Vector3()){const i=BI(name),b=this.bones[i],j=H.J[i];return out.set(p[0]-j[0],p[1]-j[1],p[2]-j[2]).applyQuaternion(b.quaternion).add(b.position)}
+ lit(x,z){this.mat.userData.L.value+=(shade(x,z)-this.mat.userData.L.value)*.2}}
+const EU=new T.Euler(),TAIL=['Tail1','Tail2','Tail3','Tail4'].map(BI),KIDS={[SH]:[SH,NK,HD],[NK]:[NK,HD],[HD]:[HD],[TAIL[0]]:TAIL};
