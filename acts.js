@@ -179,7 +179,7 @@ export async function forge(){report('forge','smith');const a=A.smith,again=save
   let first=true,tried=0;
   for(;;){   // 모루 위
    where='anvil';await camA(.7);let lf=0;const hit=async g=>{if(g.over)return;busyH=true;const soft=heat>=.42,l0=lf,k=n<NB?(n%2?1:-1)*(1-n/NB)*.8:(it.nh?SHOE[kind].h[Math.min(it.nh-1,(n-NB)*2)]:0),[x,z]=it.pt(k);await tween(.09,u=>hamAt(u*u-(1-u)*l0,x,z));const p=fo(AN[0]+x,AN[1]+.02,AN[2]+z);if(soft){n++;shape();S.smith(1);spark(p,heat>.6?14:7);heat=Math.max(0,heat-.020)}else{tried++;S.smith(0)}
-       if(soft){s.tip(n<NB?(heat<.50?'쇠가 식어 가요. 빛깔을 잘 봐요!':'쇠가 말랑해요! <b>빛이 날 때</b> 두드려요.'):n<total()?'이제 못 박을 <b>구멍</b>을 뚫어요.':'')}else s.tip(n?'빛이 사라지고 <b>딱딱해졌어요</b>. 다시 불에 넣어요!':'땅! 차가운 쇠는 <b>꿈쩍도 안 해요</b>. 불에 달궈 볼까요?');
+       if(soft){s.tip(n<NB?(heat<.50?'쇠가 식어 가요. 빛깔을 잘 봐요!':'쇠가 말랑해요! <b>빛이 날 때</b> 두드려요.'):n<total()?'이제 못 박을 <b>구멍</b>을 뚫어요.':'')}else s.tip(n?'쇠가 식어서 <b>딱딱해졌어요</b>. 다시 불에 넣어요!':'땅! 차가운 쇠는 <b>꿈쩍도 안 해요</b>. 불에 달궈 볼까요?');
        await tween(.14,u=>hamAt(1-ease(u),x*(1-u),z*(1-u)));lf=0;busyH=false;if(n>=total())g.end('done')};let gg=null;
      key=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();gg&&gg.hit()}};s.tip(first?'망치를 들었다가 <b>아래로</b> 내리쳐 봐요. 땅!':heat>=.42?'빛이 사라지기 전에 두드려요!':'아직 덜 달궈졌어요. 불에 더 넣어요.');
    const r=await beat(s,{k:'hammer',btn:'같이 두드려요',at:fo(AN[0],AN[1]+.12,AN[2]),extra:[{t:'불에 넣기',k:'fire',f:async g=>{while(busyH)await wait(.02);g.end('fire')}}],tick:(dt,g)=>{gg=g;const b=s.foot.querySelector('[data-k=fire]');b&&b.classList.toggle('go',heat<.42&&tried>0)},auto:g=>heat<.42&&tried>0&&(g.end('fire'),true),lift:u=>{lf=u*.6;hamAt(-lf)},on:hit});key=null;while(busyH)await wait(.05);if(r===-1)return false;first=false;if(r==='done'||n>=total())break;
