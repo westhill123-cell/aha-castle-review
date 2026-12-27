@@ -113,7 +113,7 @@ export function wear(E,a,HANDS){
  const show=(q,k)=>{for(const n of['fist','point','grip'])H[q+n].visible=n===k};
  const s={eye:'open',brow:'rest',mouth:'rest',look:0};let last='',cues=[],index=0,duration=0,forced=null,glance=2,held={},up=0;
  const paint=()=>{const k=s.eye+s.brow+s.mouth+s.look;if(k===last)return;last=k;draw(cx,L,s);tex.needsUpdate=true};paint();
- for(const q of[4,6])held[q]=F.tool[q].m>8;
+ for(const q of[4,6])held[q]=F.tool[q].m>60;   // 소매 끝 고리만 있으면 51~52점, 도구를 들면 88점부터
  const rig={L,F,s,pose(k){forced=k},hand:null,step(dt,blink){
   const time=duration-a.talk;while(index<cues.length&&time>=cues[index].end)index++;
   const talk=a.talk>0,m=a.mood,cheer=a.act==='cheer';

@@ -1,6 +1,6 @@
 // 시험 단추: 지금 얼굴 ↔ 그림 얼굴, 다음 사람 만나기
-import {use} from './flat.js?v=1';
-const root=document.baseURI,E=await import(new URL('engine.js',root)),P=await import(new URL('people.js',root)),K=await(await fetch(new URL('hands.json?v=1',import.meta.url))).json();
+import {use} from './flat.js?v=2';
+const root=document.baseURI,E=await import(new URL('engine.js',root)),P=await import(new URL('people.js',root)),K=await(await fetch(new URL('hands.json?v=2',import.meta.url))).json();
 const wait=f=>new Promise(r=>{const t=setInterval(()=>{if(f()){clearInterval(t);r()}},120)});await wait(()=>window.__s&&P.list.length>8&&P.list.every(a=>a.root));
 const s=__s;let on=true,i=-1;const dress=()=>{if(use(E,P.list,K).length&&!on)P.list.forEach(a=>a.flat?.on(false))};dress();setInterval(dress,1500);
 const css=document.createElement('style');css.textContent='#flatbar{position:absolute;left:max(12px,env(safe-area-inset-left));top:118px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}#flatbar button{font:700 17px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 14px;border:2px solid #fff;border-radius:14px;background:#173562e6;color:#fff}#flatbar button+button{background:#fffdf6f2;color:#173562;border-color:#173562}@media(max-width:700px) and (orientation:portrait){#flatbar{top:auto;bottom:178px;flex-direction:row}#flatbar button{font-size:15px;padding:6px 11px}}@media(max-height:480px){#flatbar{top:84px}#flatbar button{font-size:15px;min-height:40px}}';document.head.append(css);
