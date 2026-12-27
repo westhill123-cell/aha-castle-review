@@ -24,7 +24,7 @@ export async function turnTo(x,z,y,d=.5,mx=me.x,mz=me.z){const dx=x-mx,dz=z-mz,D
 export async function fade(f,d=.35){const o=(await import('./engine.js')).post.out.u.fade;await tween(d,u=>o.value=u);await f();await wait(.15);await tween(d,u=>o.value=1-u)}
 // ---- 대화
 const talk=$('#talk'),line=$('#line'),who=$('#who'),next=$('#next'),picks=$('#picks');export const hud=v=>{$('#hud').hidden=!v};
-let cur=null,opened=0;function show(a,txt,name){talk.hidden=false;opened=performance.now();who.hidden=!name;who.textContent=name||'';line.innerHTML=txt;cur=txt;if(a)a.talk=Math.min(4.5,1+txt.length*.05);$('#act').hidden=true}
+let cur=null,opened=0;function show(a,txt,name){talk.hidden=false;opened=performance.now();who.hidden=!name;who.textContent=name||'';line.innerHTML=txt;cur=txt;if(a?.speak)a.speak(line.textContent);else if(a)a.talk=Math.min(4.5,1+txt.length*.05);$('#act').hidden=true}
 $('#read').onclick=()=>cur&&speak(cur);
 const NAME={hugo:'후고 · 돌일 총감독',tom:'톰 · 견습생',mason:'베른 · 석공',rose:'로제 · 문장 화가',carp:'한스 · 목수',walker:'요한 · 바퀴 일꾼',martha:'마르타 · 제빵사',guard:'월터 · 문지기',anna:'안나 · 물 긷는 아이',porter:'페터 · 짐꾼',lady:'엘레나 · 성의 주인',knight:'로베르 · 기사',smith:'브루노 · 대장장이',stone2:'루카 · 석공',worker2:'마테오 · 짐꾼'};export const nameOf=a=>a?NAME[a.name]||'':'';
 let lk=0;const lock=()=>{lk++;if(!me.cine)me.lock=Math.max(me.lock,1)},unlock=()=>{lk--;if(!lk&&!me.cine)me.lock=0;talk.hidden=true;hush()};
