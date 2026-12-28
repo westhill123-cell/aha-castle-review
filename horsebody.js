@@ -23,7 +23,7 @@ export class Horse{
  constructor(){
  const m=this.mat=newMat('steed');this.root=new T.Group();this.bones=H.J.map(j=>{const b=new T.Bone();b.position.set(...j);this.root.add(b);return b});
  this.mesh=new T.SkinnedMesh(geo(),m);this.mesh.frustumCulled=false;this.mesh.castShadow=this.mesh.receiveShadow=true;this.root.add(this.mesh);this.g1=this.mesh.geometry.attributes.gi;this.g0=new T.BufferAttribute(at('gb',Uint8Array),4,true);{const a=this.g0.array,b=this.g1.array,c=at('gc',Uint8Array),p=this.mesh.geometry.attributes.position.array,o=H.body0*4,e=H.bl1*4;this.gm=[1,2,3].map(n=>{const g=a.slice();if(n>1)g.set(n>2?b.subarray(o,e):c,o);g.set(b.subarray(e),e);if(n>2)for(let i=0;i<H.body0;i++)if(p[i*3+2]<.9)g.set(b.subarray(i*4,i*4+4),i*4);return new T.BufferAttribute(g,4,true)})}this.root.updateMatrixWorld(true);this.mesh.bind(new T.Skeleton(this.bones));
- this.x=this.z=this.y=this.yaw=this.pitch=this.v=0;this.ph=0;this.idle=0;this.w=0;this.nod=0;this.turn=0;this.look=0;this.lookW=0;this.t=0;this.foot=0;this.proud=1;this.air=null;this.jw=0;scene.add(this.root)}
+ this.x=this.z=this.y=this.yaw=this.pitch=this.v=0;this.ph=0;this.idle=0;this.w=0;this.nod=0;this.turn=0;this.look=0;this.dip=[0,0,0];this.lookW=0;this.t=0;this.foot=0;this.proud=1;this.air=null;this.jw=0;scene.add(this.root)}
  put(x,z,yaw,y){this.x=x;this.z=z;this.yaw=yaw;this.y=y;this.sync()}
  sync(){this.root.position.set(this.x,this.y,this.z);this.root.rotation.set(this.pitch,this.yaw,0,'YXZ')}
  // v: 앞으로 가는 빠르기. 걸음 폭은 빠르기에 맞춰 발이 미끄러지지 않게 한다
@@ -35,7 +35,7 @@ export class Horse{
   for(let i=0;i<N;i++){const b=this.bones[i];read(C.Idle,this.idle,i,b.quaternion,b.position);if(this.w>.001){if(gk<1){read(cw,this.ph,i,q1,v1);b.quaternion.slerp(q1,this.w);b.position.lerp(v1,this.w)}if(gk>0){read(cr,this.ph,i,q1,v1);b.quaternion.slerp(q1,gk*this.w);b.position.lerp(v1,gk*this.w)}}if(this.jw>.004){read(C.Jump,this.ju,i,q1,v1);b.quaternion.slerp(q1,this.jw);b.position.lerp(v1,this.jw)}}
   // 목과 머리: 달리는 쪽으로 굽히고, 고개를 숙이거나 돌아본다
   this.rid=(this.rid||0)+((this.rider?1:0)-(this.rid||0))*Math.min(1,dt*3);const pr=(1-.65*gk)*(1-.95*this.rid)*this.proud;   // 목을 세우고 턱을 당긴 늠름한 자세. 힘껏 달릴 때는 목을 앞으로 뻗는다
-  this.bend(SH,this.turn*.10+this.look*.25,this.nod*.30-.10*pr);this.bend(NK,this.turn*.18+this.look*.4,this.nod*.45-.16*pr);this.bend(HD,this.turn*.16+this.look*.4,this.nod*.12+.44*pr);
+  const D=this.dip;this.bend(SH,this.turn*.10+this.look*.25,this.nod*.30-.10*pr+D[0]);this.bend(NK,this.turn*.18+this.look*.4,this.nod*.45-.16*pr+D[1]);this.bend(HD,this.turn*.16+this.look*.4,this.nod*.12+.44*pr+D[2]);
   const tl=Math.sin(this.t*1.7)*.10+Math.sin(this.t*.63)*.12;this.bend(BI('Tail1'),0,0,tl*(1-.6*gk));this.sync()}
  // 한 마디를 돌리면 그 아래 마디도 함께 따라간다
  bend(i,y,x,z=0){if(!y&&!x&&!z)return;const K=KIDS[i],o=this.bones[i].position;q1.setFromEuler(EU.set(x,y,z,'YXZ'));for(const k of K){const b=this.bones[k];if(k!==i){v0.copy(b.position).sub(o).applyQuaternion(q1);b.position.copy(o).add(v0)}b.quaternion.premultiply(q1)}}

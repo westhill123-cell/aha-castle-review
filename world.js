@@ -1,5 +1,5 @@
 // 할 일, 발견, 마을 사람들의 이야기, 지도 자리
-import {BIT} from './bits.js';import {A} from './town.js';import * as X from './acts.js';import {ride} from './ride.js';import * as G from './siege.js';import {pull} from './bowlab.js';import * as H from './hall.js';import {glass} from './glass.js';import {helmet} from './helm.js';import {squire,dub} from './squire.js';import {tilt} from './ride.js';
+import {BIT} from './bits.js';import {A} from './town.js';import * as X from './acts.js';import {ride} from './ride.js';import * as G from './siege.js';import {pull} from './bowlab.js';import * as H from './hall.js';import {glass} from './glass.js';import {helmet} from './helm.js';import {squire,dub} from './squire.js';import {tilt} from './ride.js';import {relay} from './relay.js';
 export const QUEST=[
 {k:'hello',icon:'hugo',t:'후고 아저씨를 만나요',s:'앞에 서 있는 돌일 총감독',a:'hugo'},
 {k:'mark',icon:'mark',t:'나만의 석공 표시 새기기',s:'후고 아저씨 옆 다듬은 돌',a:'hugo',f:X.mark,learn:'석공 표시는 누가 다듬은 돌인지 알려 줘요.'},
@@ -24,6 +24,7 @@ export const QUEST=[
 {k:'morris',icon:'morris',t:'세 줄 놀이 한 판 하기',s:'큰 홀 창가의 시몽',a:'scribe',f:H.morris,extra:1,need:['gate','quill'],win:'놀이판의 친구가 되었어요!',learn:'세 줄 놀이는 아주 오래전부터 여러 나라에서 즐겼어요.'},
 {k:'loom',icon:'loom',t:'내 문장 벽걸이 짜기',s:'큰 홀의 베 짜는 아델',a:'weaver',f:H.loom,extra:1,need:['gate','shield'],win:'큰 홀에 내 벽걸이가 걸렸어요!',learn:'세로 실과 가로 실을 엇갈려서 천을 짜요.'},
 {k:'glass',icon:'glass',t:'색유리 창 만들기',s:'화가 로제의 작업장',a:'rose',f:glass,extra:1,need:['gate','shield'],win:'큰 홀에 내 색유리 창이 생겼어요!',learn:'색유리는 자기와 같은 색 빛만 지나가게 해요.'},
+{k:'relay',icon:'relay',t:'성안의 부탁 이어 주기',s:'안마당 화덕 앞의 마르타',a:'martha',f:relay,extra:1,need:['gate','bread'],win:'모두를 이어 준 고마운 일꾼!',learn:'짐이 바퀴에 가까울수록 손이 드는 무게가 줄어요.'},
 {k:'treb',icon:'treb',t:'투석기 쏘아 보기',s:'뒤뜰의 투석기 장인 기욤',a:'engin',f:G.treb,extra:1,need:['gate','feast'],win:'꼬마 투석기 장인 탄생!',learn:'무거운 추가 떨어지는 힘으로 돌을 멀리 던져요.'},
 {k:'cannon',icon:'cannon',t:'200년 뒤의 대포 쏘기',s:'성벽 끝 망루의 파수꾼 이자벨',a:'archer',f:G.cannon,extra:1,need:['gate','treb'],win:'시간 여행 성공!',learn:'대포가 나오자 성벽은 낮고 두꺼워졌어요.'}];
 // 발견: 가까이 가면 살펴볼 수 있다. (x, z, 가까이 오는 거리, 바라볼 높이)
@@ -56,14 +57,14 @@ FIND.push({k:'merlon',x:-21.6,z:-30.2,y:6.05,r:2.4,look:[-21.9,6.9,-31.4],q:[-21
 export const DEED={
 tom:[['ride','말 타는 거 봤어! 진짜 기사님 같던데? 다음에는 나도 태워 줘야 해!'],['bread','안마당에서 빵 굽는 냄새가 여기까지 왔어! 네가 구운 거지?'],['treb','투석기 돌이 휭 날아가는 거 봤어! 나도 언젠가 쏴 볼래.'],['dub','방패를 번쩍 들 때 진짜 멋있었어! 나도 꼭 꼬마 기사가 될 거야!']],
 carp:[['arch','내가 짠 나무 틀 위에 무지개문을 쌓았다면서요? 틀을 뺄 때 두근거렸지요!'],['treb','투석기의 긴 팔은 우리 목수들 솜씨랍니다. 잘 날아갔지요?']],
-anna:[['bell','종소리에 깜짝 놀라서 물통을 놓칠 뻔했어! 네가 쳤다며?'],['bread','네 빵 한 조각 먹어 봤어. 겉은 바삭, 속은 폭신!']],
+anna:[['relay','멜대로 물을 날랐다며? 양쪽을 똑같이 채우는 게 비결이지!'],['bell','종소리에 깜짝 놀라서 물통을 놓칠 뻔했어! 네가 쳤다며?'],['bread','네 빵 한 조각 먹어 봤어. 겉은 바삭, 속은 폭신!']],
 porter:[['crane','기중기로 올린 돌, 내가 여기까지 날라 온 거라오! 고마워요!']],
 stone2:[['mark','돌에 새긴 새 표시, 자네 거였군! 한눈에 알아봤어요.']],
 hugo:[['ride','들판에서 말을 타고 달리는 걸 봤단다! 말이 너를 아주 믿더구나.'],['arch','베른이 네 무지개문 자랑을 얼마나 하던지! 아주 튼튼하더구나.'],['dub','네가 약속하던 모습을 똑똑히 기억한단다. 우리 모두가 증인이지!'],['treb','성벽 밖에서 쿵 소리가 나더니, 투석기를 쏜 게 너였구나!']],
 walker:[['forge','새 쇠붙이를 두드려 만들었다면서요? 바퀴 고칠 때 부탁해야겠어요!']],
 mason:[['bow','성벽 위에서 활을 쏘았다고요? 그 벽, 내가 쌓은 거랍니다!']],
 rose:[['squire','내가 그린 문장이 방패에서도 빛나던데요? 멀리서도 한눈에 알아봤어요!'],['quill','시몽 할아버지 책에 물감을 칠했다면서요? 우리는 이제 물감 친구네요!']],
-guard:[['bell','종소리가 또렷하던데요! 문지기인 나도 얼른 안마당을 살폈답니다.'],['bow','이자벨이 그러던데, 활 솜씨가 좋다면서요?']],
+guard:[['relay','빵과 물과 곡식을 차례차례 나르는 걸 봤답니다. 성안이 한결 든든해졌어요!'],['bell','종소리가 또렷하던데요! 문지기인 나도 얼른 안마당을 살폈답니다.'],['bow','이자벨이 그러던데, 활 솜씨가 좋다면서요?']],
 martha:[['harp','홀에서 하프 소리가 들려서, 반죽하는 손이 저절로 춤을 췄어요!']],
 knight:[['helm','브루노가 자랑하던 투구, 그대 솜씨라고요? 눈구멍도 반듯하고 아주 듬직하군요!'],['bow','창도 겨루고 활도 쏘다니, 부지런한 견습생이군요!']],
 smith:[['knight','훈련장 과녁이 빙글 도는 소리, 여기까지 들렸다네!']],

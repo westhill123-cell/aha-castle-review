@@ -120,3 +120,6 @@ body:has(#talk:not([hidden])) :is(#keys,#stick,#toast:not(.star)){visibility:hid
 
 /* 말 위 창 훈련: 겨누는 동안에도 출발 단추는 보인다 */
 .viewing .again[data-k=lance]:not([hidden]){display:flex}.again[data-k=lance]:disabled{opacity:.45}
+.speedbar{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:30;background:var(--deep);color:#fff;border-radius:14px;padding:12px 26px;font-size:22px;text-align:center;line-height:1.4}.speedbar b{color:#ffd75e}.speedbar small{font-size:17px}
+.speed p{margin:0 0 12px;font-size:20px;line-height:1.5}.speed .v{display:inline-block;color:#fff;font-size:28px;font-weight:850;padding:8px 24px;border-radius:14px}.speed .s{font-size:17px}.speed em{font-style:normal;font-weight:800;color:var(--blue)}.speed table{border-collapse:collapse;margin:0 0 14px;width:100%}.speed th,.speed td{border-bottom:2px solid var(--line);padding:7px 14px;font-size:19px;text-align:center}.speed th{font-size:17px}.speed td:first-child,.speed th:first-child{text-align:left}
+@media(max-height:520px){.speed p{font-size:16px;margin:0 0 6px}.speed .v{font-size:19px;padding:3px 16px}.speed .s{font-size:14px;line-height:1.35}.speed table{margin:0 0 6px}.speed th,.speed td{font-size:15px;padding:2px 12px}.speed th{font-size:14px}.card:has(.speed){padding:12px 22px}.card:has(.speed) h2{font-size:21px}}
