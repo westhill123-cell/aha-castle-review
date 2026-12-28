@@ -8,6 +8,7 @@ const KIND={body:0,plain:1,gloss:2,gold:3,steel:4,leather:5,spark:6};
 const load=n=>G[n]||(G[n]=(()=>{const L=Object.entries(M.chars[n].parts).map(([k,c])=>[k,c,geom(c)]),N=L.reduce((s,[,c])=>s+c.n,0),g=new T.BufferGeometry(),A={},Z=[0,1,2].map(i=>L.reduce((s,[,c])=>s+(c.lod||[c.i])[Math.min(i,(c.lod||[1]).length-1)],0)),I=new Uint32Array(Z[0]+Z[1]+Z[2]);
  for(const [a,sz,nz] of[['position',3],['normal',4,1],['uv',2],['tint',4,1],['gi',4,1],['skinIndex',4],['skinWeight',4,1]]){const C=L[0][2].attributes[a].array.constructor,b=A[a]=new C(N*sz);let o=0;for(const [k,c,h] of L){b.set(h.attributes[a].array,o*sz);if(a==='tint')for(let i=0;i<c.n;i++)b[(o+i)*4+3]=(KIND[k]??1)*36;if(a==='uv'&&k!=='body')for(let i=0;i<c.n;i++)b[(o+i)*2]=k==='leather'?1:0;o+=c.n}g.setAttribute(a,new T.BufferAttribute(b,sz,!!nz))}
  let w=0;g.lod=[];for(let i=0;i<3;i++){let o=0;const s0=w;for(const [,c,h] of L){const q=c.lod||[c.i],l=Math.min(i,q.length-1);let s=0;for(let k=0;k<l;k++)s+=q[k];const X=h.index.array;for(let k=0;k<q[l];k++)I[w++]=X[s+k]+o;o+=c.n}g.lod.push([s0,w-s0])}
+ if(n==='kid'||n==='minstrel'){const p=A.position,c=A.tint,j=A.skinIndex;for(let i=0;i<N;i++)if(j[i*4]===2&&c[i*4]>120&&p[i*3+2]<-.1&&p[i*3+1]<.92)p[i*3+2]*=.84}   // 단발머리 뒤로 비어져 나온 목덜미 살을 머리카락 안으로 넣는다
  g.setIndex(new T.BufferAttribute(I,1));g.setDrawRange(...g.lod[0]);return[['body',g]]})());
 export const gate={shut:false,z:-25.9};
 export const list=[];
@@ -54,7 +55,7 @@ step(dt,t,me){
   const sw=.55*run*g;B[7].rotation.x=-s*sw;B[8].rotation.x=s*sw;B[12].rotation.x=Math.max(0,c)*.95*run*g;B[13].rotation.x=Math.max(0,-c)*.95*run*g;
   const hold=this.o.hold??.35;B[3].rotation.set(r3*(1-g*.6)+s*.5*g*hold,0,z3);B[5].rotation.set(r5*(1-g*.6)-s*.5*g,0,z5);B[4].rotation.x=r4*(1-g*.6)-.12*g;B[6].rotation.x=r6*(1-g*.6)-.25*g;
   B[0].position.y=B[0].home.y+Math.abs(c)*.028*run*g-.014*g+bob;B[0].rotation.set(0,s*.07*g,.012*Math.sin(t*.7+this.o.x)*(1-g));B[1].rotation.set(lean*(1-g)+.05*g,-s*.12*g+tw,0);B[1].scale.set(1+.006*br,1+.006*br,1+.014*br);
-  B[2].rotation.set(hx-lean*.3,hy,hz);this.faceRig?.step(dt,eye);
+  B[2].rotation.set(hx-lean*.3,hy,hz);this.pose?.(B,t,dt);this.faceRig?.step(dt,eye);
  }else{
   const hen=B.length<8||this.model.startsWith('hen'),sw=(hen?.6:.5)*g;B[0].position.y=B[0].home.y+Math.abs(s)*(hen?.01:.018)*g;B[0].scale.setScalar(1+.008*br);
   if(hen){B[2].rotation.x=-s*sw;B[3].rotation.x=s*sw;const p=Math.sin(t*.9+this.o.x*7);B[1].rotation.x=(p>.35&&!moving?.95+.25*Math.sin(t*13):0);B[1].position.z=B[1].home.z+(moving?.02*Math.sin(this.ph*2):0)}
