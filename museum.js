@@ -1,5 +1,5 @@
 // 내 전시관: 직접 해 본 일과 만든 것을 모아, 옛날과 오늘날을 나란히 읽는다
-import {save,ICON} from './core.js';import {shieldOn} from './emblem.js';
+import {glassPic} from './glass.js';import {save,ICON} from './core.js';import {shieldOn} from './emblem.js';
 const svg=(b,v='0 0 100 100')=>`<svg viewBox="${v}" aria-hidden="true">${b}</svg>`,ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const crust=(d,m='')=>`<path d="${d}" fill="#c9853b" stroke="#8d5420" stroke-width="4" stroke-linejoin="round"/>${m}`;
 const star=(R,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;return (i?'L':'M')+(50+q*Math.cos(a)).toFixed(1)+' '+(52+q*Math.sin(a)).toFixed(1)}).join('')+'Z';
@@ -28,10 +28,11 @@ export const SHOW=[
 {k:'harp',t:'음유 시인의 하프',a:'노래하는 사람들이 성을 다니며 옛이야기와 소식을 전했어요.',b:'기타도 줄을 짧게 누르면 높은 소리가 나요.'},
 {k:'quill',t:'내가 꾸민 첫 글자',a:'깃털 펜으로 한 글자씩 베꼈고, 첫 글자는 그림처럼 꾸몄어요.',b:'수백 년 전 양피지 책을 지금도 도서관과 박물관에서 볼 수 있어요.'},
 {k:'morris',t:'세 줄 놀이',a:'돌이나 나무에 줄을 긋고 말을 놓으며 놀았어요.',b:'우리나라의 고누도 판에 줄을 긋고 말을 움직이는 놀이예요.'},
+{k:'glass',t:'내 색유리 창',a:'유리는 아주 귀해서 왕의 집이나 큰 건물의 창에 끼웠어요. 작은 조각들을 납 띠로 이어 그림을 만들었지요.',b:'공연장에서는 조명 앞에 색 필름을 대어 무대를 빨갛게도, 파랗게도 비춰요.'},
 {k:'loom',t:'내 문장 벽걸이',a:'차가운 돌벽에 천을 걸어 바람을 막고 방을 꾸몄어요.',b:'지금도 많은 옷감을 세로 실과 가로 실을 엇갈려 짜요. 기계가 아주 빠르게 해 주지요.'},
 {k:'treb',t:'투석기',a:'무거운 추가 떨어지는 힘으로 긴 팔을 돌려 돌을 던졌어요.',b:'시소도 투석기처럼 받침점에 걸친 막대가 움직이는 지렛대예요.'},
 {k:'cannon',t:'성벽을 바꾼 대포',a:'이 성보다 200년쯤 뒤, 대포가 널리 쓰이면서 높은 성벽이 힘을 잃었어요.',b:'네덜란드 나르던에는 대포에 맞서 낮고 두껍게 쌓은 별 모양 성벽이 남아 있어요.'}];
 export const shown=()=>SHOW.filter(s=>save.done[s.k]).length;
-const art=k=>k==='mark'&&save.mark?svg(mark()):(k==='shield'||k==='squire')&&save.shield?'<canvas width="200" height="240"></canvas>':k==='bread'&&BREAD[save.bread]?svg(BREAD[save.bread]):k==='forge'&&IRON[save.forge]?svg(IRON[save.forge]):k==='helm'&&HELM[save.helm]?svg(HELM[save.helm]):k==='quill'&&save.page?`<img src="${save.page}" alt="내가 꾸민 글자">`:`<i data-i="${k}"></i>`;
+const art=k=>k==='mark'&&save.mark?svg(mark()):(k==='shield'||k==='squire')&&save.shield?'<canvas width="200" height="240"></canvas>':k==='bread'&&BREAD[save.bread]?svg(BREAD[save.bread]):k==='forge'&&IRON[save.forge]?svg(IRON[save.forge]):k==='helm'&&HELM[save.helm]?svg(HELM[save.helm]):k==='glass'&&save.glass?`<img src="${glassPic()}" alt="내가 꾸민 색유리">`:k==='quill'&&save.page?`<img src="${save.page}" alt="내가 꾸민 글자">`:`<i data-i="${k}"></i>`;
 export const html=()=>`<div class="mus">${SHOW.map(s=>save.done[s.k]?`<div data-k="${s.k}"><span class="art">${art(s.k)}</span><b>${s.t}</b><button class="hear" aria-label="${s.t} 소리 내어 읽기"><i data-i="sound"></i></button><p><em>옛날에는</em>${s.a}</p><p><em class="now">오늘날에는</em>${s.b}</p></div>`:`<div class="no"><span class="art"><i data-i="${s.k}"></i></span><b>${s.t.replace(/^(내가 |내 )/,'')}</b><p>직접 해 보면 전시돼요.</p></div>`).join('')}</div>`;
 export function ready(e,speak){e.querySelectorAll('.mus canvas').forEach(c=>shieldOn(c,save.shield));e.querySelectorAll('.hear').forEach(b=>b.onclick=()=>{const s=SHOW.find(s=>s.k===b.parentNode.dataset.k);speak(`${s.t}. 옛날에는, ${s.a} 오늘날에는, ${s.b}`)})}

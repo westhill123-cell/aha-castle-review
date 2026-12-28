@@ -1,5 +1,5 @@
 // 할 일, 발견, 마을 사람들의 이야기, 지도 자리
-import {BIT} from './bits.js';import {A} from './town.js';import * as X from './acts.js';import {ride} from './ride.js';import * as G from './siege.js';import {pull} from './bowlab.js';import * as H from './hall.js';import {helmet} from './helm.js';import {squire,dub} from './squire.js';import {tilt} from './ride.js';
+import {BIT} from './bits.js';import {A} from './town.js';import * as X from './acts.js';import {ride} from './ride.js';import * as G from './siege.js';import {pull} from './bowlab.js';import * as H from './hall.js';import {glass} from './glass.js';import {helmet} from './helm.js';import {squire,dub} from './squire.js';import {tilt} from './ride.js';
 export const QUEST=[
 {k:'hello',icon:'hugo',t:'후고 아저씨를 만나요',s:'앞에 서 있는 돌일 총감독',a:'hugo'},
 {k:'mark',icon:'mark',t:'나만의 석공 표시 새기기',s:'후고 아저씨 옆 다듬은 돌',a:'hugo',f:X.mark,learn:'석공 표시는 누가 다듬은 돌인지 알려 줘요.'},
@@ -23,6 +23,7 @@ export const QUEST=[
 {k:'quill',icon:'quill',t:'책의 첫 글자 꾸미기',s:'큰 홀 창가의 시몽',a:'scribe',f:H.quill,extra:1,need:['gate'],win:'세상에 하나뿐인 책 완성!',learn:'옛날 책은 한 글자씩 손으로 베껴 만들었어요.'},
 {k:'morris',icon:'morris',t:'세 줄 놀이 한 판 하기',s:'큰 홀 창가의 시몽',a:'scribe',f:H.morris,extra:1,need:['gate','quill'],win:'놀이판의 친구가 되었어요!',learn:'세 줄 놀이는 아주 오래전부터 여러 나라에서 즐겼어요.'},
 {k:'loom',icon:'loom',t:'내 문장 벽걸이 짜기',s:'큰 홀의 베 짜는 아델',a:'weaver',f:H.loom,extra:1,need:['gate','shield'],win:'큰 홀에 내 벽걸이가 걸렸어요!',learn:'세로 실과 가로 실을 엇갈려서 천을 짜요.'},
+{k:'glass',icon:'glass',t:'색유리 창 만들기',s:'화가 로제의 작업장',a:'rose',f:glass,extra:1,need:['gate','shield'],win:'큰 홀에 내 색유리 창이 생겼어요!',learn:'색유리는 자기와 같은 색 빛만 지나가게 해요.'},
 {k:'treb',icon:'treb',t:'투석기 쏘아 보기',s:'뒤뜰의 투석기 장인 기욤',a:'engin',f:G.treb,extra:1,need:['gate','feast'],win:'꼬마 투석기 장인 탄생!',learn:'무거운 추가 떨어지는 힘으로 돌을 멀리 던져요.'},
 {k:'cannon',icon:'cannon',t:'200년 뒤의 대포 쏘기',s:'성벽 끝 망루의 파수꾼 이자벨',a:'archer',f:G.cannon,extra:1,need:['gate','treb'],win:'시간 여행 성공!',learn:'대포가 나오자 성벽은 낮고 두꺼워졌어요.'}];
 // 발견: 가까이 가면 살펴볼 수 있다. (x, z, 가까이 오는 거리, 바라볼 높이)
@@ -61,7 +62,7 @@ guard:[['bell','종소리가 또렷하던데요! 문지기인 나도 얼른 안�
 martha:[['harp','홀에서 하프 소리가 들려서, 반죽하는 손이 저절로 춤을 췄어요!']],
 knight:[['helm','브루노가 자랑하던 투구, 그대 솜씨라고요? 눈구멍도 반듯하고 아주 듬직하군요!'],['bow','창도 겨루고 활도 쏘다니, 부지런한 견습생이군요!']],
 smith:[['knight','훈련장 과녁이 빙글 도는 소리, 여기까지 들렸다네!']],
-lady:[['loom','홀에 걸린 새 벽걸이를 봤어요. 겨울에도 따뜻하겠어요. 고마워요!'],['quill','시몽의 책을 펼쳐 봤어요. 첫 글자가 보석처럼 빛나던데요?']]};
+lady:[['glass','홀 바닥에 빨강, 파랑 빛이 춤추던데요? 우리 성에도 보석 같은 창이 생겼네요!'],['loom','홀에 걸린 새 벽걸이를 봤어요. 겨울에도 따뜻하겠어요. 고마워요!'],['quill','시몽의 책을 펼쳐 봤어요. 첫 글자가 보석처럼 빛나던데요?']]};
 // 아직 할 수 없는 일이 있을 때
 export const LOCK={engin:['이 녀석은 <em>투석기</em>! 하지만 성을 다 짓기 전에는 쏘지 않기로 약속했지.','장인 도장을 모아서 마지막 탑을 완성하면 다시 오게. 첫 발은 자네 몫이야!'],weaver:['벽에 걸 천을 짜려는데, 무슨 그림을 넣을지 고민이에요.','성 밖의 화가 로제에게서 <em>나만의 문장</em>을 만들어 오면, 그걸 넣어 함께 짜요!']};
 // 마을 사람 이야기: [말, …] 또는 물음
