@@ -1,5 +1,5 @@
 // 할 일, 발견, 마을 사람들의 이야기, 지도 자리
-import {A} from './town.js';import * as X from './acts.js';import {ride} from './ride.js';import * as G from './siege.js';import * as H from './hall.js';import {helmet} from './helm.js';
+import {A} from './town.js';import * as X from './acts.js';import {ride} from './ride.js';import * as G from './siege.js';import {pull} from './bowlab.js';import * as H from './hall.js';import {helmet} from './helm.js';
 export const QUEST=[
 {k:'hello',icon:'hugo',t:'후고 아저씨를 만나요',s:'앞에 서 있는 돌일 총감독',a:'hugo'},
 {k:'mark',icon:'mark',t:'나만의 석공 표시 새기기',s:'후고 아저씨 옆 다듬은 돌',a:'hugo',f:X.mark,learn:'석공 표시는 누가 다듬은 돌인지 알려 줘요.'},
@@ -14,6 +14,7 @@ export const QUEST=[
 {k:'forge',icon:'forge',t:'대장간에서 쇠 두드리기',s:'무지개문 뒤 대장장이 브루노',a:'smith',f:X.forge,extra:1,win:'꼬마 대장장이 탄생!',learn:'쇠는 뜨겁게 달구면 말랑해져서 모양을 바꿀 수 있어요.'},
 {k:'helm',icon:'helm',t:'투구 만들고 시험하기',s:'무지개문 뒤 대장장이 브루노',a:'smith',f:helmet,extra:1,need:['forge'],win:'꼬마 투구 장인 탄생!',learn:'둥근 투구는 힘을 옆으로 비껴 보내고, 속에 댄 천은 충격을 줄여 줘요.'},
 {k:'bow',icon:'bow',t:'성벽 위에서 활쏘기',s:'성벽 끝 망루의 파수꾼 이자벨',a:'archer',f:G.bow,extra:1,need:['gate'],win:'꼬마 파수꾼 탄생!',learn:'화살은 날아가며 아래로 떨어져서, 멀수록 높이 겨눠요.'},
+{k:'pull',icon:'pull',t:'활 당기기 실험',s:'성벽 끝 망루의 파수꾼 이자벨',a:'archer',f:pull,extra:1,need:['gate','bow'],win:'당긴 만큼 날아간다!',learn:'많이 휜 활일수록 제 모양으로 세게 돌아가며 화살을 밀어요.'},
 {k:'bell',icon:'bell',t:'망루의 종 울리기',s:'성벽 끝 망루의 파수꾼 이자벨',a:'archer',f:G.bell,extra:1,need:['gate','bow'],win:'온 마을이 종소리를 들었어요!',learn:'종 치는 횟수로 온 마을에 소식을 알렸어요.'},
 {k:'harp',icon:'harp',t:'하프로 노래 켜기',s:'큰 홀의 음유 시인 앨런',a:'minstrel',f:H.harp,extra:1,need:['gate'],win:'꼬마 음악가 탄생!',learn:'줄이 짧을수록 높은 소리가 나요.'},
 {k:'quill',icon:'quill',t:'책의 첫 글자 꾸미기',s:'큰 홀 창가의 시몽',a:'scribe',f:H.quill,extra:1,need:['gate'],win:'세상에 하나뿐인 책 완성!',learn:'옛날 책은 한 글자씩 손으로 베껴 만들었어요.'},
