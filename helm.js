@@ -1,12 +1,12 @@
 // 투구 만들기와 시험: 쇠판을 말아 몸통 → 윗면 고르기 → 앞판 붙이기 → 찰흙 공에 씌우고 자루를 떨어뜨려 견주기 → 써 보기
 import {T,scene,cam,M,ground,mk,newMat} from './engine.js';import {A} from './town.js';import {S} from './sound.js';import {tidy,puff} from './fx.js';import {block,me} from './player.js';
-import {el,save,store,tween,wait,ease,loops,cine,cineEnd,fade,say,ask,stage,report,up} from './core.js';import {pull,beat} from './grip.js';import {loc,done} from './acts.js';import {box,ball,rod,span,face} from './kit.js';
+import {el,save,store,tween,wait,ease,loops,cine,cineEnd,fade,say,ask,stage,report,up} from './core.js';import {pull,beat} from './grip.js';import {loc,done} from './acts.js';import {box,ball,rod,span,face,fuse} from './kit.js';
 const P=Math.PI,FO=M.crane.forge,fo=loc([FO[0],FO[1],FO[2]],FO[3]),YAW=FO[3],R=.205,H=.34,DOME=.15,BR='#c9a13a',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // ---- 투구 모형
 export function grid(nu,nv,wrap){const g=new T.BufferGeometry(),n=(nu+1)*(nv+1),I=[];for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;I.push(a,a+1,b,a+1,b+1,b)}g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(n*3),3));g.setIndex(I);
  g.lay=f=>{const p=g.attributes.position;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)p.setXYZ(j*(nu+1)+i,...f(i/nu,j/nv));p.needsUpdate=true;g.computeVertexNormals();if(wrap){const q=g.attributes.normal;for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,v=new T.Vector3(q.getX(a)+q.getX(b),q.getY(a)+q.getY(b),q.getZ(a)+q.getZ(b)).normalize();q.setXYZ(a,v.x,v.y,v.z);q.setXYZ(b,v.x,v.y,v.z)}}};return g}
 // 재질이 같은 조각을 한 덩어리로 (그리는 횟수를 줄인다)
-export function fuse(L){const B=new Map();for(const m of L){m.updateMatrix();const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrix);B.has(m.material)?B.get(m.material).push(g):B.set(m.material,[g]);m.geometry.dispose()}return [...B].map(([mt,X])=>{const g=new T.BufferGeometry();for(const k of['position','normal','uv','tint','gi']){const a=X.map(q=>q.attributes[k]),A=a[0].array.constructor,o=new A(a.reduce((s,b)=>s+b.array.length,0));let i=0;for(const b of a){o.set(b.array,i);i+=b.array.length}g.setAttribute(k,new T.BufferAttribute(o,a[0].itemSize,a[0].normalized))}const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;return m})}
+export {fuse};
 const DARK=new T.MeshBasicMaterial({color:'#070608'});
 const steel=(g,c='#7b828d')=>{const m=mk(g,c,'steel',.8);m.material=newMat('steel');m.material.side=T.DoubleSide;m.frustumCulled=false;return m};
 const HOT=[[0,0,0,0],[.30,.10,.004,0],[.50,.48,.055,0],[.70,.80,.19,.004],[1,1.25,.50,.03]],heatOf=(m,h)=>{let i=0;while(i<3&&h>HOT[i+1][0])i++;const a=HOT[i],b=HOT[i+1],u=clamp((h-a[0])/(b[0]-a[0]),0,1);m.material.emissive.setRGB(a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3]+(b[3]-a[3])*u);m.material.color.setScalar(1-.6*Math.min(1,h/.4))};

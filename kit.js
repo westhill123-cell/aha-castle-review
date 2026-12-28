@@ -2,6 +2,8 @@
 import {T,scene,cam,M,ground,mk,props as D} from './engine.js';import {loops} from './core.js';
 export const K=M.crane.keep,G=9.8,V=a=>new T.Vector3(...a),P=Math.PI,Y=new T.Vector3(0,1,0);
 export const box=(w,h,d,c,k,gi)=>mk(new T.BoxGeometry(w,h,d),c,k,gi),ball=(r,c,k,gi,n=14)=>mk(new T.SphereGeometry(r,n,Math.ceil(n*.7)),c,k,gi);
+// 움직이지 않는 조각들을 재료마다 한 덩이로
+export function fuse(L){const B=new Map();for(const m of L){m.updateMatrix();const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrix);B.has(m.material)?B.get(m.material).push(g):B.set(m.material,[g]);m.geometry.dispose()}return [...B].map(([mt,X])=>{const g=new T.BufferGeometry();for(const k of['position','normal','uv','tint','gi']){const a=X.map(q=>q.attributes[k]),A=a[0].array.constructor,o=new A(a.reduce((s,b)=>s+b.array.length,0));let i=0;for(const b of a){o.set(b.array,i);i+=b.array.length}g.setAttribute(k,new T.BufferAttribute(o,a[0].itemSize,a[0].normalized))}const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;return m})}
 // 길이 1짜리 막대. span 으로 두 점 사이에 놓는다
 export const rod=(r,c,k,gi,n=7)=>mk(new T.CylinderGeometry(r,r,1,n),c,k,gi);const va=new T.Vector3(),vb=new T.Vector3();
 export function span(m,a,b){va.set(...a);vb.set(...b);m.position.copy(va).add(vb).multiplyScalar(.5);vb.sub(va);const l=vb.length()||.001;m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(Y,vb.multiplyScalar(1/l));return m}
