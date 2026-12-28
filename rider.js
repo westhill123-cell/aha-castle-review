@@ -1,5 +1,5 @@
 // 말 탄 내 모습과 뒤에서 따라가는 시점. 말 등 위(1인칭)에서는 카메라가 머리 자리에 있어 몸을 숨긴다
-import {T,cam,ground,M,newMat} from './engine.js';import {MASS,inside,lift} from './floor.js';import {self,hideMe} from './acts.js';import {DATA} from './horsebody.js';import {h} from './myhorse.js';
+import {T,cam,ground,M,newMat} from './engine.js';import {MASS,inside,lift} from './floor.js';import {self,hideMe} from './acts.js';import {DATA} from './horsebody.js';import {h} from './myhorse.js';import {wear,unwear} from './squire.js';import {save} from './core.js';
 const P=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>((a+P)%(2*P)+2*P)%(2*P)-P,V=()=>new T.Vector3();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TB=h.bones[DATA.bones.indexOf('Torso')],S=1.22,LEG=1.28,HIP=.31;
 const q=new T.Quaternion(),q1=new T.Quaternion(),ID=new T.Quaternion(),v=V(),w=V(),hd=V();
@@ -32,9 +32,9 @@ function pose(B,t,dt){
  for(const [i,rt] of[[0,false],[1,true]])kid.hand(rt,hands[i]);h.root.updateMatrixWorld(true);for(const o of hands)h.root.worldToLocal(o);hang(B)}
 // 카메라가 머리에서 떨어져 있을 때만 보인다. 매 화면 말이 움직인 뒤에 부른다
 export function show(on){if(!on){if(kid)off();return}h.point('Torso',DATA.seat,hd).add(w.set(0,.95,0)).applyQuaternion(h.root.quaternion).add(h.root.position);const see=cam.position.distanceTo(hd)>1.15;
- if(see&&!kid){kid=self();s0=kid.s;kid.busy=true;kid.mv=0;kid.act='idle';kid.want=undefined;kid.pose=pose;irons(true)}
+ if(see&&!kid){kid=self();s0=kid.s;kid.busy=true;kid.mv=0;kid.act='idle';kid.want=undefined;kid.pose=pose;irons(true);if(save.done.squire)wear(kid)}
  if(kid){kid.vis=see;kid.x=h.x;kid.z=h.z;kid.yaw=h.yaw}me3.shown=!!kid&&see}
-function off(){irons(false);const B=kid.b;kid.pose=null;kid.faceRig.hand=null;for(const i of[0,1,2,3,4,5,6,7,8,12,13]){B[i].rotation.set(0,0,0);B[i].scale.set(1,1,1)}kid.root.rotation.set(0,0,0);kid.root.scale.setScalar(s0);kid=null;me3.shown=false;hideMe()}
+function off(){irons(false);unwear();const B=kid.b;kid.pose=null;kid.faceRig.hand=null;for(const i of[0,1,2,3,4,5,6,7,8,12,13]){B[i].rotation.set(0,0,0);B[i].scale.set(1,1,1)}kid.root.rotation.set(0,0,0);kid.root.scale.setScalar(s0);kid=null;me3.shown=false;hideMe()}
 // ---- 뒤에서 따라가는 카메라: 말이 도는 쪽을 살짝 늦게 따라가고, 나무에 가리면 앞으로 다가온다
 // 마을 쪽에서는 벽과 건물, 훈련장 문틀의 가로 나무(z 8.2, 높이 3.2~3.4)에 카메라가 파묻히지 않게 한다
 const C=M.col,stuck=(x,y,z)=>C.b.some(b=>x>b[0]-.3&&x<b[2]+.3&&z>-b[3]-.3&&z<-b[1]+.3)||C.c.some(c=>c[2]>.3&&Math.hypot(x-c[0],z+c[1])<c[2]+.3)||MASS.some(d=>inside(d,x,z,-.3)&&lift(d,x,z)>y-.3);

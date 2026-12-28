@@ -1,5 +1,5 @@
 // 할 일, 발견, 마을 사람들의 이야기, 지도 자리
-import {BIT} from './bits.js';import {A} from './town.js';import * as X from './acts.js';import {ride} from './ride.js';import * as G from './siege.js';import {pull} from './bowlab.js';import * as H from './hall.js';import {helmet} from './helm.js';
+import {BIT} from './bits.js';import {A} from './town.js';import * as X from './acts.js';import {ride} from './ride.js';import * as G from './siege.js';import {pull} from './bowlab.js';import * as H from './hall.js';import {helmet} from './helm.js';import {squire,dub} from './squire.js';import {tilt} from './ride.js';
 export const QUEST=[
 {k:'hello',icon:'hugo',t:'후고 아저씨를 만나요',s:'앞에 서 있는 돌일 총감독',a:'hugo'},
 {k:'mark',icon:'mark',t:'나만의 석공 표시 새기기',s:'후고 아저씨 옆 다듬은 돌',a:'hugo',f:X.mark,learn:'석공 표시는 누가 다듬은 돌인지 알려 줘요.'},
@@ -11,6 +11,9 @@ export const QUEST=[
 {k:'feast',icon:'feast',t:'마지막 탑 완성하기',s:'안마당의 성 주인 엘레나',a:'lady',f:X.feast,learn:'여러 장인이 힘을 모아 성을 지었어요.',need:['mark','crane','arch','shield','gate','bread']},
 {k:'knight',icon:'knight',t:'기사 훈련 도전하기',s:'들판 오른쪽 훈련장의 기사 로베르',a:'knight',f:X.knight,extra:1,win:'기사 훈련 합격!',learn:'맞힌 뒤에도 멈추지 않아야 자루를 피해요.'},
 {k:'ride',icon:'horse',t:'말 타기',s:'들판 오른쪽 훈련장의 기사 로베르',a:'knight',f:ride,extra:1,win:'말과 친구가 됐어요!',learn:'빨리 달릴수록 더 미리 멈출 준비를 해야 해요.'},
+{k:'squire',icon:'squire',t:'내 방패 만들기',s:'들판 오른쪽 훈련장의 기사 로베르',a:'knight',f:squire,extra:1,need:['shield','knight'],win:'내 방패 완성!',learn:'비스듬히 대면 힘이 옆으로 비껴 나가요.'},
+{k:'tilt',icon:'tilt',t:'말 위 창 훈련',s:'들판 오른쪽 훈련장의 기사 로베르',a:'knight',f:tilt,extra:1,need:['squire','ride'],win:'달리는 말 위에서 과녁을 맞혔어요!',learn:'두 배 빠르게 맞히면 네 배쯤 돌아요.'},
+{k:'dub',icon:'dub',t:'꼬마 기사 임명식',s:'들판 오른쪽 훈련장의 기사 로베르',a:'knight',f:dub,extra:1,need:['squire','tilt'],win:'꼬마 기사 탄생!',learn:'중요한 약속은 여러 사람 앞에서 했어요.'},
 {k:'forge',icon:'forge',t:'대장간에서 쇠 두드리기',s:'무지개문 뒤 대장장이 브루노',a:'smith',f:X.forge,extra:1,win:'꼬마 대장장이 탄생!',learn:'쇠는 뜨겁게 달구면 말랑해져서 모양을 바꿀 수 있어요.'},
 {k:'helm',icon:'helm',t:'투구 만들고 시험하기',s:'무지개문 뒤 대장장이 브루노',a:'smith',f:helmet,extra:1,need:['forge'],win:'꼬마 투구 장인 탄생!',learn:'둥근 투구는 힘을 옆으로 비껴 보내고, 속에 댄 천은 충격을 줄여 줘요.'},
 {k:'bow',icon:'bow',t:'성벽 위에서 활쏘기',s:'성벽 끝 망루의 파수꾼 이자벨',a:'archer',f:G.bow,extra:1,need:['gate'],win:'꼬마 파수꾼 탄생!',learn:'화살은 날아가며 아래로 떨어져서, 멀수록 높이 겨눠요.'},
@@ -45,15 +48,15 @@ FIND.push({k:'merlon',x:-21.6,z:-30.2,y:6.05,r:2.4,look:[-21.9,6.9,-31.4],q:[-21
 {k:'drop',x:BIT.drop[0],z:BIT.drop[1],r:2.1,w:-.35,qh:1.45,need:'gate',b:'돌 두 개 살펴보기',t:'큰 돌과 작은 돌',d:'투석기에 얹을 돌은 둥글게 다듬었어요. 무게와 모양이 고르면 비슷한 곳으로 날아가거든요.'});
 // 내가 한 일을 기억하는 사람들: [해낸 일, 한마디]. 한 번씩만 말한다
 export const DEED={
-tom:[['ride','말 타는 거 봤어! 진짜 기사님 같던데? 다음에는 나도 태워 줘야 해!'],['bread','안마당에서 빵 굽는 냄새가 여기까지 왔어! 네가 구운 거지?'],['treb','투석기 돌이 휭 날아가는 거 봤어! 나도 언젠가 쏴 볼래.']],
+tom:[['ride','말 타는 거 봤어! 진짜 기사님 같던데? 다음에는 나도 태워 줘야 해!'],['bread','안마당에서 빵 굽는 냄새가 여기까지 왔어! 네가 구운 거지?'],['treb','투석기 돌이 휭 날아가는 거 봤어! 나도 언젠가 쏴 볼래.'],['dub','방패를 번쩍 들 때 진짜 멋있었어! 나도 꼭 꼬마 기사가 될 거야!']],
 carp:[['arch','내가 짠 나무 틀 위에 무지개문을 쌓았다면서요? 틀을 뺄 때 두근거렸지요!'],['treb','투석기의 긴 팔은 우리 목수들 솜씨랍니다. 잘 날아갔지요?']],
 anna:[['bell','종소리에 깜짝 놀라서 물통을 놓칠 뻔했어! 네가 쳤다며?'],['bread','네 빵 한 조각 먹어 봤어. 겉은 바삭, 속은 폭신!']],
 porter:[['crane','기중기로 올린 돌, 내가 여기까지 날라 온 거라오! 고마워요!']],
 stone2:[['mark','돌에 새긴 새 표시, 자네 거였군! 한눈에 알아봤어요.']],
-hugo:[['ride','들판에서 말을 타고 달리는 걸 봤단다! 말이 너를 아주 믿더구나.'],['arch','베른이 네 무지개문 자랑을 얼마나 하던지! 아주 튼튼하더구나.'],['treb','성벽 밖에서 쿵 소리가 나더니, 투석기를 쏜 게 너였구나!']],
+hugo:[['ride','들판에서 말을 타고 달리는 걸 봤단다! 말이 너를 아주 믿더구나.'],['arch','베른이 네 무지개문 자랑을 얼마나 하던지! 아주 튼튼하더구나.'],['dub','네가 약속하던 모습을 똑똑히 기억한단다. 우리 모두가 증인이지!'],['treb','성벽 밖에서 쿵 소리가 나더니, 투석기를 쏜 게 너였구나!']],
 walker:[['forge','새 쇠붙이를 두드려 만들었다면서요? 바퀴 고칠 때 부탁해야겠어요!']],
 mason:[['bow','성벽 위에서 활을 쏘았다고요? 그 벽, 내가 쌓은 거랍니다!']],
-rose:[['quill','시몽 할아버지 책에 물감을 칠했다면서요? 우리는 이제 물감 친구네요!']],
+rose:[['squire','내가 그린 문장이 방패에서도 빛나던데요? 멀리서도 한눈에 알아봤어요!'],['quill','시몽 할아버지 책에 물감을 칠했다면서요? 우리는 이제 물감 친구네요!']],
 guard:[['bell','종소리가 또렷하던데요! 문지기인 나도 얼른 안마당을 살폈답니다.'],['bow','이자벨이 그러던데, 활 솜씨가 좋다면서요?']],
 martha:[['harp','홀에서 하프 소리가 들려서, 반죽하는 손이 저절로 춤을 췄어요!']],
 knight:[['helm','브루노가 자랑하던 투구, 그대 솜씨라고요? 눈구멍도 반듯하고 아주 듬직하군요!'],['bow','창도 겨루고 활도 쏘다니, 부지런한 견습생이군요!']],
