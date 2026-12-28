@@ -1,5 +1,5 @@
-// 틈틈이 만나는 그림 물음: 구역마다 하나. 답을 고르면 그림이 움직여 까닭을 보여 준다
-// k 는 world.js FIND 의 이름. q 물음, o 보기, c 정답 번호, h 한 번 틀렸을 때의 도움말, w 까닭, a 한 줄, src 근거(검수 화면에만 나온다)
+// 틈틈이 만나는 그림 이야기: 구역마다 하나. 박물관 설명판처럼 읽는다. 글 속에서 스스로 묻고, 잠깐 뒤 그림이 움직이며 까닭이 이어진다(고르기, 맞고 틀림 없음)
+// k 는 world.js FIND 의 이름. t 제목, s 여는 글, q 글 속에 숨은 물음, w 까닭, a 한 줄, src 근거(검수 화면에만 나온다)
 const I='#33261b',P=(d,f='none',w=3,s=I,x='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`,
 R=(x,y,w,h,f,r=0,s=I,sw=3,m='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${sw}" ${m}/>`,
 C=(x,y,r,f,s=I,w=3,m='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}" ${m}/>`,
@@ -7,7 +7,6 @@ E=(x,y,a,b,f,s=I,w=3,m='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fi
 G=(c,b,m='')=>`<g class="${c}" ${m}>${b}</g>`,
 TX=(x,y,t,z=17,f=I,m='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${f}" text-anchor="middle" font-weight="800" ${m}>${t}</text>`,
 TAG=(x,y,t,w,f='#fff6e2',c=I,z=17)=>R(x-w/2,y-16,w,31,f,10,c==='#fff'?f:'#c9b07a',2)+TX(x,y+5.5,t,z,c),
-Q=(x,y,r=24)=>G('ask',C(x,y,r,'#fff6e2','#b98a2c',3,'stroke-dasharray="7 6"')+TX(x,y+r*.46,'?',r*1.35,'#b3491f')),
 SKY='<rect width="400" height="280" fill="#cfe6f3"/>',STONE='#e2d1a8',STONE2='#d3be8f',WOOD='#a9743f',WOOD2='#8a5a2e',LEAF='#8fae55',STEEL='#8b929d',HOT='#ee6a2c';
 const wall=(x0,y0,x1,y1,h=30,w=58)=>{let b='';for(let j=0,y=y0;y<y1;y+=h,j++)for(let x=x0-(j%2?w/2:0);x<x1;x+=w){const a=Math.max(x,x0),e=Math.min(x+w,x1);if(e-a>4)b+=`<rect x="${a}" y="${y}" width="${e-a}" height="${Math.min(h,y1-y)}" fill="${(j*3+Math.round(x/w))%3?STONE:'#dac798'}" stroke="#b39d6c" stroke-width="2"/>`}return b};
 const sun=(x,y,r=20)=>Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return P(`M${(x+Math.cos(a)*(r+7)).toFixed(1)} ${(y+Math.sin(a)*(r+7)).toFixed(1)}L${(x+Math.cos(a)*(r+15)).toFixed(1)} ${(y+Math.sin(a)*(r+15)).toFixed(1)}`,'none',5,'#eda02c')}).join('')+C(x,y,r,'#f8c545','#d98f1e');
@@ -21,14 +20,13 @@ const thermo=(x,y,c)=>R(x-11,y,22,74,'#fff',11)+`<rect class="${c}" x="${x-5}" y
 const PIC={
 mill:()=>SKY+P('M-5 246C70 214 150 224 210 230S340 214 405 238V285H-5z',LEAF)+[[34,60,0],[18,104,.5],[40,150,1]].map(([x,y,d])=>G('gust',P(`M${x} ${y}h44c14 0 14-18 2-18M${x+14} ${y+13}h52`,'none',5,'#5d9cc4'),`style="animation-delay:${d}s"`)).join('')+TAG(58,206,'바람',58,'#5d9cc4','#fff')
  +P('M176 238L186 116H244L254 238z',STONE)+P('M181 178H249M184 146H246M178 210H252','none',2,'#b39d6c')+P('M203 238V206a12 12 0 0124 0V238z',WOOD2)+R(208,150,15,20,'#4d5c6b',7)
- +G('cap',P('M222 102H276','none',15,I)+P('M222 102H274','none',9,WOOD2)+P('M176 118L215 66L254 118z','#b0603f')+`<g transform="translate(276 102)"><g transform="scale(.34 1)"><g class="sail">${[0,90,180,270].map(a=>`<g transform="rotate(${a+20})">${R(3,-92,27,70,'#f7ecd2',2)}${P('M3 -68H30M3 -46H30','none',3,'#b39d6c')}${P('M0 0V-94','none',7,WOOD2)}</g>`).join('')}</g></g>${C(0,0,8,WOOD)}</g>`)+Q(330,62),
+ +G('cap',P('M222 102H276','none',15,I)+P('M222 102H274','none',9,WOOD2)+P('M176 118L215 66L254 118z','#b0603f')+`<g transform="translate(276 102)"><g transform="scale(.34 1)"><g class="sail">${[0,90,180,270].map(a=>`<g transform="rotate(${a+20})">${R(3,-92,27,70,'#f7ecd2',2)}${P('M3 -68H30M3 -46H30','none',3,'#b39d6c')}${P('M0 0V-94','none',7,WOOD2)}</g>`).join('')}</g></g>${C(0,0,8,WOOD)}</g>`),
 page:()=>'<rect width="400" height="280" fill="#efe2c0"/>'+[[14,206,'일곱 살 무렵'],[138,172,'열네 살 무렵'],[262,138,'스무 살 안팎']].map(([x,y,t],i)=>R(x,y,124,262-y,i%2?STONE2:STONE)+TX(x+62,y+32,t,17)).join('')+P('M-5 262H405V285H-5z','#c9b487',4)
- +[[76,160],[200,126],[324,92]].map(p=>Q(p[0],p[1],26)).join('')
  +G('up d1',E(76,192,46,9,'#c79a5a')+P('M52 188c-7-16-5-27 1-34h20c6 7 8 18 1 34zM74 160c12-2 13 16 1 18','#7fa7bf')+P('M53 154l-5-7h16','none',3)+P('M88 170h22l-3 19H91z','#d9b13f')+TX(76,132,'예절과 심부름',16,'#2f7d4b'))
  +G('up d2',P('M178 166V118c0-20 44-20 44 0v48c-10 9-34 9-44 0z',STEEL)+P('M178 128h44M200 110v62','none',6,'#d9b13f')+P('M183 128h12M205 128h12','none',5,'#1c1e23')+TX(200,92,'기사 곁에서 돕기',15,'#33261b'))
- +G('up d3',P('M296 62h46v34c0 18-14 28-23 33-9-5-23-15-23-33z','#244f8c')+P('M319 62v67M296 86h46','none',6,'#f0b62f')+P('M362 134V64l-5-10-5 10v70z','#dfe4ea')+P('M344 112h26M357 112v20','none',6,WOOD2)+TX(326,42,'드디어 기사!',16,'#33261b')),
+ +G('',P('M296 62h46v34c0 18-14 28-23 33-9-5-23-15-23-33z','#244f8c')+P('M319 62v67M296 86h46','none',6,'#f0b62f')+P('M362 134V64l-5-10-5 10v70z','#dfe4ea')+P('M344 112h26M357 112v20','none',6,WOOD2))+G('ask',TX(326,42,'기사',17))+G('up d3',TX(326,42,'드디어 기사!',16)),
 wood:()=>'<rect width="400" height="280" fill="#efe2c0"/>'
- +G('ask',wall(0,150,92,280)+wall(308,150,400,280)+P('M40 150L78 108H372L330 150z','#c08a52')+R(40,150,290,56,WOOD)+P('M330 150L372 108V164L330 206z','#e3bf87')+P('M336 200C338 176 348 156 368 146M336 188c2-16 8-26 20-34M344 196c2-12 10-22 24-30M352 188c2-8 8-14 16-18','none',2.6,'#a06a35')+P('M60 168c50-8 90 8 150 0M80 188c60 8 120-8 210 0','none',2.5,WOOD2)+TAG(186,62,'이 나무는 언제 베었을까?',224))
+ +G('ask',wall(0,150,92,280)+wall(308,150,400,280)+P('M40 150L78 108H372L330 150z','#c08a52')+R(40,150,290,56,WOOD)+P('M330 150L372 108V164L330 206z','#e3bf87')+P('M336 200C338 176 348 156 368 146M336 188c2-16 8-26 20-34M344 196c2-12 10-22 24-30M352 188c2-8 8-14 16-18','none',2.6,'#a06a35')+P('M60 168c50-8 90 8 150 0M80 188c60 8 120-8 210 0','none',2.5,WOOD2)+TAG(186,62,'성에 쓰인 나무 기둥',176))
  +G('fade',TX(200,42,'나이를 아는 나무',17)+strip(54,58,0,22,'#ecd0a0')+[6,8,11,13,16].map(i=>P(`M${(rx[i]).toFixed(1)} 118V154`,'none',2.5,'#2f7d4b','class="fit" stroke-dasharray="5 5"')).join(''))
  +G('slide',strip(160,58,5,17,'#e3bf87')+TX((rx[5]+rx[17])/2,246,'성에 쓰인 나무',17))+G('fade late',P(`M${rx[17].toFixed(1)} 152V128`,'none',5,'#c3342b')+P(`M${(rx[17]-7).toFixed(1)} 138l7-11 7 11`,'none',5,'#c3342b')+TAG(334,240,'나무를 벤 해',112,'#c3342b','#fff')),
 lime:()=>SKY+P('M0 252H400V285H0z','#c9b487')+`<rect class="mort" x="22" y="42" width="232" height="210" stroke="${I}" stroke-width="3"/>`
@@ -48,10 +46,10 @@ smithy:()=>'<rect width="400" height="280" fill="#5b5048"/><rect y="236" width="
 port:()=>`<defs><clipPath id="arc"><path d="M92 262V120a108 92 0 01216 0V262z"/></clipPath></defs><rect width="400" height="280" fill="#b7a273"/>`+wall(0,0,400,264,33,66)
  +`<g clip-path="url(#arc)"><rect width="400" height="280" fill="#6b7078"/><g class="fade"><rect width="400" height="180" fill="#cfe6f3"/>${sun(256,74,15)}${P('M60 176C120 140 160 158 214 150S300 144 340 168V285H60z',LEAF)}${P('M196 151C200 190 150 220 118 270H286C256 222 214 190 206 151z','#dcc48e',2.5,'#b39d6c')}</g>
  ${G('cart',P('M222 170V92M222 94l36 11-36 13z','#c3342b')+P('M160 200c0-46 84-46 84 0z','#f3ead3')+P('M154 198h96l-9 26h-78z',WOOD)+C(176,226,15,WOOD2)+C(176,226,4,'#f3ead3')+C(228,226,15,WOOD2)+C(228,226,4,'#f3ead3'))}
- ${[114,157,200,243,286].map(x=>P(`M${x} 18V248`,'none',10,I)+P(`M${x} 18V246`,'none',5,'#8d8a86')).join('')}${[74,128,182,236].map(y=>P(`M88 ${y}H312`,'none',10,I)+P(`M88 ${y}H312`,'none',5,'#8d8a86')).join('')}${[114,157,200,243,286].map(x=>P(`M${x-6} 246h12l-6 15z`,'#8d8a86',2)).join('')}</g>`+P('M92 264V120a108 92 0 01216 0V264','none',5)+P('M0 264H400','none',5)+Q(200,134,28)+G('fade late',TAG(200,24,'누가 오는지 보여요!',164)),
+ ${[114,157,200,243,286].map(x=>P(`M${x} 18V248`,'none',10,I)+P(`M${x} 18V246`,'none',5,'#8d8a86')).join('')}${[74,128,182,236].map(y=>P(`M88 ${y}H312`,'none',10,I)+P(`M88 ${y}H312`,'none',5,'#8d8a86')).join('')}${[114,157,200,243,286].map(x=>P(`M${x-6} 246h12l-6 15z`,'#8d8a86',2)).join('')}</g>`+P('M92 264V120a108 92 0 01216 0V264','none',5)+P('M0 264H400','none',5)+G('fade late',TAG(200,24,'누가 오는지 보여요!',164)),
 table:()=>'<rect width="400" height="280" fill="#efe2c0"/>'+P('M0 60H400M0 28H400','none',2,'#d9c79c')+P('M-5 136H405V285H-5z','#b98550')+P('M0 180H400M0 230H400','none',2.5,WOOD2)
  +E(86,176,72,20,'#dfe4ea')+P('M34 166c-4-40 34-62 70-54 26 6 34 34 22 54-28 14-66 14-92 0z','#a8552c')+P('M126 142c14-2 18-8 26-10 8-6 18 4 10 10 6 8-6 14-12 8-8 0-14 4-24 6z','#f3ead3')+P('M56 134c10-14 24-18 40-16M52 152c6 4 14 6 22 6','none',4,'#d98a4e')
- +G('steam',P('M66 100c-8-10 8-16 0-28M96 94c-8-10 8-16 0-28','none',5,'#7fb6d4'))+P('M338 130h34l-5 46h-24z','#d9b13f')+P('M335 130h40','none',6)+E(352,218,30,13,WOOD2)+E(352,214,24,9,'#d99a3a')+Q(232,202,36)
+ +G('steam',P('M66 100c-8-10 8-16 0-28M96 94c-8-10 8-16 0-28','none',5,'#7fb6d4'))+P('M338 130h34l-5 46h-24z','#d9b13f')+P('M335 130h40','none',6)+E(352,218,30,13,WOOD2)+E(352,214,24,9,'#d99a3a')
  +G('bread',P('M160 218c-14-40 22-56 72-56s86 16 72 56c-20 18-124 18-144 0z','#c98a45')+P('M170 212c-10-30 20-42 62-42s72 12 62 42c-20 12-104 12-124 0z','#f0d6a2',2,'#c98a45')+[[190,186],[212,202],[250,180],[276,198],[262,212],[202,178]].map(p=>E(p[0],p[1],4,2.6,'#d9b474','none',0)).join('')+E(232,198,40,14,'#b5672f','none',0,'class="soak"'))
  +G('meat',P('M200 190c-4-20 16-28 36-26s34 14 28 28c-16 10-48 10-64-2z','#a8552c')+P('M212 180c8-8 18-10 30-8','none',4,'#d98a4e')),
 well:()=>'<rect width="400" height="112" fill="#cfe6f3"/><rect class="cold" width="400" height="112" fill="#dfe6ee"/><rect y="110" width="400" height="170" fill="#b58a58"/><rect y="176" width="400" height="104" fill="#9a7146"/>'+P('M0 111H400','none',5,'#7c9147')+[[36,150],[62,214],[212,148],[236,238],[30,250],[376,150]].map(p=>E(p[0],p[1],9,6,'#c9a777','none',0)).join('')
@@ -61,7 +59,8 @@ well:()=>'<rect width="400" height="112" fill="#cfe6f3"/><rect class="cold" widt
  +G('fade',thermo(350,6,'air1')+thermo(350,160,'air2')+TAG(284,196,'늘 비슷해요',98)),
 red:()=>'<rect width="400" height="280" fill="#efe2c0"/>'+P('M0 252H400V285H0z','#c9b487')+P('M196 34H392','none',9,WOOD2)
  +G('cloth',P('M232 34h112v104c-20 8-36-6-56 0s-38 8-56 0z','','2.5',I,'class="dye"')+P('M262 40v86M290 40v88M318 40v88','none',2,'#00000022'))
- +P('M206 176h164l-14 78H220z',WOOD)+P('M212 206h152M217 234h142','none',4,'#6d7480')+E(288,176,82,17,WOOD2)+`<ellipse class="bath" cx="288" cy="177" rx="70" ry="11.500"/>`+Q(98,120,40)
+ +P('M206 176h164l-14 78H220z',WOOD)+P('M212 206h152M217 234h142','none',4,'#6d7480')+E(288,176,82,17,WOOD2)+`<ellipse class="bath" cx="288" cy="177" rx="70" ry="11.500"/>`
+ +G('ask',R(40,190,118,62,WOOD,4)+R(34,180,130,16,WOOD2,4)+P('M72 197v54M126 197v54','none',5,'#6d7480')+R(54,162,92,18,'#c3202b',7)+R(58,145,84,17,'#a81a26',7)+R(54,128,90,17,'#c3202b',7)+TAG(99,98,'귀한 빨간 천',112))
  +G('fade',P('M-4 58C50 62 92 86 146 78M70 74c10 22 8 40 26 52','none',9,WOOD2)+[[34,42,-30],[84,58,20],[140,60,-14],[118,132,60],[58,104,120]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${P('M0 22C-18 16-8 8-16 2-18-8-6-8-8-18-4-28 4-28 8-18 6-8 18-8 16 2 8 8 18 16 0 22z','#6f9440',2.5)}${P('M0 20V-16','none',2,'#4d6b2a')}</g>`).join('')+TAG(94,206,'참나무에 사는 벌레',148,'#fff6e2',I,15))
  +[[24,62],[52,66],[106,80],[126,82],[78,92],[86,108]].map(([x,y],i)=>G('fade',C(x,y,8,'#8e2230')+C(x-2.5,y-2.5,2.2,'#e59aa0','none',0))+G('bug',C(x,y,8,'#8e2230')+C(x-2.5,y-2.5,2.2,'#e59aa0','none',0),`style="--x:${288-x+(i-2.5)*18}px;--y:${168-y}px;animation-delay:${(1+i*.13).toFixed(2)}s"`)).join(''),
 merlon:()=>{const a=.6,fx=GX+GR*Math.sin(a),fy=GY-GR*Math.cos(a),u=GT-78;return SKY+`<g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${(a*57.3).toFixed(1)})">${P('M-9 3V-9h18V3z',STONE,2.2)}${P('M-12-8L0-17 12-8z','#c3342b',2.2)}</g>`+C(GX,GY,GR,LEAF,I,4)+R(GX-26,u,42,82,STONE)+P(`M${GX-32} ${u}v-14h12v7h10v-7h10v7h10v-7h12v14z`,STONE)+P(`M${GX-26} ${u+26}h42M${GX-26} ${u+52}h42`,'none',2,'#b39d6c')
@@ -71,20 +70,32 @@ merlon:()=>{const a=.6,fx=GX+GR*Math.sin(a),fy=GY-GR*Math.cos(a),u=GT-78;return 
 drop:()=>SKY+P('M-5 238H405V285H-5z',LEAF)+P('M44 238V32M356 238V32','none',12,WOOD2)+P('M30 32H370','none',10,WOOD2)+G('flapL',P('M60 104H196','none',9,WOOD))+G('flapR',P('M204 104H340','none',9,WOOD))
  +G('fall',P('M92 98c-14-20-6-44 22-50 30-6 50 14 46 34 0 10-6 16-12 16z','#b9ac8c')+P('M108 64c8-6 16-6 24-3','none',4,'#e6dcc0'))+G('fall',P('M258 98c-7-9-2-22 11-23 14 0 19 13 13 23z','#b9ac8c')+P('M264 84c3-2 5-3 9-2','none',3,'#e6dcc0'))
  +G('ask',TX(125,90,'큰 돌',18)+TX(270,68,'작은 돌',18))+G('dust',[[80,237],[172,237],[248,238],[294,238]].map(p=>E(p[0],p[1],13,7,'#e9ddba','#b39d6c',2)).join('')+TX(126,164,'쿵!',28,'#b3491f')+TX(270,194,'톡!',22,'#b3491f')+TAG(200,32,'거의 같이 땅에!',146))};
-export const pic=(k,s)=>`<svg class="qp ${k}${s?' sol':''}" viewBox="0 0 400 280" role="img" aria-label="${s?'까닭 그림':'물음 그림'}">${PIC[k]()}</svg>`;
+export const pic=(k,s)=>`<svg class="qp ${k}${s?' sol':''}" viewBox="0 0 400 280" role="img" aria-label="${(QUIZ.find(q=>q.k===k)||{}).t||'그림'}">${PIC[k]()}</svg>`;
 export const QUIZ=[
-{k:'mill',g:'왜 그럴까?',q:'바람이 부는 방향이 바뀌면, 이 풍차는 어떻게 했을까요?',o:['바람이 돌아오기를 기다려요','지붕을 돌려 날개 방향을 바꿔요','날개를 반대로 뒤집어 달아요'],c:1,h:'날개는 바람을 정면으로 받아야 잘 돌아요.',w:'둥근 탑 위의 지붕은 빙 돌릴 수 있었어요. 지붕을 돌리면 날개도 따라 돌아서 바람을 정면으로 받아요.',a:'풍차는 지붕을 돌려서 바람을 마주 봐요.',src:'탑 풍차(tower mill)는 지붕만 돌려 날개를 바람 쪽으로 맞춤. 초기에는 뒤쪽 긴 막대로 지붕을 돌림 (Wikipedia: Tower mill, Windmill)'},
-{k:'page',g:'옛날 이야기',q:'기사가 되려고 성에 온 일곱 살 아이는 무엇부터 배웠을까요?',o:['칼을 들고 싸우는 법','큰 말을 타고 달리는 법','예절을 지키고 심부름하는 법'],c:2,h:'일곱 살 아이에게 칼과 큰 말은 아직 버거워요.',w:'처음에는 식탁에서 시중을 들고 심부름을 하며 예절을 익혔어요. 몸이 자라면서 말과 창을 다루는 훈련이 늘어났지요.',a:'기사가 되는 첫걸음은 싸움이 아니라 예절이었어요.',src:'일곱 살 무렵 시동(page), 열네 살 무렵 종자(squire), 스물 안팎 기사. 나이는 정해진 법이 아니라 대체로 그랬다는 뜻 (Wikipedia: Page, Squire · World History Encyclopedia: How to Become a Medieval Knight)'},
-{k:'wood',g:'왜 그럴까?',q:'오래된 성의 나무 기둥을 언제 베었는지 어떻게 알아낼까요?',o:['나이테 무늬를 맞춰 봐요','기둥의 무게를 재 봐요','나무 냄새를 맡아 봐요'],c:0,h:'나무를 자른 자리에는 둥근 줄무늬가 있어요.',w:'나무는 해마다 줄을 하나씩 만드는데, 잘 자란 해에는 줄 사이가 넓어요. 그래서 나이를 아는 나무와 무늬를 맞추면 벤 해를 알 수 있어요.',a:'나이테는 나무가 해마다 남긴 일기예요.',src:'연륜연대: 나이테의 넓고 좁은 차례를 기준 자료와 맞춰 벤 해를 찾음 (Historic England 성 목재 보고서: Prudhoe, Lancaster, White Tower)'},
-{k:'lime',g:'왜 그럴까?',q:'돌 사이에 바른 말랑한 석회 반죽은 어떻게 단단해질까요?',o:['무거운 돌이 꽉 눌러서','공기를 만나 돌로 변해서','뜨거운 햇볕에 구워져서'],c:1,h:'그늘에 있는 벽도 단단해져요. 벽 둘레에 늘 있는 것은 무엇일까요?',w:'석회 반죽은 공기 속의 이산화탄소를 조금씩 받아들여 다시 돌로 변해요. 그래서 아주 천천히 굳어요.',a:'석회 반죽은 공기를 만나 다시 돌이 돼요.',src:'소석회가 이산화탄소와 만나 탄산칼슘(석회석 성분)이 되며 굳음. 시멘트보다 느림 (Rodriguez-Navarro 외, 석회 탄산화 총설 · RILEM 보고서)'},
-{k:'scaf',g:'옛날 이야기',q:'옛 성벽에 줄지어 뚫린 네모난 구멍은 무엇일까요?',o:['비둘기가 살도록 만든 집이에요','바람이 지나가게 한 길이에요','통나무를 꽂았던 자리예요'],c:2,h:'높은 벽을 쌓을 때 일꾼들은 어디를 딛고 섰을까요?',w:'벽에 통나무를 꽂고 그 위에 널빤지를 깔면 높은 곳에서도 일할 수 있어요. 일을 마치고 통나무를 빼면 구멍이 남아요.',a:'성벽의 네모난 구멍은 일꾼들이 딛고 선 발판 자국이에요.',src:'비계 구멍(putlog hole). 로마 시대부터 쓴 방법이고 보마리스 성 등에 지금도 남아 있음 (Wikipedia: Putlog hole)'},
-{k:'smithy',g:'왜 그럴까?',q:'쇠고리를 불에 뜨겁게 달구면 가운데 구멍은 어떻게 될까요?',o:['구멍도 커져요','구멍이 작아져요','구멍은 그대로예요'],c:0,h:'쇠는 뜨거워지면 모든 쪽으로 조금씩 늘어나요.',w:'쇠고리가 뜨거워지면 사진을 크게 늘린 것처럼 통째로 커져요. 그래서 구멍도 함께 커져요. 진짜로는 아주 조금이에요.',a:'쇠고리를 달구면 구멍도 같이 커져요.',src:'고체의 열팽창: 구멍도 같은 비율로 커짐(고리와 공 실험). 그림은 알아보기 쉽게 크게 그림'},
-{k:'port',g:'옛날 이야기',q:'성문의 창살문은 왜 판자로 꽉 막지 않고 구멍을 냈을까요?',o:['더 멋있어 보이게 하려고','닫아 두고도 밖을 보려고','새들이 드나들게 하려고'],c:1,h:'문을 닫았을 때 문지기에게 필요한 것은 무엇일까요?',w:'창살문을 내려 길을 막아도 틈으로 밖이 보여요. 그래서 누가 왔는지 살피며 성을 지킬 수 있었어요.',a:'창살문은 닫혀 있어도 밖이 보이는 문이에요.',src:'격자 사이로 밖을 살피고 지킴 (PBS NOVA: Gatehouse · Curriculum Visions: portcullis). 가볍고 나무가 덜 드는 이점도 있음'},
-{k:'table',g:'옛날 이야기',q:'옛날 성의 잔칫상에서는 고기를 무엇 위에 올려 먹었을까요?',o:['두툼하게 썬 빵','넓은 나뭇잎','반들반들한 돌판'],c:0,h:'잔칫상에 오르는 먹을거리 가운데 하나예요.',w:'며칠 지나 단단해진 빵을 두툼하게 썰어 접시처럼 썼어요. 고기 국물이 스며든 빵은 나중에 먹거나 나누어 주기도 했어요.',a:'옛날 잔칫상에는 먹을 수 있는 빵 접시가 있었어요.',src:'빵 접시(trencher). 14세기부터 나무·금속 접시로 바뀜 (Wikipedia: Trencher · World History Encyclopedia: Food in an English Medieval Castle). 가난한 이에게 나누어 준 일은 널리 전하지만 기록이 많지 않아 ‘나누어 주기도’로 씀'},
-{k:'well',g:'왜 그럴까?',q:'무더운 여름에도 깊은 우물의 물은 왜 시원할까요?',o:['우물 돌이 물을 식혀서','밤에 식은 물이 남아 있어서','땅속은 늘 온도가 비슷해서'],c:2,h:'깊은 동굴은 여름에 들어가도 서늘해요.',w:'깊은 땅속은 여름에도 겨울에도 온도가 거의 그대로예요. 여름에는 바깥이 훨씬 더워지니까 우물물이 시원하게 느껴져요.',a:'우물물이 차가워진 게 아니라 바깥이 더워진 거예요.',src:'얕은 물은 철 따라 바뀌지만, 10미터쯤 되는 깊이에서는 한 해 동안 1도 안팎만 바뀜 (USGS 델라웨어 지하수 온도 조사: 35피트에서 56.0~57.8°F)'},
-{k:'red',g:'옛날 이야기',q:'옛날에 아주 귀했던 새빨간 천은 무엇으로 물들였을까요?',o:['빨간 장미 꽃잎','참나무에 사는 벌레','빨갛게 녹슨 쇠'],c:1,h:'나뭇가지에 콩알처럼 붙어서 살아요.',w:'참나무에 붙어사는 작은 벌레를 모아 말려서 빨간 물감을 얻었어요. 아주 많이 모아야 해서 무척 비쌌지요.',a:'옛날의 귀한 빨간 천은 작은 벌레가 물들였어요.',src:'케르메스(kermes): 지중해 참나무에 사는 깍지벌레 암컷을 말려 얻은 물감. 중세의 가장 귀한 모직물에 씀 (Wikipedia: Kermes, Scarlet · FIT Fashion History)'},
-{k:'merlon',g:'왜 그럴까?',q:'앞을 가리는 것이 없는 들판에서도 높이 올라가면 왜 더 멀리 보일까요?',o:['땅이 둥글게 굽어 있어서','높은 곳은 하늘이 더 밝아서','높은 곳에서는 눈이 더 좋아져서'],c:0,h:'바다에서 멀어지는 배는 아래쪽부터 사라져 보여요.',w:'지구는 커다란 공처럼 둥글어서 먼 곳은 굽은 땅 너머로 가려져요. 높이 올라가면 그 너머까지 볼 수 있어요.',a:'높은 곳에 오르면 둥근 지구의 더 먼 곳까지 보여요.',src:'지평선까지의 거리는 약 3.57 × √(눈높이 m) 킬로미터. 아이 눈높이 1.2m 약 3.9km, 이 성벽 위 눈높이 약 7.3m 약 9.6km. 그림의 굽은 땅은 크게 과장함'},
-{k:'drop',g:'왜 그럴까?',q:'큰 돌과 작은 돌을 같은 높이에서 함께 떨어뜨리면 어떻게 될까요?',o:['큰 돌이 훨씬 먼저 닿아요','작은 돌이 훨씬 먼저 닿아요','거의 같이 땅에 닿아요'],c:2,h:'큰 돌은 무거운 만큼 움직이게 하기도 어려워요.',w:'지구는 큰 돌을 더 세게 끌어당겨요. 하지만 큰 돌은 움직이게 하기도 그만큼 더 어려워서, 작은 돌과 거의 같이 떨어져요.',a:'무거운 돌도 가벼운 돌도 거의 같이 떨어져요.',src:'떨어지는 빠르기는 무게와 상관없음(갈릴레이, 뉴턴). 돌처럼 공기의 방해가 작은 물건에 맞는 말이라 ‘거의’로 씀'}];
+{k:'mill',g:'숨은 원리',t:'바람을 마주 보는 풍차',s:'풍차 날개는 바람을 정면으로 받아야 잘 돌아요.',q:'그런데 바람의 방향이 바뀌면 어떻게 했을까요?',w:'둥근 탑 위의 지붕은 빙 돌릴 수 있었어요. 지붕을 돌리면 날개도 따라 돌아서 다시 바람을 정면으로 받아요.',a:'풍차는 지붕을 돌려서 바람을 마주 봐요.',
+src:'탑 풍차(tower mill)는 지붕만 돌려 날개를 바람 쪽으로 맞춤. 초기에는 뒤쪽 긴 막대로 지붕을 돌림 (Wikipedia: Tower mill, Windmill)'},
+{k:'page',g:'옛날 이야기',t:'기사가 되는 첫걸음',s:'기사가 되고 싶은 아이는 일곱 살 무렵 성에 들어왔어요.',q:'맨 먼저 무엇을 배웠을까요?',w:'처음에는 식탁에서 시중을 들고 심부름을 하며 예절을 익혔어요. 몸이 자라면서 말과 창을 다루는 훈련이 늘어났지요.',a:'기사가 되는 첫걸음은 싸움이 아니라 예절이었어요.',
+src:'일곱 살 무렵 시동(page), 열네 살 무렵 종자(squire), 스물 안팎 기사. 나이는 정해진 법이 아니라 대체로 그랬다는 뜻 (Wikipedia: Page, Squire · World History Encyclopedia: How to Become a Medieval Knight)'},
+{k:'wood',g:'숨은 원리',t:'나무가 남긴 무늬',s:'성에 쓰인 나무 기둥을 보고 언제 벤 나무인지 알아낼 수 있어요.',q:'어떻게 알아낼까요?',w:'나무를 자른 자리에는 해마다 하나씩 생긴 둥근 줄무늬가 있고, 잘 자란 해에는 줄 사이가 넓어요. 그래서 나이를 아는 나무와 무늬를 맞추면 벤 해를 알 수 있어요.',a:'나이테는 나무가 해마다 남긴 일기예요.',
+src:'연륜연대: 나이테의 넓고 좁은 차례를 기준 자료와 맞춰 벤 해를 찾음 (Historic England 성 목재 보고서: Prudhoe, Lancaster, White Tower)'},
+{k:'lime',g:'숨은 원리',t:'말랑한 반죽, 단단한 벽',s:'돌 사이에 바른 석회 반죽은 처음에는 말랑해요. 그런데 햇볕이 들지 않는 그늘에서도 단단해져요.',q:'왜 그럴까요?',w:'석회 반죽은 공기 속의 이산화탄소를 조금씩 받아들여 다시 돌로 변해요. 그래서 아주 천천히 굳어요.',a:'석회 반죽은 공기를 만나 다시 돌이 돼요.',
+src:'소석회가 이산화탄소와 만나 탄산칼슘(석회석 성분)이 되며 굳음. 시멘트보다 느림 (Rodriguez-Navarro 외, 석회 탄산화 총설 · RILEM 보고서)'},
+{k:'scaf',g:'옛날 이야기',t:'성벽에 난 네모난 구멍',s:'오래된 성벽을 보면 네모난 구멍이 줄지어 뚫려 있어요.',q:'이 구멍은 왜 생겼을까요?',w:'높은 벽을 쌓을 때 벽에 통나무를 꽂고 그 위에 널빤지를 깔아 딛고 섰어요. 일을 마치고 통나무를 빼면 구멍이 남아요.',a:'성벽의 네모난 구멍은 일꾼들이 딛고 선 발판 자국이에요.',
+src:'비계 구멍(putlog hole). 로마 시대부터 쓴 방법이고 보마리스 성 등에 지금도 남아 있음 (Wikipedia: Putlog hole)'},
+{k:'smithy',g:'숨은 원리',t:'쇠공과 쇠고리',s:'쇠공이 쇠고리에 걸려서 지나가지 못해요. 그런데 고리를 뜨겁게 달구면 공이 쏙 빠져요.',q:'왜 그럴까요?',w:'쇠고리가 뜨거워지면 사진을 크게 늘린 것처럼 통째로 커져요. 그래서 구멍도 함께 커져요. 진짜로는 아주 조금이에요.',a:'쇠고리를 달구면 구멍도 같이 커져요.',
+src:'고체의 열팽창: 구멍도 같은 비율로 커짐(고리와 공 실험). 그림은 알아보기 쉽게 크게 그림'},
+{k:'port',g:'옛날 이야기',t:'구멍이 숭숭 난 창살문',s:'창살문은 성을 지키는 문인데 구멍이 숭숭 나 있어요.',q:'왜 판자로 꽉 막지 않았을까요?',w:'창살문을 내려 길을 막아도 틈으로 밖이 보여요. 그래서 누가 왔는지 살피며 성을 지킬 수 있었어요.',a:'창살문은 닫혀 있어도 밖이 보이는 문이에요.',
+src:'격자 사이로 밖을 살피고 지킴 (PBS NOVA: Gatehouse · Curriculum Visions: portcullis). 가볍고 나무가 덜 드는 이점도 있음'},
+{k:'table',g:'옛날 이야기',t:'옛날 잔칫상의 접시',s:'옛날 성의 잔칫상에는 고기를 덜어 먹는 특별한 접시가 있었어요.',q:'무엇으로 만든 접시였을까요?',w:'며칠 지나 단단해진 빵을 두툼하게 썰어 접시처럼 썼어요. 고기 국물이 스며든 빵은 나중에 먹거나 나누어 주기도 했어요.',a:'옛날 잔칫상에는 먹을 수 있는 빵 접시가 있었어요.',
+src:'빵 접시(trencher). 14세기부터 나무·금속 접시로 바뀜 (Wikipedia: Trencher · World History Encyclopedia: Food in an English Medieval Castle). 가난한 이에게 나누어 준 일은 널리 전하지만 기록이 많지 않아 ‘나누어 주기도’로 씀'},
+{k:'well',g:'숨은 원리',t:'여름에도 시원한 우물물',s:'무더운 여름에도 깊은 우물의 물은 시원해요.',q:'왜 그럴까요?',w:'깊은 땅속은 여름에도 겨울에도 온도가 거의 그대로예요. 여름에는 바깥이 훨씬 더워지니까 우물물이 시원하게 느껴져요. 깊은 동굴이 여름에 서늘한 것도 같은 까닭이에요.',a:'우물물이 차가워진 게 아니라 바깥이 더워진 거예요.',
+src:'얕은 물은 철 따라 바뀌지만, 10미터쯤 되는 깊이에서는 한 해 동안 1도 안팎만 바뀜 (USGS 델라웨어 지하수 온도 조사: 35피트에서 56.0~57.8°F)'},
+{k:'red',g:'옛날 이야기',t:'귀하고 비싼 빨간 천',s:'옛날에는 새빨간 천이 아주 귀하고 비쌌어요.',q:'왜 그랬을까요?',w:'참나무에 붙어사는 작은 벌레를 모아 말려서 빨간 물감을 얻었어요. 벌레를 아주 많이 모아야 해서 무척 비쌌지요.',a:'옛날의 귀한 빨간 천은 작은 벌레가 물들였어요.',
+src:'케르메스(kermes): 지중해 참나무에 사는 깍지벌레 암컷을 말려 얻은 물감. 중세의 가장 귀한 모직물에 씀 (Wikipedia: Kermes, Scarlet · FIT Fashion History)'},
+{k:'merlon',g:'숨은 원리',t:'높은 곳에서는 더 멀리',s:'앞을 가리는 것이 없는 들판에서도 높이 올라가면 더 멀리 보여요.',q:'왜 그럴까요?',w:'지구는 커다란 공처럼 둥글어서 먼 곳은 굽은 땅 너머로 가려져요. 높이 올라가면 그 너머까지 볼 수 있어요.',a:'높은 곳에 오르면 둥근 지구의 더 먼 곳까지 보여요.',
+src:'지평선까지의 거리는 약 3.57 × √(눈높이 m) 킬로미터. 아이 눈높이 1.2m 약 3.9km, 이 성벽 위 눈높이 약 7.3m 약 9.6km. 그림의 굽은 땅은 크게 과장함'},
+{k:'drop',g:'숨은 원리',t:'큰 돌과 작은 돌',s:'큰 돌과 작은 돌을 같은 높이에서 함께 떨어뜨려요.',q:'큰 돌이 훨씬 먼저 떨어질 것 같지요?',w:'그런데 두 돌은 거의 같이 떨어져요. 지구가 큰 돌을 더 세게 끌어당기지만, 큰 돌은 움직이게 하기도 그만큼 더 어렵거든요.',a:'무거운 돌도 가벼운 돌도 거의 같이 떨어져요.',
+src:'떨어지는 빠르기는 무게와 상관없음(갈릴레이, 뉴턴). 돌처럼 공기의 방해가 작은 물건에 맞는 말이라 ‘거의’로 씀'}];
 export const quizOf=k=>QUIZ.find(q=>q.k===k);
 const CSS=`.qp{display:block;width:100%;height:100%;border-radius:14px;background:#efe2c0;font-family:inherit}
 .qp g{transform-box:view-box}.qp .ask{opacity:1;transition:opacity .35s}.qp.sol .ask{opacity:0}.qp .fade{opacity:0;transition:opacity .6s}.qp.sol .fade{opacity:1}.qp.sol .late{transition-delay:2.1s}
@@ -108,26 +119,31 @@ const CSS=`.qp{display:block;width:100%;height:100%;border-radius:14px;backgroun
 .qp.sol .fall{transform:translateY(139px);transition:transform .85s cubic-bezier(.33,0,.67,.33) .6s}.qp .dust{opacity:0}.qp.sol .dust{opacity:1;transition:opacity .15s 1.45s}
 @media(prefers-reduced-motion:reduce){.qp *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}}
 .qz{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:20px;width:min(940px,88vw);align-items:center}.qpic{aspect-ratio:400/280;border:4px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}
-.qtag{display:inline-block;background:var(--green);color:#fff;font-size:16px;font-weight:800;border-radius:9px;padding:2px 12px;margin:0 0 8px}.qtag.old{background:#a8743a}.qq{margin:0 0 14px;font-size:24px;line-height:1.42;font-weight:800;text-wrap:pretty}
-.qo{display:grid;gap:9px}.qo button{background:var(--paper2);border:3px solid var(--line);text-align:left;font-size:20px;line-height:1.35;padding:9px 16px}.qo button:hover:not(:disabled){border-color:var(--blue)}.qo button:disabled{text-decoration:line-through;opacity:.5}
-.qh{margin:12px 0 0;padding:9px 14px;border-radius:12px;background:#dfe9f7;color:var(--deep);font-size:18px;line-height:1.45;text-wrap:pretty}.qr{margin:0 0 6px;font-size:20px;color:var(--green);font-weight:850}.qw{margin:0 0 12px;font-size:20px;line-height:1.52;text-wrap:pretty}
+.qtag{display:inline-block;background:var(--green);color:#fff;font-size:16px;font-weight:800;border-radius:9px;padding:2px 12px;margin:0 0 8px}.qtag.old{background:#a8743a}.qq{margin:0;font-size:21px;line-height:1.48;font-weight:700;text-wrap:pretty}.qk{margin:4px 0 12px;font-size:25px;line-height:1.38;font-weight:880;color:#b3491f;text-wrap:balance}
+.qk i{display:inline-block;width:7px;height:7px;margin:0 0 3px 6px;border-radius:50%;background:#b3491f;animation:qdot 1.2s ease-in-out infinite}.qk i:nth-of-type(2){animation-delay:.2s}.qk i:nth-of-type(3){animation-delay:.4s}.qside.on .qk i{visibility:hidden;animation:none}@keyframes qdot{0%,100%{opacity:.2}50%{opacity:1}}
+.qmore{visibility:hidden;opacity:0;transform:translateY(10px)}.qside.on .qmore{visibility:visible;opacity:1;transform:none;transition:opacity .55s,transform .55s}.qz:not(:has(.on)){cursor:pointer}
+.qw{margin:0 0 12px;font-size:20px;line-height:1.52;text-wrap:pretty}
 .qa{margin:0 0 16px;padding:11px 16px;border-radius:14px;background:#fbe3a0;border:3px solid var(--gold);font-size:21px;line-height:1.42;font-weight:850;text-wrap:balance}.qb{display:flex;gap:9px;align-items:center}.qb button{background:var(--paper2);font-size:18px;white-space:nowrap}.qb .hear{flex:none;color:var(--blue)}.qb .main{background:var(--blue);margin-left:auto;font-size:21px;min-height:56px;padding:8px 24px}
 .book em{display:block;font-style:normal;font-weight:800;margin:8px 0 0;padding:7px 12px;border-radius:10px;background:#fbe3a0;color:var(--ink)}.book em.yet{background:#f7ebd0;color:#8b734e;font-weight:600}.book div button{margin:9px 0 0;font-size:17px;min-height:44px;padding:5px 16px;background:var(--blue);color:#fff}
 .card:has(.qz){padding:20px 24px 22px}.card:has(.qz) h2{margin-bottom:10px;font-size:26px}
 @media(max-width:900px){.qb button{font-size:16px;padding:8px 12px}.qb .main{font-size:18px;padding:8px 18px}}
-@media(max-width:700px){.qz{grid-template-columns:minmax(0,1fr);gap:12px;width:calc(96vw - 50px);max-width:560px}.card:has(.qz) h2{min-height:46px;padding-right:66px}.qq{font-size:21px;margin-bottom:10px}.qo button{font-size:18px;min-height:50px}.qw,.qa{font-size:18px}}
-@media(max-height:520px) and (orientation:landscape){.card:has(.qz){padding:10px 16px 12px}.card:has(.qz) h2{font-size:18px;margin-bottom:4px}.card:has(.qz) .x{width:46px;min-height:44px;top:8px;right:10px;font-size:20px}.qz{gap:14px;width:min(860px,calc(96vw - 34px));grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}.qtag{font-size:14px;margin-bottom:4px}.qq{font-size:18px;margin-bottom:8px;padding-right:44px}.qo{gap:6px}.qo button{font-size:16px;min-height:46px;padding:5px 12px}.qh{font-size:15px;margin-top:7px;padding:6px 11px}.qr{font-size:16px;margin-bottom:3px}.qw{font-size:16px;margin-bottom:8px;line-height:1.42}.qa{font-size:16px;padding:7px 12px;margin-bottom:9px}.qb button{font-size:16px;min-height:46px;padding:6px 12px}.qb .main{font-size:17px;min-height:46px}}`;
+@media(max-width:700px){.qz{grid-template-columns:minmax(0,1fr);gap:12px;width:calc(96vw - 50px);max-width:560px}.card:has(.qz) h2{min-height:46px;padding-right:66px}.qq{font-size:19px}.qk{font-size:22px;margin-bottom:9px}.qw,.qa{font-size:18px}}
+@media(max-height:520px) and (orientation:landscape){.card:has(.qz){padding:10px 16px 12px}.card:has(.qz) h2{font-size:18px;margin-bottom:4px}.card:has(.qz) .x{width:46px;min-height:44px;top:8px;right:10px;font-size:20px}.qz{gap:14px;width:min(860px,calc(96vw - 34px));grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}.qtag{font-size:14px;margin-bottom:4px}.qq{font-size:16px;line-height:1.4}.qk{font-size:18px;margin:2px 0 6px}.qw{font-size:16px;margin-bottom:8px;line-height:1.42}.qa{font-size:16px;padding:7px 12px;margin-bottom:9px}.qb button{font-size:16px;min-height:46px;padding:6px 12px}.qb .main{font-size:17px;min-height:46px}}`;
 if(typeof document!=='undefined'){const s=document.createElement('style');s.textContent=CSS;document.head.append(s)}
 // 그림을 처음부터 다시 움직인다
 export const replay=s=>{s.classList.remove('sol');void s.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('sol')))};
 const HEAR='<button class="hear" aria-label="소리 내어 읽기"><i data-i="sound"></i></button>',tag=q=>`<span class="qtag${q.g==='옛날 이야기'?' old':''}">${q.g}</span>`;
-const told=(q,r)=>`${tag(q)}<p class="qr">${r}</p><p class="qw">${q.w}</p><p class="qa">${q.a}</p><div class="qb">${HEAR}<button data-b="re">그림 다시 보기</button><button class="main" data-b="ok">알겠어요</button></div>`;
-// 카드로 묻는다. 끝까지 보면 true. U = {card,S,speak,hush,icons}, title = 카드 제목, seen = 이미 푼 물음 다시 보기
-export async function ask(k,title,U,seen){const q=quizOf(k);let done=false,miss=0;
-const p=U.card(title,`<div class="qz"><div class="qpic">${pic(k,0)}</div><div class="qside">${seen?told(q,q.o[q.c]):`${tag(q)}<p class="qq">${q.q}</p><div class="qo">${q.o.map((t,i)=>`<button data-n="${i}">${t}</button>`).join('')}</div><p class="qh" role="status" hidden></p>`}</div></div>`,{on(e,c){
- const side=e.querySelector('.qside'),g=e.querySelector('.qp');
- const last=()=>{done=true;U.icons(side);side.querySelector('[data-b=ok]').onclick=()=>{U.S.click();c()};side.querySelector('[data-b=re]').onclick=()=>{U.S.click();replay(g)};side.querySelector('.hear').onclick=()=>U.speak(`${q.w} ${q.a}`);replay(g)};
- if(seen)return last();
- side.querySelectorAll('.qo button').forEach(b=>b.onclick=()=>{if(+b.dataset.n===q.c||miss){const ok=+b.dataset.n===q.c;U.S[ok?'good':'pop']();side.innerHTML=told(q,ok?`맞아요! ${q.o[q.c]}`:`답은 ‘${q.o[q.c]}’`);last();U.speak(`${q.w} ${q.a}`)}
-  else{miss++;U.S.pop();b.disabled=true;const h=side.querySelector('.qh');h.hidden=false;h.textContent=q.h;U.speak(q.h)}});U.speak(q.q)}});
-await p;U.hush();return done}
+const all=q=>`${q.w} ${q.a}`,nb=t=>t.replace(/ 수 (?=[있없])/g,'\u00a0수\u00a0');
+// 카드로 보여 준다. U = {card,S,speak,hush,icons,loud}, seen = 이미 본 이야기(기다리지 않고 바로 다 보인다)
+// 여는 글과 물음을 먼저 읽고 → 물음을 다 읽어 주면(소리가 없으면 3.6초 뒤, 늦어도 7초 뒤) 그림이 움직이며 까닭이 나온다. 카드를 누르면 바로 나온다
+// 물음을 아직 읽어 주는 중이면 끊지 않고, 다 읽은 다음 까닭을 이어 읽는다
+export async function ask(k,U,seen){const q=quizOf(k),T=[];let open=false,end=false,voice=false,told=false;
+const p=U.card(q.t,`<div class="qz"><div class="qpic">${pic(k,0)}</div><div class="qside">${tag(q)}<p class="qq">${nb(q.s)}</p><p class="qk">${nb(q.q)}<i></i><i></i><i></i></p><div class="qmore" aria-live="polite"><p class="qw">${nb(q.w)}</p><p class="qa">${nb(q.a)}</p><div class="qb">${HEAR}<button data-b="re">그림 다시 보기</button><button class="main" data-b="ok">알겠어요</button></div></div></div></div>`,{on(e,c){
+ const side=e.querySelector('.qside'),g=e.querySelector('.qp'),on=(n,f)=>side.querySelector(n).onclick=v=>{v.stopPropagation();f()};
+ const tell=()=>{if(told||end||seen||!U.loud())return;told=true;U.speak(all(q))};
+ const show=()=>{if(open||end)return;open=true;T.forEach(clearTimeout);side.classList.add('on');replay(g);if(!seen)U.S.pop()};
+ on('[data-b=ok]',()=>{U.S.click();c()});on('[data-b=re]',()=>{U.S.click();replay(g)});on('.hear',()=>{told=true;U.speak(`${q.s} ${q.q} ${all(q)}`)});
+ if(seen)return show();
+ e.querySelector('.qz').onclick=()=>{show();tell()};T.push(setTimeout(()=>{if(!voice){show();tell()}},3600),setTimeout(show,7000));
+ if(U.loud())U.speak(`${q.s} ${q.q}`,()=>{voice=true},()=>{show();tell()})}});
+await p;end=true;T.forEach(clearTimeout);U.hush()}

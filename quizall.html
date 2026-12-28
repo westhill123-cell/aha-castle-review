@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><title>그림 물음 모두 보기</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><title>그림 이야기 모두 보기</title>
 <style>
 @font-face{font-family:Pilot;src:url(fonts/Pilot.woff2) format('woff2');font-weight:45 920;font-display:swap}
 :root{--ink:#33261b;--paper:#fff6e2;--paper2:#f3e3c0;--blue:#244f8c;--deep:#173562;--gold:#f0b62f;--red:#c3342b;--green:#2f7d4b;--line:#d9c193}
@@ -6,13 +6,13 @@ body{margin:0;background:#1c2430;color:#eef1f5;font:500 18px/1.55 Pilot,"Noto Sa
 main{max-width:1180px;margin:0 auto;padding:28px 16px 60px}h1{font-size:30px;margin:0 0 6px}p.top{margin:0 0 22px;color:#b9c3d0}
 section{background:#273140;border-radius:16px;padding:18px 20px;margin:0 0 18px}section h2{margin:0 0 12px;font-size:22px}h2 small{font-size:16px;color:#aeb9c7;font-weight:500;margin-left:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two>div{min-width:0}.lab{font-size:15px;color:#aeb9c7;margin:0 0 5px}.p{aspect-ratio:400/280;border-radius:12px;overflow:hidden}
-.q{font-size:21px;font-weight:800;margin:12px 0 8px}ol{margin:0;padding-left:26px}li{margin:3px 0}li.ok{color:#8fe0a8;font-weight:800}.hint{color:#b9c9e6}.a{background:#f0b62f;color:#33261b;border-radius:10px;padding:8px 14px;font-weight:850;margin:8px 0}
+.q{font-size:23px;font-weight:850;margin:4px 0 8px;color:#ffb98a}.a{background:#f0b62f;color:#33261b;border-radius:10px;padding:8px 14px;font-weight:850;margin:8px 0}
 .src{margin:12px 0 0;font-size:15px;color:#aeb9c7;border-top:1px solid #3c495b;padding-top:10px}button{font:inherit;font-size:16px;border:0;border-radius:10px;background:#3c495b;color:#fff;min-height:44px;padding:6px 16px;cursor:pointer}
 @media(max-width:760px){.two{grid-template-columns:1fr}}
-</style></head><body><main><h1>그림 물음 모두 보기</h1><p class="top">왼쪽은 아이가 처음 보는 화면, 오른쪽은 답을 고른 뒤의 화면이에요. 초록색 보기가 정답이에요.</p><div id="L"></div></main>
+</style></head><body><main><h1>그림 이야기 모두 보기</h1><p class="top">왼쪽은 처음 나오는 그림과 글, 오른쪽은 잠깐 뒤에 이어지는 그림과 글이에요. 고르는 보기도, 맞고 틀림도 없어요.</p><div id="L"></div></main>
 <script type="module">
 import {QUIZ,pic,replay} from './quiz.js';
 const AT={mill:'들판 입구 · 언덕 위 풍차',page:'기사 훈련장 · 훈련용 창',wood:'무지개문 곁 · 쌓아 둔 나무',lime:'돌 다듬는 곳 · 석회 반죽',scaf:'기중기 곁 · 비계',smithy:'대장간 · 연장',port:'성문 · 창살문',table:'안마당 · 잔칫상',well:'안마당 · 우물',red:'큰 홀 · 베틀 곁',merlon:'성벽 위 · 올록볼록한 벽',drop:'투석기 뒤뜰 · 돌 더미'};
-document.querySelector('#L').innerHTML=QUIZ.map((q,i)=>`<section id="${q.k}"><h2>${i+1}. ${AT[q.k]}<small>${q.g}</small></h2><div class="two"><div><p class="lab">물음 그림</p><div class="p">${pic(q.k,0)}</div><p class="q">${q.q}</p><ol>${q.o.map((t,n)=>`<li class="${n===q.c?'ok':''}">${t}${n===q.c?' (정답)':''}</li>`).join('')}</ol><p class="hint">한 번 틀리면: ${q.h}</p></div><div><p class="lab">까닭 그림</p><div class="p">${pic(q.k,1)}</div><p>${q.w}</p><p class="a">${q.a}</p><button>그림 다시 움직이기</button></div></div><p class="src">근거: ${q.src}</p></section>`).join('');
+document.querySelector('#L').innerHTML=QUIZ.map((q,i)=>`<section id="${q.k}"><h2>${i+1}. ${q.t}<small>${AT[q.k]} · ${q.g}</small></h2><div class="two"><div><p class="lab">처음</p><div class="p">${pic(q.k,0)}</div><p>${q.s}</p><p class="q">${q.q}</p></div><div><p class="lab">잠깐 뒤</p><div class="p">${pic(q.k,1)}</div><p>${q.w}</p><p class="a">${q.a}</p><button>그림 다시 움직이기</button></div></div><p class="src">근거: ${q.src}</p></section>`).join('');
 document.querySelectorAll('section button').forEach(b=>b.onclick=()=>replay(b.closest('section').querySelectorAll('.qp')[1]));
 </script></body></html>

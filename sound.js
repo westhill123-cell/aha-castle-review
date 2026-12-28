@@ -18,5 +18,6 @@ function bird(){const f=2300+Math.random()*1300,n=2+Math.random()*4|0;for(let i=
 const N={D:293.66,E:329.63,F:349.23,G:392,A:440,B:493.88,C:523.25,d:587.33,e:659.25,a:220,c:261.63,g:196,D2:146.83,A1:110,C2:130.81,G1:98};
 const TUNE=['D F A','G F E','F E D','c D E','D F A','d C A','G E F','D - -','A C d','C B A','G A B','A F D','F G A','G E c','D E c','D - -'],BASS=['D2','C2','D2','A1','D2','D2','C2','D2','D2','C2','G1','D2','D2','C2','A1','D2'];
 let bar=0,nt=0,rest=0;export function stepSound(dt,out){if(!ok())return;if(Math.random()<dt*(out?.16:.05))bird();if(!snd.music)return;if(nt<C.currentTime+.1){if(nt<C.currentTime-1)nt=C.currentTime+.4;const at=nt-C.currentTime;if(rest>0)rest--;else{TUNE[bar].split(' ').forEach((k,i)=>N[k]&&pluck(N[k],.17+.05*(i===0),at+i*.36,mus));pluck(N[BASS[bar]],.24,at,mus);pluck(N[BASS[bar]]*1.5,.10,at+.72,mus);bar++;if(bar===16){bar=0;rest=10}}nt+=1.08}}
-export function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.lang='ko-KR';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ko'));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
-export const hush=()=>{try{speechSynthesis.cancel()}catch{}};
+let talk=null;const drop=()=>{if(talk)talk.onstart=talk.onend=talk.onerror=null;talk=null};
+export function speak(t,start,end){try{drop();speechSynthesis.cancel();const u=talk=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.lang='ko-KR';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ko'));if(v)u.voice=v;if(start)u.onstart=start;if(end)u.onend=end;speechSynthesis.speak(u)}catch{}}
+export const hush=()=>{try{drop();speechSynthesis.cancel()}catch{}};

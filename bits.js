@@ -1,4 +1,4 @@
-// 그림 물음이 기다리는 자리: 새로 놓은 물건 세 가지와, 아직 풀지 않은 곳에 뜨는 작은 물음표
+// 그림 이야기가 있는 자리: 새로 놓은 물건 세 가지와, 아직 보지 않은 곳에 뜨는 작은 돋보기
 import {T,scene,M,ground} from './engine.js';import {box,ball,rod,span} from './kit.js';import {floor} from './floor.js';import {quizOf} from './quiz.js';
 // 새 물건 자리 [x, z, 도는 각]. world.js 의 FIND 가 함께 쓴다
 export const BIT={lime:[7.75,-6.1,.35],red:[21.5,-36.3,-Math.PI/2],drop:[-19.35,-39.75,.5]};
@@ -20,7 +20,7 @@ stop('red',.36,0,-.3);stop('red',.36,0,.3)}
 {const [x,z]=BIT.drop,g=group('drop',ground(x,z));put(g,box(1.25,.08,.62,'#8a5a2e','wood'),0,.16,0);for(const s of[-1,1])put(g,box(.12,.14,.58,'#a9743f','wood'),s*.42,.06,0);
 const a=put(g,ball(.25,'#c9b98f','stone',undefined,26),-.25,.44,0);a.rotation.set(.4,.2,.1);const b=put(g,ball(.095,'#c9b98f','stone',undefined,20),.32,.29,.02);b.rotation.set(.2,1,.4);
 stop('drop',.40,-.24,.1);stop('drop',.40,.24,-.1)}
-// ---- 물음표: 종이 동그라미에 물음표 하나. 가까이 오면 커지고, 풀면 사라진다
-const mark=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.beginPath();x.arc(64,64,54,0,7);x.fillStyle='#fff6e2';x.fill();x.lineWidth=9;x.strokeStyle='#b3491f';x.stroke();x.lineWidth=13;x.lineCap='round';x.lineJoin='round';x.beginPath();x.arc(64,49,17,Math.PI*1.02,Math.PI*2.32);x.quadraticCurveTo(64,68,64,77);x.stroke();x.beginPath();x.arc(64,97,8,0,7);x.fillStyle='#b3491f';x.fill();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
+// ---- 돋보기: 종이 동그라미에 돋보기 하나. 가까이 오면 커지고, 보고 나면 사라진다
+const mark=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.beginPath();x.arc(64,64,54,0,7);x.fillStyle='#fff6e2';x.fill();x.lineWidth=9;x.strokeStyle='#b3491f';x.stroke();x.lineCap='round';x.lineWidth=15;x.strokeStyle='#8a5a2e';x.beginPath();x.moveTo(74,74);x.lineTo(92,92);x.stroke();x.beginPath();x.arc(56,56,22,0,7);x.fillStyle='#d5ebf7';x.fill();x.lineWidth=9;x.strokeStyle='#33261b';x.stroke();x.lineWidth=5;x.strokeStyle='#fff';x.beginPath();x.arc(56,56,12,Math.PI*1.05,Math.PI*1.5);x.stroke();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
 export function marks(FIND,save,quiet){const L=[];for(const f of FIND){if(!quizOf(f.k))continue;const s=new T.Sprite(new T.SpriteMaterial({map:mark,transparent:true,depthWrite:false,toneMapped:false}));s.visible=false;s.scale.setScalar(.001);scene.add(s);const p=f.q||[f.x,floor(f.x,f.z,.3)+(f.qh||1.75),f.z];L.push({f,s,p,v:0,t:L.length})}
  const step=(dt,t,me)=>{const hush=quiet();for(const o of L){const {f,s,p}=o,d=Math.hypot(p[0]-me.x,p[2]-me.z),on=!hush&&!(save.quiz&&save.quiz[f.k])&&!(f.need&&!save.done[f.need])&&d<13&&d>.9&&Math.abs(p[1]-me.y-1.6)<3.2;o.v+=((on?1:0)-o.v)*Math.min(1,dt*7);s.visible=o.v>.03;if(!s.visible)continue;s.position.set(p[0],p[1]+.05*Math.sin(t*2.2+o.t),p[2]);s.scale.setScalar(o.v*(.20+.016*d))}};step.L=L;return step}
