@@ -21,13 +21,13 @@ export class Horse{
  // 뼈가 처음 자리에서 얼마나 움직였는지
  delta(name,o){const i=BI(name),b=this.bones[i];o.compose(b.position,b.quaternion,v1.set(1,1,1));return o.multiply(M0.makeTranslation(-H.J[i][0],-H.J[i][1],-H.J[i][2]))}
  constructor(){
- const m=this.mat=newMat('person');this.root=new T.Group();this.bones=H.J.map(j=>{const b=new T.Bone();b.position.set(...j);this.root.add(b);return b});
+ const m=this.mat=newMat('steed');this.root=new T.Group();this.bones=H.J.map(j=>{const b=new T.Bone();b.position.set(...j);this.root.add(b);return b});
  this.mesh=new T.SkinnedMesh(geo(),m);this.mesh.frustumCulled=false;this.mesh.castShadow=this.mesh.receiveShadow=true;this.root.add(this.mesh);this.g1=this.mesh.geometry.attributes.gi;this.g0=new T.BufferAttribute(at('gb',Uint8Array),4,true);{const a=this.g0.array,b=this.g1.array,c=at('gc',Uint8Array),p=this.mesh.geometry.attributes.position.array,o=H.body0*4,e=H.bl1*4;this.gm=[1,2,3].map(n=>{const g=a.slice();if(n>1)g.set(n>2?b.subarray(o,e):c,o);g.set(b.subarray(e),e);if(n>2)for(let i=0;i<H.body0;i++)if(p[i*3+2]<.9)g.set(b.subarray(i*4,i*4+4),i*4);return new T.BufferAttribute(g,4,true)})}this.root.updateMatrixWorld(true);this.mesh.bind(new T.Skeleton(this.bones));
  this.x=this.z=this.y=this.yaw=this.pitch=this.v=0;this.ph=0;this.idle=0;this.w=0;this.nod=0;this.turn=0;this.look=0;this.lookW=0;this.t=0;this.foot=0;this.proud=1;this.air=null;this.jw=0;scene.add(this.root)}
  put(x,z,yaw,y){this.x=x;this.z=z;this.yaw=yaw;this.y=y;this.sync()}
  sync(){this.root.position.set(this.x,this.y,this.z);this.root.rotation.set(this.pitch,this.yaw,0,'YXZ')}
  // v: 앞으로 가는 빠르기. 걸음 폭은 빠르기에 맞춰 발이 미끄러지지 않게 한다
- step(dt){const v=this.v;this.t+=dt;const g=Math.max(0,Math.min(1,(v-2.1)/1.7)),gk=g*g*(3-2*g),mv=Math.min(1,v/.55);this.w+=((v>.04?mv:0)-this.w)*Math.min(1,dt*6);
+ step(dt){const v=this.v;this.t+=dt;if((this.bw=(this.bw??2)-dt)<0)this.bw=this.bw<-.24?(Math.random()<.22?.12:2.2+Math.random()*3.6):this.bw;this.mat.userData.B.value=this.bw<0?Math.sin(Math.min(1,-this.bw/.24)*Math.PI)**.7:0;const g=Math.max(0,Math.min(1,(v-2.1)/1.7)),gk=g*g*(3-2*g),mv=Math.min(1,v/.55);this.w+=((v>.04?mv:0)-this.w)*Math.min(1,dt*6);
   const cw=C.Walk,cr=C.Run,dw=(cw.n-1)/cw.fps,dr=(cr.n-1)/cr.fps,fw=v/cw.v/dw*.80,fr=(.62+.38*v/cr.v)/dr*1.12;   // 1초에 몇 걸음
   const up=this.air!=null;this.jw+=((up?1:0)-this.jw)*Math.min(1,dt*(up?16:9));if(up)this.ju=.05+.30*this.air;   // 뛰어오른 동안에는 걸음을 멈추고 뛰는 자세로
   const was=this.ph;if(!up)this.ph=(this.ph+(fw*(1-gk)+fr*gk)*dt*(v>.04?1:0))%1;this.beat=null;const L=gk>.5?[.05,.25,.45,.62]:[0,.25,.5,.75];for(let i=0;i<4;i++){const a=L[i],hit=was<=this.ph?a>was&&a<=this.ph:a>was||a<=this.ph;if(hit&&v>.2&&!up)this.beat=gk>.5?'run':'walk'}

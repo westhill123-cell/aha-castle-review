@@ -53,7 +53,7 @@ const FOG=`float dz=length(vWp-cameraPosition);float fa=1.-exp(-pow(max(dz-14.,0
 vec3 fc=mix(vec3(.60,.74,.88),vec3(1.05,.88,.62),.25+.55*sg)*.98;gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,fa*.82);`;
 const windF=`vec3 wind(vec3 p,float w,float t){float a=sin(t*1.3+p.x*.35+p.z*.28)+.5*sin(t*2.9+p.x*1.7+p.y*1.1+p.z*1.3);return vec3(a,.25*sin(t*2.1+p.x*2.),a*.55)*w*.055;}`;
 export const dim={value:.006};   // 가장 어두운 곳의 바닥 밝기
-function dress(m,o={}){m.userData.L={value:1};m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.uL=m.userData.L;s.uniforms.uDim=dim;s.uniforms.uSun={value:sunDir};s.uniforms.clothN=o.char?{value:clothN}:{value:null};
+function dress(m,o={}){m.userData.L={value:1};m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.uL=m.userData.L;s.uniforms.uDim=dim;if(o.steed)s.uniforms.uB=m.userData.B;s.uniforms.uSun={value:sunDir};s.uniforms.clothN=o.char?{value:clothN}:{value:null};
 s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 attribute vec4 gi;attribute vec4 tint;varying vec3 vGi,vTint,vWp;varying vec2 vFab;varying vec3 vOp,vOn;varying float vK;uniform float time,uL,uDim;${windF}${o.grass?'attribute vec4 iA;attribute vec2 iB;attribute vec4 iG;':''}`)
 .replace('#include <beginnormal_vertex>',o.grass?'vec3 objectNormal=normalize(vec3(0.,1.,0.)+.25*normal);':'#include <beginnormal_vertex>')
@@ -64,15 +64,15 @@ if(uv.x>1.5){if(iB.y<.5)transformed=iA.xyz;vTint=uv.x>2.5?vec3(.95,.62,.08):(iB.
 .replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
 vWp=(modelMatrix*vec4(transformed,1.)).xyz;vOp=position;vOn=normal;vFab=${o.char==='body'?'uv':'vec2(0.)'};${o.char?'vK=floor(tint.a*255./36.+.5);':''}`);
 s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vGi,vTint,vWp;varying vec2 vFab;varying vec3 vOp,vOn;varying float vK;uniform vec3 uSun;uniform sampler2D clothN;float gVis=1.;${o.char?'float kd(float k){return 1.-step(.5,abs(vK-k));}':''}`)
-.replace('#include <color_fragment>','diffuseColor.rgb*=vTint;').replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-${o.char?'roughnessFactor=kd(2.)>.5?.16:kd(1.)>.5?.55:kd(3.)>.5?.30:kd(4.)>.5?.34:kd(5.)>.5?.8:roughnessFactor;metalnessFactor=kd(3.)*.75+kd(4.)*.7;':''}`)
+varying vec3 vGi,vTint,vWp;varying vec2 vFab;varying vec3 vOp,vOn;varying float vK;uniform vec3 uSun;uniform sampler2D clothN;float gVis=1.;${o.char?'float kd(float k){return 1.-step(.5,abs(vK-k));}':''}${o.steed?'uniform float uB;':''}`)
+.replace('#include <color_fragment>','diffuseColor.rgb*=vTint;'+(o.col||'')).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+${o.steed?'if(vK>6.5)roughnessFactor=mix(.14,.72,smoothstep(.55,.85,uB));':''}${o.char?'roughnessFactor=kd(2.)>.5?.16:kd(1.)>.5?.55:kd(3.)>.5?.30:kd(4.)>.5?.34:kd(5.)>.5?.8:roughnessFactor;metalnessFactor=kd(3.)*.75+kd(4.)*.7;':''}`)
 .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
 iblIrradiance=vec3(0.);irradiance+=vGi*PI;float gl=dot(vGi,vec3(.33));radiance*=smoothstep(.02,.55,gl)${o.char?'*(kd(3.)+kd(4.)>.5?3.3:kd(1.)+kd(2.)>.5?1.75:1.)':''};`)
 .replace('#include <opaque_fragment>',`${o.extra||''}
 #include <opaque_fragment>
 ${FOG}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-${o.char==='body'?`{vec3 w=pow(abs(vOn),vec3(4.));w/=w.x+w.y+w.z;float sc=vFab.x>1.5?3.2:4.5;vec2 a=texture2D(clothN,vOp.yz*sc).xy*w.x+texture2D(clothN,vOp.xz*sc).xy*w.y+texture2D(clothN,vOp.xy*sc).xy*w.z-.5;normal=normalize(normal+vec3(a,0.)*clamp(vFab.x,0.,1.)*.55);}`:''}`);
+${o.char==='body'?`{vec3 w=pow(abs(vOn),vec3(4.));w/=w.x+w.y+w.z;float sc=vFab.x>1.5?3.2:4.5;vec2 a=texture2D(clothN,vOp.yz*sc).xy*w.x+texture2D(clothN,vOp.xz*sc).xy*w.y+texture2D(clothN,vOp.xy*sc).xy*w.z-.5;normal=normalize(normal+vec3(a,0.)*${o.steed?'(vK>6.5?0.:vK>5.5?1.:clamp(vFab.x,0.,1.))':'clamp(vFab.x,0.,1.)'}*.55);}`:''}`);
 if(o.leaf)s.fragmentShader=s.fragmentShader.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;','float faceDirection=1.;').replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
 };m.customProgramCacheKey=()=>JSON.stringify(o);m.vertexColors=false;return m}
 const clothN=tex('cloth_n.webp',1),std=(n,p={},o={},rep=1)=>dress(new T.MeshStandardMaterial({color:new T.Color(2,2,2),map:tex(n+'_c.webp',rep),normalMap:tex(n+'_n.webp',rep),roughnessMap:tex(n+'_r.webp',rep),roughness:1,metalness:0,envMapIntensity:.55,...p}),o);
@@ -91,6 +91,16 @@ mine:()=>dress(new T.MeshStandardMaterial({map:mineTex,normalMap:clothN6,normalS
 plain:()=>dress(new T.MeshStandardMaterial({roughness:.55,metalness:0,envMapIntensity:.8})),gloss:()=>dress(new T.MeshPhysicalMaterial({roughness:.16,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.75})),
 leaf:()=>{const m=dress(new T.MeshStandardMaterial({map:leafT,color:new T.Color(1.75,1.75,1.75),alphaTest:.42,side:T.DoubleSide,roughness:.72,envMapIntensity:.25}),{leaf:1,sway:'1.',extra:thru('1.1')});m.alphaToCoverage=true;return m},
 body:()=>dress(new T.MeshStandardMaterial({roughness:.74,envMapIntensity:.45}),{char:'body',extra:rim('2.2')+'outgoingLight+=diffuseColor.rgb*(vGi*vec3(.42,.20,.12)+vec3(.10,.035,.012)*smoothstep(.1,.6,dot(vGi,vec3(.33))));'}),person:()=>dress(new T.MeshStandardMaterial({roughness:.74,envMapIntensity:.45}),{char:'body',extra:'if(vK<.5){'+rim('2.2')+'outgoingLight+=diffuseColor.rgb*(vGi*vec3(.42,.20,.12)+vec3(.10,.035,.012)*smoothstep(.1,.6,dot(vGi,vec3(.33))));}else if(vK>5.5)outgoingLight=vec3(1.5);'}),spark:()=>new T.MeshBasicMaterial({color:new T.Color(1.5,1.5,1.5)}),
+// 말: 사람 재질에 두 가지를 더한다. 담요 무늬(vK 6)와 눈(vK 7)을 화소마다 그려 가까이서도 가장자리가 깨지지 않는다
+steed:()=>{const m=dress(new T.MeshStandardMaterial({roughness:.74,envMapIntensity:.45}),{char:'body',steed:1,col:`vec3 eyC=vec3(0.),eyG=vec3(0.);float eyL=0.;vec2 fw=fwidth(vFab);
+if(vK>6.5){vec2 p=vFab;float r=length(p*vec2(.98,1.06)),lid=smoothstep(-.05,.05,p.y-.12*p.x-mix(1.25,-1.15,uB));
+vec3 c=mix(vec3(.016,.006,.004),vec3(.072,.027,.011),smoothstep(.25,-.60,p.y));c*=1.+.06*sin(atan(p.y,p.x)*30.)*smoothstep(.25,.5,r);c=mix(c,vec3(.010,.004,.003),smoothstep(.46,.78,r));
+c=mix(vec3(.004,.002,.002),c,smoothstep(.72,1.12,length((p-vec2(0.,.03))/vec2(.42,.27))));c=mix(c,vec3(.030,.015,.010),smoothstep(.80,.92,r));c*=1.-.65*smoothstep(.22,.62,p.y);
+eyG=vec3(1.05,1.03,1.)*exp(-pow(length((p-vec2(.17,.30))/vec2(.165,.125)),4.))+vec3(.30,.27,.24)*exp(-pow(length((p-vec2(-.26,-.26))/vec2(.10,.07)),2.));eyG*=1.-lid;eyC=c*(1.-lid);eyL=lid;diffuseColor.rgb=mix(c,vec3(.300,.088,.032)*(1.-.45*smoothstep(-.35,-.62,p.y)),lid);}
+else if(vK>5.5){float U=abs(vFab.x)*3.1,V=vFab.y*2.7,e=min(3.1-U,min(V,2.7-V)),w=max(fw.x*3.1,fw.y*2.7)*.75+.0001,dw=w*2.;vec2 g=(vec2(U,V)-vec2(1.02,1.35))/.62,i=floor(g+.5);
+float d=abs(g.x-i.x)+abs(g.y-i.y)*.9,q=(1.-smoothstep(.37-dw,.37+dw,d))*step(abs(i.y),1.1)*step(-1.1,i.x)*step(i.x,2.1);vec3 RD=vec3(.451,.0356,.0242),GD=vec3(.745,.418,.0452),c=mix(vec3(.0203,.0782,.323),GD,q);
+c=mix(c,RD,1.-smoothstep(.23-w,.23+w,e));c=mix(c,GD,1.-smoothstep(.17-w,.17+w,e));c=mix(c,RD,1.-smoothstep(.05-w,.05+w,e));diffuseColor.rgb=c;}`,
+extra:'if(vK<.5){'+rim('2.2')+'outgoingLight+=diffuseColor.rgb*(vGi*vec3(.42,.20,.12)+vec3(.10,.035,.012)*smoothstep(.1,.6,dot(vGi,vec3(.33))));}else if(vK>6.5)outgoingLight=outgoingLight*mix(.7,.74,eyL)+eyC*.8+eyG;'});m.userData.B={value:0};return m},
 gold:()=>dress(new T.MeshStandardMaterial({roughness:.3,metalness:.75,envMapIntensity:1.6})),steel:()=>dress(new T.MeshStandardMaterial({roughness:.34,metalness:.7,envMapIntensity:1.5})),crust:()=>std('stone',{normalScale:N(.75),roughness:.82,envMapIntensity:.35},{},1),leather:()=>std('stone',{normalScale:N(.35),roughness:.8,envMapIntensity:.7},{},2)};
 export const newMat=k=>(F[k]||F.plain)();export const mats={};export const mat=k=>mats[k]||(mats[k]=newMat(k));
 const D3=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:leafT,alphaTest:.42,side:T.DoubleSide});

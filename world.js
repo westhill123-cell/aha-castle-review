@@ -1,5 +1,5 @@
 // 할 일, 발견, 마을 사람들의 이야기, 지도 자리
-import {A} from './town.js';import * as X from './acts.js';import * as G from './siege.js';import * as H from './hall.js';import {helmet} from './helm.js';
+import {A} from './town.js';import * as X from './acts.js';import {ride} from './ride.js';import * as G from './siege.js';import * as H from './hall.js';import {helmet} from './helm.js';
 export const QUEST=[
 {k:'hello',icon:'hugo',t:'후고 아저씨를 만나요',s:'앞에 서 있는 돌일 총감독',a:'hugo'},
 {k:'mark',icon:'mark',t:'나만의 석공 표시 새기기',s:'후고 아저씨 옆 다듬은 돌',a:'hugo',f:X.mark,learn:'석공 표시는 누가 다듬은 돌인지 알려 줘요.'},
@@ -10,6 +10,7 @@ export const QUEST=[
 {k:'bread',icon:'bread',t:'돌 화덕에 빵 굽기',s:'안마당의 제빵사 마르타',a:'martha',f:X.bake,learn:'달궈진 돌의 열로 빵을 구워요.',need:['gate']},
 {k:'feast',icon:'feast',t:'마지막 탑 완성하기',s:'안마당의 성 주인 엘레나',a:'lady',f:X.feast,learn:'여러 장인이 힘을 모아 성을 지었어요.',need:['mark','crane','arch','shield','gate','bread']},
 {k:'knight',icon:'knight',t:'기사 훈련 도전하기',s:'들판 오른쪽 훈련장의 기사 로베르',a:'knight',f:X.knight,extra:1,win:'기사 훈련 합격!',learn:'맞힌 뒤에도 멈추지 않아야 자루를 피해요.'},
+{k:'ride',icon:'horse',t:'말 타기',s:'들판 오른쪽 훈련장의 기사 로베르',a:'knight',f:ride,extra:1,win:'말과 친구가 됐어요!',learn:'빨리 달릴수록 더 미리 멈출 준비를 해야 해요.'},
 {k:'forge',icon:'forge',t:'대장간에서 쇠 두드리기',s:'무지개문 뒤 대장장이 브루노',a:'smith',f:X.forge,extra:1,win:'꼬마 대장장이 탄생!',learn:'쇠는 뜨겁게 달구면 말랑해져서 모양을 바꿀 수 있어요.'},
 {k:'helm',icon:'helm',t:'투구 만들고 시험하기',s:'무지개문 뒤 대장장이 브루노',a:'smith',f:helmet,extra:1,need:['forge'],win:'꼬마 투구 장인 탄생!',learn:'둥근 투구는 힘을 옆으로 비껴 보내고, 속에 댄 천은 충격을 줄여 줘요.'},
 {k:'bow',icon:'bow',t:'성벽 위에서 활쏘기',s:'성벽 끝 망루의 파수꾼 이자벨',a:'archer',f:G.bow,extra:1,need:['gate'],win:'꼬마 파수꾼 탄생!',learn:'화살은 날아가며 아래로 떨어져서, 멀수록 높이 겨눠요.'},

@@ -2,7 +2,7 @@
 import {T,cam,cv,ground,M} from './engine.js';
 import {list} from './people.js';
 import {floor,high,keepOn,keepOut,HIGH,inside,lift} from './floor.js';
-export const me={x:0,z:3.2,y:0,fy:0,yaw:0,pitch:-.02,h:1.28,lock:0,vx:0,vz:0,moved:0,bob:0,run:false};
+export const me={x:0,z:3.2,y:0,fy:0,yaw:0,pitch:-.02,h:1.28,lock:0,vx:0,vz:0,moved:0,bob:0,run:false,drag:false};   // drag: 참이면 그림을 잡아끄는 예전 방향, 거짓이면 끄는 쪽을 바라본다
 const K={},C=M.col,dyn=[];C.b.push([-17.6,36.4,-8,46]);   // dyn: 상황에 따라 켜고 끄는 막힘
 export const block=(o)=>{dyn.push(o);return o};
 const keys={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'tl',ArrowRight:'tr',KeyQ:'tl',ShiftLeft:'run',ShiftRight:'run'};
@@ -12,7 +12,7 @@ const R=56;function setStick(e){const b=pad.getBoundingClientRect();let x=e.clie
 pad.addEventListener('pointerdown',e=>{stick.id=e.pointerId;pad.setPointerCapture(e.pointerId);setStick(e);e.preventDefault()});pad.addEventListener('pointermove',e=>{if(e.pointerId===stick.id)setStick(e)});
 const off=e=>{if(e.pointerId!==stick.id)return;stick.id=null;stick.x=stick.y=0;nub.style.transform=''};pad.addEventListener('pointerup',off);pad.addEventListener('pointercancel',off);pad.addEventListener('lostpointercapture',off);
 cv.addEventListener('pointerdown',e=>{if(look&&!rest())return;look={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),mv:false};tap={x:e.clientX,y:e.clientY,t:performance.now()};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!look||e.pointerId!==look.id)return;if(Math.hypot(e.clientX-look.x0,e.clientY-look.y0)>12)look.mv=true;const s=e.pointerType==='touch'?.0056:.0040;if(me.lock<2){me.yaw+=(e.clientX-look.x)*s;me.pitch=Math.max(-.85,Math.min(.95,me.pitch+(e.clientY-look.y)*s))}look.x=e.clientX;look.y=e.clientY});
+cv.addEventListener('pointermove',e=>{if(!look||e.pointerId!==look.id)return;if(Math.hypot(e.clientX-look.x0,e.clientY-look.y0)>12)look.mv=true;const s=e.pointerType==='touch'?.0056:.0040;if(me.lock<2){const d=me.drag?1:-1;me.yaw+=(e.clientX-look.x)*s*d;me.pitch=Math.max(-.85,Math.min(.95,me.pitch+(e.clientY-look.y)*s*d))}look.x=e.clientX;look.y=e.clientY});
 const up=e=>{if(!look||e.pointerId!==look.id)return;look=null;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<9&&performance.now()-tap.t<450)for(const f of onTap)f(e.clientX,e.clientY)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{if(look&&e.pointerId===look.id)look=null});
 function push(p,r,ppl=true,y=me.fy,up=high(p.x,p.z,y)){let hit=false;const circ=(x,z,q)=>{const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),m=q+r;if(d<m){hit=true;const k=d>1e-4?m/d:1;p.x=x+(d>1e-4?dx*k:m);p.z=z+dz*k}},seg=(a,b,c,d,q)=>{const ex=c-a,ez=d-b,l=ex*ex+ez*ez,t=l?Math.max(0,Math.min(1,((p.x-a)*ex+(p.z-b)*ez)/l)):0;circ(a+ex*t,b+ez*t,q)},box=(a,b,c,d)=>{const x=Math.max(a,Math.min(c,p.x)),z=Math.max(b,Math.min(d,p.z)),dx=p.x-x,dz=p.z-z,e=Math.hypot(dx,dz);if(e>=r)return;hit=true;if(e>1e-5){p.x=x+dx/e*r;p.z=z+dz/e*r}else{const o=[p.x-a,c-p.x,p.z-b,d-p.z],m=o.indexOf(Math.min(...o));if(m===0)p.x=a-r;else if(m===1)p.x=c+r;else if(m===2)p.z=b-r;else p.z=d+r}};
  if(up){for(let i=0;i<3;i++){for(const c of C.hi||[])circ(c[0],-c[1],c[2]);for(const d of dyn)if(d.on&&d.up)circ(...d.c);if(ppl)for(const a of list)if(a.solid&&a.root.visible&&Math.abs(a.root.position.y-y)<1.5)circ(a.x,a.z,a.r);if(keepOn(p,y))hit=true}return hit}
