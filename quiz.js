@@ -70,6 +70,43 @@ merlon:()=>{const a=.6,fx=GX+GR*Math.sin(a),fy=GY-GR*Math.cos(a),u=GT-78;return 
 drop:()=>SKY+P('M-5 238H405V285H-5z',LEAF)+P('M44 238V32M356 238V32','none',12,WOOD2)+P('M30 32H370','none',10,WOOD2)+G('flapL',P('M60 104H196','none',9,WOOD))+G('flapR',P('M204 104H340','none',9,WOOD))
  +G('fall',P('M92 98c-14-20-6-44 22-50 30-6 50 14 46 34 0 10-6 16-12 16z','#b9ac8c')+P('M108 64c8-6 16-6 24-3','none',4,'#e6dcc0'))+G('fall',P('M258 98c-7-9-2-22 11-23 14 0 19 13 13 23z','#b9ac8c')+P('M264 84c3-2 5-3 9-2','none',3,'#e6dcc0'))
  +G('ask',TX(125,90,'큰 돌',18)+TX(270,68,'작은 돌',18))+G('dust',[[80,237],[172,237],[248,238],[294,238]].map(p=>E(p[0],p[1],13,7,'#e9ddba','#b39d6c',2)).join('')+TX(126,164,'쿵!',28,'#b3491f')+TX(270,194,'톡!',22,'#b3491f')+TAG(200,32,'거의 같이 땅에!',146))};
+// ---- 넓은 안마당의 다섯 장
+const man=(x,y,h,c)=>`<g transform="translate(${x} ${y}) scale(${(h/100).toFixed(3)})">${P('M-9 0V-40M9 0V-40','none',11,'#5b4632')+P('M-19-38C-21-66-14-76 0-76S21-66 19-38z',c,4)+C(0,-88,12,'#f0c9a0',I,4)+P('M-12-90C-12-104 12-104 12-90 6-96-6-96-12-90z',WOOD2,3)}</g>`;
+const rub=[[158,70,17,12],[192,64,15,11],[226,72,18,12],[252,60,12,10],[146,96,12,10],[176,94,16,11],[210,98,15,12],[244,96,15,11],[158,122,16,12],[192,124,15,11],[226,126,16,12],[254,122,11,11],[146,150,12,11],[176,150,16,12],[210,152,16,11],[243,152,15,12],[160,178,17,12],[194,180,15,12],[227,180,16,11],[253,178,11,11],[147,206,12,11],[177,206,16,12],[211,208,16,12],[245,206,14,12],[162,232,17,11],[197,234,15,10],[231,233,17,11]];
+Object.assign(PIC,{
+fill:()=>SKY+P('M-5 246H405V285H-5z',LEAF)+`<rect x="130" y="50" width="140" height="196" fill="#d6c296"/>`+rub.map(([x,y,a,b],i)=>G('drops',E(x,y,a,b,['#b5a67f','#a39a86','#c2ad7c'][i%3],'#7d7257',2.2),`style="transition-delay:${(.9+(rub.length-i)*.045).toFixed(2)}s"`)).join('')
+ +[0,1,2,3,4,5].map(i=>R(90,50+i*32.67,i%2?40:46,32.67,i%2?STONE:STONE2,3,I,2.6)+R(i%2?270:264,50+i*32.67,i%2?40:46,32.67,i%2?STONE2:STONE,3,I,2.6)).join('')
+ +G('cover',wall(90,50,310,246,32.67,60)+P('M90 50H310V246H90z','none',3)+TX(200,156,'?',84,'#8a7444'))+man(46,248,112,'#4f7fb0')
+ +G('fade late',TAG(200,27,'작은 돌과 석회 반죽',168,'#8a5a2e','#fff')+P('M340 128L292 152','none',4,'#fff6e2')+TAG(350,120,'다듬은 돌',86)),
+gran:()=>SKY+'<rect y="232" width="400" height="50" fill="#9a7146"/>'+P('M-5 232H405','none',5,'#7c9147')+[[40,250],[96,262],[150,252],[206,264],[262,252],[318,263],[368,250]].map(([x,y])=>P(`M${x} ${y-7}c5 7 6 13 0 13s-5-6 0-13z`,'#6fb1d6',1.6,'#3f7ea6')).join('')
+ +[[104,0],[200,0],[296,0]].map(([x])=>P(`M${x-13} 234L${x-9} 200H${x+9}L${x+13} 234z`,STONE2)+R(x-20,190,40,12,STONE,5)).join('')
+ +R(76,176,248,14,WOOD)+P('M86 176V104H314V176z','#f1dfb6')+P('M100 176C120 128 160 118 200 118S282 130 300 176z','#e3b04a')+[[150,146],[176,134],[204,130],[232,138],[258,152],[190,156],[222,160],[160,166],[250,168],[128,166],[276,168]].map(([x,y])=>E(x,y,4.4,2.6,'#c48a2c','none',0)).join('')
+ +P('M86 176V104M314 176V104','none',9,WOOD2)+P('M56 112L118 44H282L344 112z','#dcb865')+P('M78 98H322M96 78H304M112 60H288','none',2.4,'#b08c3c')+TX(200,160,'곡식',18,'#6b4413')
+ +[[0,204,0],[20,220,.7],[-10,212,1.4]].map(([x,y,d])=>G('blow',P(`M${30+x} ${y}h62c12 0 12-13 2-13`,'none',5,'#4d96c4'),`style="animation-delay:${d}s"`)).join('')
+ +G('fade late',TAG(316,260,'바람이 지나가요',134,'#4d96c4','#fff',16)+TAG(64,260,'축축한 땅',84)),
+stable:()=>'<rect width="400" height="280" fill="#d9c39a"/>'+[0,1,2,3,4,5,6].map(i=>P(`M${i*66+6} 0V214`,'none',2.4,'#b99d6b')).join('')+P('M-5 236C60 226 120 240 190 232S330 228 405 236V285H-5z','#e3bf5c',3,'#b98a2c')+P('M20 252l16-8M70 262l18-5M124 256l14-9M206 262l18-7M286 256l16-8M340 264l18-6','none',3,'#b98a2c')
+ +P('M284 118C306 128 310 168 302 216 296 206 292 200 288 188 286 164 284 140 278 124z','#4a2f1c')
+ +P('M176 166C180 190 178 206 174 240L178 250H160L163 240 160 196z','#7c4e2a')+P('M240 172C232 192 226 204 232 220L222 240 226 248 238 246 246 222C250 206 256 196 258 184z','#7c4e2a')
+ +P('M268 110C286 116 291 136 285 156 281 172 271 180 269 192L273 208 266 240 270 250H250L253 240 256 210C250 194 240 186 236 174 210 184 182 182 164 172L163 206 159 240 163 250H143L147 240 147 206C143 186 136 170 131 152 121 149 112 146 104 140 98 156 90 168 80 178 71 185 59 180 59 169 62 152 72 134 83 116L84 99 95 109C107 94 124 90 140 101 160 111 180 105 200 109 226 113 250 102 268 110z','#a8693a')
+ +P('M94 108C108 92 126 88 144 101 138 110 132 118 130 130 122 122 112 116 100 118 92 124 84 122 86 112z','#4a2f1c',2.4)+P('M80 134q7 7 14 1','none',3.6)+C(67,171,2.6,I,'none',0)+P('M62 180q8 1 12-4','none',2.4)
+ +P('M143 250h20M250 250h20M160 250h18M224 249h13','none',7,'#33261b')+G('zz',TX(52,104,'쿨',22,'#5b4632')+TX(30,76,'쿨',28,'#5b4632'))
+ +G('fade',C(245,166,17,'none','#c3342b',5)+P('M260 156L288 122','none',4,'#c3342b')+C(328,84,60,'#fff6e2','#c3342b',5)
+ +'<g transform="translate(14 4)">'+P('M322 22C334 32 344 26 340 42L338 70C346 78 344 94 332 96 320 96 314 86 318 74L324 48C318 40 316 28 322 22z','#f4ead2')+P('M316 105C324 100 340 100 347 106L340 124 339 136H325L324 124z','#f4ead2')+'</g>')
+ +G('fade',P('M336 100L318 116','none',0)+TX(295,72,'무릎뼈',14)+G('cap2',P('M322 104L334 114','none',4,'#c98a45')+E(320,94,8,12,'#f0b62f')))+G('fade late',TAG(328,164,'찰칵! 잠겼어요',126,'#c3342b','#fff',16)),
+bed:()=>SKY+[[34,24],[84,40],[136,20],[176,46],[232,26],[282,42],[330,20],[376,40]].map(([x,y],i)=>G('rain',P(`M${x} ${y}v20`,'none',4.5,'#4d96c4'),`style="animation-delay:${(i%4*.22).toFixed(2)}s"`)).join('')
+ +'<rect x="0" y="176" width="198" height="106" fill="#8d6238"/><rect class="flood" x="0" y="176" width="198" height="106" fill="#4d96c4"/>'+P('M0 176H198','none',5,'#6b4a2a')
+ +P('M202 285V232H222L246 146H354L378 232H400V285z','#8d6238',0)+P('M202 232H222L246 146H354L378 232H400','none',5,'#6b4a2a')
+ +[[98,176,'sad'],[300,146,'']].map(([x,y,k])=>P(`M${x} ${y}C${x-2} ${y+18} ${x-22} ${y+22} ${x-30} ${y+44}M${x} ${y}C${x+4} ${y+22} ${x-4} ${y+36} ${x+2} ${y+58}M${x} ${y}C${x+4} ${y+18} ${x+22} ${y+22} ${x+32} ${y+42}M${x-14} ${y+24}l-14 2M${x+16} ${y+22}l14 0`,'none',4.5,'#f3e6c8')+G(k||'glad',P(`M${x} ${y}C${x-3} ${y-20} ${x+3} ${y-34} ${x} ${y-56}`,'none',7,'#4f7f35')+P(`M${x} ${y-20}C${x-18} ${y-46} ${x-44} ${y-40} ${x-50} ${y-26} ${x-36} ${y-12} ${x-16} ${y-8} ${x} ${y-20}zM${x} ${y-28}C${x+18} ${y-54} ${x+44} ${y-48} ${x+50} ${y-34} ${x+36} ${y-20} ${x+16} ${y-16} ${x} ${y-28}zM${x} ${y-50}C${x-16} ${y-68} ${x-8} ${y-84} ${x+2} ${y-88} ${x+14} ${y-80} ${x+16} ${y-64} ${x} ${y-50}z`,'#7fb04a'),`style="transform-origin:${x}px ${y}px"`)).join('')
+ +P('M200 0V285','none',5,'#fff6e2')+TAG(56,20,'평평한 땅',88)+TAG(346,20,'높인 두둑',88)
+ +G('fade late',P('M238 160C232 184 226 206 212 224M208 212l3 14 13-5M362 160C368 184 374 206 388 224M392 212l-3 14-13-5','none',5,'#4d96c4')+TAG(98,262,'물에 잠긴 뿌리',122,'#c3342b','#fff',16)+TAG(300,262,'숨 쉬는 뿌리',108,'#2f7d4b','#fff',16))
+ +[[264,192],[288,214],[318,208],[336,190],[276,176]].map(([x,y],i)=>G('bub',C(x,y,5.5,'#e8f6fd','#5d9cc4',2),`style="animation-delay:${(1.6+i*.3).toFixed(1)}s"`)).join(''),
+postern:()=>'<rect width="400" height="280" fill="#a9c16c"/>'+P('M176 285C180 262 184 244 184 224H216C216 244 222 262 226 285z','#dcc48e',2.5,'#b39d6c')+P('M250 62C254 30 300 10 405 4V24C320 26 278 38 274 62z','#dcc48e',2.5,'#b39d6c')
+ +P('M72 58H328V222H72z','#d9c494',4)+P('M96 82H304V198H96z','#b9cc7e',3)+[[72,58],[328,58],[72,222],[328,222]].map(([x,y])=>C(x,y,24,STONE2)+C(x,y,14,STONE,I,2.4)).join('')
+ +R(118,96,64,40,'#4b6791',3)+P('M118 116H182','none',2.5)+R(236,156,54,30,'#b0603f',3)+P('M236 171H290','none',2.5)+C(252,112,13,'#7f9f45')+C(136,168,13,'#7f9f45')
+ +R(172,196,56,30,'#dcc48e',2,'#b39d6c',2)+C(166,212,17,STONE2)+C(234,212,17,STONE2)+R(250,54,24,32,'#dcc48e',2,'#b39d6c',2)
+ +P('M150 252C168 240 176 258 196 248S232 240 250 254','none',22,'#5b4632')+P('M150 252C168 240 176 258 196 248S232 240 250 254','none',15,WOOD)+P('M172 250l-12-16M214 246l12-16','none',6,WOOD2)+TAG(312,256,'나무가 쓰러졌어요',146,'#c3342b','#fff',16)
+ +G('ask',TAG(72,256,'어디로 나갈까요?',130,'#fff6e2','#33261b',16))+G('fade',P('M202 180C204 140 256 140 262 92L262 60C266 34 310 18 392 14','none',5,'#2f7d4b','stroke-dasharray="9 8"')+P('M206 38L246 62','none',4,'#2f7d4b')+TAG(172,30,'작은 뒷문',86,'#2f7d4b','#fff',16))
+ +G('walker',C(0,0,11,'#f0c9a0')+P('M-11-2C-11-16 11-16 11-2 5-7-5-7-11-2z',WOOD2,2.4)+C(9,8,6,'#c98a45',I,2.4))});
 export const pic=(k,s)=>`<svg class="qp ${k}${s?' sol':''}" viewBox="0 0 400 280" role="img" aria-label="${(QUIZ.find(q=>q.k===k)||{}).t||'그림'}">${PIC[k]()}</svg>`;
 export const QUIZ=[
 {k:'mill',g:'숨은 원리',t:'바람을 마주 보는 풍차',s:'풍차 날개는 바람을 정면으로 받아야 잘 돌아요.',q:'그런데 바람의 방향이 바뀌면 어떻게 했을까요?',w:'둥근 탑 위의 지붕은 빙 돌릴 수 있었어요. 지붕을 돌리면 날개도 따라 돌아서 다시 바람을 정면으로 받아요.',a:'풍차는 지붕을 돌려서 바람을 마주 봐요.',
@@ -95,7 +132,17 @@ src:'케르메스(kermes): 지중해 참나무에 사는 깍지벌레 암컷을 
 {k:'merlon',g:'숨은 원리',t:'높은 곳에서는 더 멀리',s:'앞을 가리는 것이 없는 들판에서도 높이 올라가면 더 멀리 보여요.',q:'왜 그럴까요?',w:'지구는 커다란 공처럼 둥글어서 먼 곳은 굽은 땅 너머로 가려져요. 높이 올라가면 그 너머까지 볼 수 있어요.',a:'높은 곳에 오르면 둥근 지구의 더 먼 곳까지 보여요.',
 src:'지평선까지의 거리는 약 3.57 × √(눈높이 m) 킬로미터. 아이 눈높이 1.2m 약 3.9km, 이 성벽 위 눈높이 약 7.3m 약 9.6km. 그림의 굽은 땅은 크게 과장함'},
 {k:'drop',g:'숨은 원리',t:'큰 돌과 작은 돌',s:'큰 돌과 작은 돌을 같은 높이에서 함께 떨어뜨려요.',q:'큰 돌이 훨씬 먼저 떨어질 것 같지요?',w:'그런데 두 돌은 거의 같이 떨어져요. 지구가 큰 돌을 더 세게 끌어당기지만, 큰 돌은 움직이게 하기도 그만큼 더 어렵거든요.',a:'무거운 돌도 가벼운 돌도 거의 같이 떨어져요.',
-src:'떨어지는 빠르기는 무게와 상관없음(갈릴레이, 뉴턴). 돌처럼 공기의 방해가 작은 물건에 맞는 말이라 ‘거의’로 씀'}];
+src:'떨어지는 빠르기는 무게와 상관없음(갈릴레이, 뉴턴). 돌처럼 공기의 방해가 작은 물건에 맞는 말이라 ‘거의’로 씀'},
+{k:'fill',g:'옛날 이야기',t:'두꺼운 벽의 속',s:'성벽은 어른 두 명이 길게 누운 것만큼 두꺼워요. 겉에는 네모난 돌이 반듯하게 쌓여 있지요.',q:'속까지 모두 네모난 돌일까요?',w:'네모나게 다듬은 돌은 양쪽 겉에만 쌓았어요. 그 사이는 다듬지 않은 작은 돌과 석회 반죽으로 채웠어요. 다듬을 돌이 줄어서 두꺼운 벽도 더 빨리 쌓을 수 있었어요.',a:'겉은 다듬은 돌, 속은 작은 돌과 석회 반죽!',
+src:'중세 성벽은 양쪽 겉에 다듬은 돌을 쌓고 속은 막돌과 석회 반죽으로 채움 (World History Encyclopedia: Medieval Castle · Wikipedia: Rubble masonry). 이 마을의 새 성벽 두께는 3.2미터'},
+{k:'gran',g:'숨은 원리',t:'발이 달린 창고',s:'곡식 창고는 땅에 닿지 않게 받침돌 위에 올려 지었어요.',q:'왜 바닥을 띄웠을까요?',w:'땅의 축축한 기운이 마루에 바로 닿지 않고, 마루 밑으로 바람도 지나가요. 그래서 곡식이 눅눅해지지 않게 지킬 수 있어요.',a:'바람이 지나가면 곡식이 보송보송해요!',
+src:'바닥을 띄우면 아래로 바람이 통해 곡식이 눅눅해지는 것을 줄임. 약 11,000년 전 요르단 창고에도 띄운 바닥이 있었음 (Scientific American 2009 · Historic England: Hungerford granary). 버섯 모양 받침돌은 주로 17세기 뒤의 것이라 그 이름은 쓰지 않음'},
+{k:'stable',g:'숨은 원리',t:'서서 조는 말',s:'말은 선 채로 꾸벅꾸벅 졸 때가 많아요.',q:'다리에 힘이 빠져서 넘어지지 않을까요?',w:'말은 뒷다리의 무릎뼈를 걸어서 다리가 굽지 않게 잠글 수 있어요. 그래서 힘을 거의 들이지 않고 서 있어요. 깊은 잠을 잘 때는 말도 바닥에 누워요.',a:'다리를 찰칵 잠그고 서서 졸아요!',
+src:'말의 버팀 장치(stay apparatus): 무릎뼈를 넓적다리뼈의 턱에 걸어 뒷다리가 굽지 않게 함. 깊은 잠(렘수면)은 누워서 잠 (Wikipedia: Stay apparatus · PMC1571089 · The Horse)'},
+{k:'bed',g:'숨은 원리',t:'숨 쉬는 뿌리',s:'이 텃밭은 흙을 땅보다 높이 쌓아서 만들었어요.',q:'왜 흙을 높였을까요?',w:'뿌리도 흙 사이의 공기로 숨을 쉬어요. 흙이 물에 오래 잠기면 뿌리가 숨을 쉬기 어려워요. 흙을 높이면 비가 많이 와도 남는 물이 아래로 빠져요.',a:'물이 잘 빠지면 뿌리가 숨을 쉬어요!',
+src:'뿌리는 흙 알갱이 사이의 산소로 호흡하고, 높인 두둑은 물에 잠긴 시간을 줄임 (University of Missouri Extension G6985 · Cornell: Raised Beds)'},
+{k:'postern',g:'옛날 이야기',t:'뒤쪽의 작은 문',s:'이 성에는 크고 멋진 성문이 있어요. 그런데 뒤쪽 벽에 작은 문이 하나 더 있어요.',q:'왜 문을 하나 더 냈을까요?',w:'큰 성문 앞이 막혀도 작은 문으로 드나들 수 있어요. 눈에 잘 띄지 않는 곳에 있어서 조용히 오가기 좋고, 문이 작아서 지키기도 쉬웠어요.',a:'작은 뒷문은 성의 또 다른 길!',
+src:'포스턴(postern): 성 뒤쪽이나 눈에 덜 띄는 곳에 낸 작은 문. 작아서 지키기 쉬움 (Wikipedia: Postern · Castles and Manor Houses: Gates)'}];
 export const quizOf=k=>QUIZ.find(q=>q.k===k);
 const CSS=`.qp{display:block;width:100%;height:100%;border-radius:14px;background:#efe2c0;font-family:inherit}
 .qp g{transform-box:view-box}.qp .ask{opacity:1;transition:opacity .35s}.qp.sol .ask{opacity:0}.qp .fade{opacity:0;transition:opacity .6s}.qp.sol .fade{opacity:1}.qp.sol .late{transition-delay:2.1s}
@@ -117,6 +164,11 @@ const CSS=`.qp{display:block;width:100%;height:100%;border-radius:14px;backgroun
 .qp .eye{transform:translate(var(--ax),var(--ay));transition:transform 1.2s ease-in-out .2s}.qp.sol .eye{transform:translate(var(--ax),var(--by))}
 .qp.merlon.sol .fade{transition-delay:1.3s}.qp .flapL{transform-origin:60px 104px}.qp .flapR{transform-origin:340px 104px}.qp.sol .flapL{transform:rotate(85deg);transition:transform .3s .5s}.qp.sol .flapR{transform:rotate(-85deg);transition:transform .3s .5s}
 .qp.sol .fall{transform:translateY(139px);transition:transform .85s cubic-bezier(.33,0,.67,.33) .6s}.qp .dust{opacity:0}.qp.sol .dust{opacity:1;transition:opacity .15s 1.45s}
+.qp .cover{transition:transform 1.1s cubic-bezier(.6,0,.3,1) .3s,opacity .3s 1.2s}.qp.sol .cover{transform:translateY(-260px);opacity:0}.qp .drops{opacity:0;transform:translateY(-70px)}.qp.sol .drops{opacity:1;transform:none;transition:opacity .15s,transform .35s ease-in}
+.qp .blow{opacity:0}.qp.sol .blow{animation:qblow 2.6s linear infinite both}@keyframes qblow{0%{transform:translateX(-60px);opacity:0}15%,80%{opacity:1}100%{transform:translateX(290px);opacity:0}}
+.qp .zz{animation:qsteam 2.6s ease-in-out infinite}.qp .cap2{transition:transform .5s cubic-bezier(.5,0,.3,1.6) 1.4s}.qp.sol .cap2{transform:translate(7px,-20px)}
+.qp .rain{animation:qrain .9s linear infinite}@keyframes qrain{0%{transform:translateY(-30px);opacity:0}25%{opacity:1}100%{transform:translateY(66px);opacity:0}}.qp .flood{opacity:0;transition:opacity 1.6s .4s}.qp.sol .flood{opacity:.72}.qp .sad{transition:transform 1.6s ease-in 1.4s}.qp.sol .sad{transform:rotate(38deg) scaleY(.82)}.qp .bub{opacity:0}.qp.sol .bub{animation:qbub 2s ease-in-out infinite both}@keyframes qbub{0%,100%{opacity:0;transform:translateY(5px)}50%{opacity:1;transform:translateY(-5px)}}
+.qp .walker{opacity:0;transform:translate(200px,180px)}.qp.sol .walker{animation:qwalk 4.2s ease-in-out .7s both}@keyframes qwalk{0%{opacity:0;transform:translate(200px,180px)}8%{opacity:1}30%{transform:translate(236px,136px)}50%{transform:translate(262px,92px)}65%{transform:translate(262px,60px)}80%{transform:translate(296px,29px)}100%{opacity:1;transform:translate(374px,15px)}}
 @media(prefers-reduced-motion:reduce){.qp *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}}
 .qz{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:20px;width:min(940px,88vw);align-items:center}.qpic{aspect-ratio:400/280;border:4px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}
 .qtag{display:inline-block;background:var(--green);color:#fff;font-size:16px;font-weight:800;border-radius:9px;padding:2px 12px;margin:0 0 8px}.qtag.old{background:#a8743a}.qq{margin:0;font-size:21px;line-height:1.48;font-weight:700;text-wrap:pretty}.qk{margin:4px 0 12px;font-size:25px;line-height:1.38;font-weight:880;color:#b3491f;text-wrap:balance}

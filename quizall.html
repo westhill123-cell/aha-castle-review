@@ -12,7 +12,7 @@ section{background:#273140;border-radius:16px;padding:18px 20px;margin:0 0 18px}
 </style></head><body><main><h1>그림 이야기 모두 보기</h1><p class="top">왼쪽은 처음 나오는 그림과 글, 오른쪽은 잠깐 뒤에 이어지는 그림과 글이에요. 고르는 보기도, 맞고 틀림도 없어요.</p><div id="L"></div></main>
 <script type="module">
 import {QUIZ,pic,replay} from './quiz.js';
-const AT={mill:'들판 입구 · 언덕 위 풍차',page:'기사 훈련장 · 훈련용 창',wood:'무지개문 곁 · 쌓아 둔 나무',lime:'돌 다듬는 곳 · 석회 반죽',scaf:'기중기 곁 · 비계',smithy:'대장간 · 연장',port:'성문 · 창살문',table:'안마당 · 잔칫상',well:'안마당 · 우물',red:'큰 홀 · 베틀 곁',merlon:'성벽 위 · 올록볼록한 벽',drop:'투석기 뒤뜰 · 돌 더미'};
+const AT={mill:'들판 입구 · 언덕 위 풍차',page:'기사 훈련장 · 훈련용 창',wood:'무지개문 곁 · 쌓아 둔 나무',lime:'돌 다듬는 곳 · 석회 반죽',scaf:'기중기 곁 · 비계',smithy:'대장간 · 연장',port:'성문 · 창살문',table:'안마당 · 잔칫상',well:'안마당 · 우물',red:'큰 홀 · 베틀 곁',merlon:'성벽 위 · 올록볼록한 벽',drop:'투석기 뒤뜰 · 돌 더미',fill:'넓은 안마당 · 짓는 중인 서쪽 벽',gran:'넓은 안마당 · 곡식 창고',stable:'넓은 안마당 · 마구간',bed:'넓은 안마당 · 텃밭',postern:'북쪽 성벽 · 작은 뒷문'};
 document.querySelector('#L').innerHTML=QUIZ.map((q,i)=>`<section id="${q.k}"><h2>${i+1}. ${q.t}<small>${AT[q.k]} · ${q.g}</small></h2><div class="two"><div><p class="lab">처음</p><div class="p">${pic(q.k,0)}</div><p>${q.s}</p><p class="q">${q.q}</p></div><div><p class="lab">잠깐 뒤</p><div class="p">${pic(q.k,1)}</div><p>${q.w}</p><p class="a">${q.a}</p><button>그림 다시 움직이기</button></div></div><p class="src">근거: ${q.src}</p></section>`).join('');
 document.querySelectorAll('section button').forEach(b=>b.onclick=()=>replay(b.closest('section').querySelectorAll('.qp')[1]));
 </script></body></html>
