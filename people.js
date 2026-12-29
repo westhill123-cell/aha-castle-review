@@ -1,7 +1,7 @@
 // 사람과 동물: 뼈대, 자세, 걷기, 눈 깜빡임, 말하기
-import {T,scene,cam,M,geom,newMat,ground,shade,Qname,gather} from './engine.js';
+import {T,scene,cam,M,geom,newMat,ground,shade,Qname,LT,on,gather} from './engine.js';
 import {strip,face} from './face.js';import {floor} from './floor.js';
-const LD=Qname==='high'?[11,28]:[7,18];   // 가까이·중간·멀리에서 쓸 모형을 나누는 거리(m)
+const LQ=/[?&]ld=([\d.]+),([\d.]+)/.exec(location.search),LD=LQ?[+LQ[1],+LQ[2]]:on('ppl')?[1.8,4.6]:LT?[2.2,7]:Qname==='high'?[11,28]:[7,18];   // 가까이·중간·멀리에서 쓸 모형을 나누는 거리(m)
 const G={};   // 형상은 한 번만 풀어 여러 명이 함께 쓴다
 // 한 사람의 여러 조각을 하나로 합쳐 한 번에 그린다. 조각의 질감 번호는 tint 의 넷째 칸에 적는다
 const KIND={body:0,plain:1,gloss:2,gold:3,steel:4,leather:5,spark:6};
@@ -19,11 +19,11 @@ constructor(model,o={}){
  this.b=C.J.map((j,i)=>{const b=new T.Bone(),p=C.par[i];b.position.set(...(p<0?j:j.map((v,k)=>v-C.J[p][k])));b.home=b.position.clone();return b});C.par.forEach((p,i)=>p<0?0:this.b[p].add(this.b[i]));this.root.add(this.b[0]);this.root.updateMatrixWorld(true);
  this.sk=new T.Skeleton(this.b);this.root.scale.setScalar(this.s);   // 크기는 뼈대를 묶은 뒤에 바꾼다(먼저 바꾸면 관절 중심이 어긋난다)
  this.mats=[];
- let F=null;for(const [k,g0] of load(model)){if(this.human){F=strip(model,C.J,g0);G[model]=[[k,F.g]]}const g=gather(F?F.g:g0),m=newMat('person'),e=new T.SkinnedMesh(g,m);e.bind(this.sk,new T.Matrix4());e.bindMode='attached';e.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),this.human?1.9:1.5);e.castShadow=k!=='spark';e.receiveShadow=true;const z=g.lod.length-1;e.onBeforeRender=()=>e.geometry.setDrawRange(...g.lod[Math.min(z,this.lod)]);e.onBeforeShadow=()=>e.geometry.setDrawRange(...g.lod[Math.min(z,this.lod+1)]);this.root.add(e);if(m.userData.L)this.mats.push(m)}
+ let F=null;for(const [k,g0] of load(model)){if(this.human){F=strip(model,C.J,g0);G[model]=[[k,F.g]]}const g=gather(F?F.g:g0),m=newMat('person'),e=new T.SkinnedMesh(g,m);e.bind(this.sk,new T.Matrix4());e.bindMode='attached';e.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),this.human?1.9:1.5);e.castShadow=k!=='spark'&&!LT;e.receiveShadow=true;const z=g.lod.length-1;e.onBeforeRender=()=>e.geometry.setDrawRange(...g.lod[Math.min(z,this.lod)]);e.onBeforeShadow=()=>e.geometry.setDrawRange(...g.lod[Math.min(z,this.lod+1)]);this.root.add(e);if(m.userData.L)this.mats.push(m)}
  this.J=C.J;this.ph=Math.random()*9;this.blink=1+Math.random()*3;this.talk=0;this.act=o.act||'idle';this.path=o.path;this.pi=0;this.wait=0;this.spd=o.spd||.9;this.r=o.r??(this.human?.34:.4);this.solid=o.solid!==false;this.look=0;this.lit=o.lit||0;this.vis=true;this.lod=0;
  if(this.human)this.faceRig=face(this,F);
  this.put(o.x||0,o.z||0,o.yaw||0,o.y);scene.add(this.root);list.push(this)}
-put(x,z,yaw,y){this.x=x;this.z=z;this.y=y;if(yaw!==undefined)this.yaw=yaw;this.root.position.set(x,y??floor(x,z,Math.max(.3,this.root.position.y)),z);this.root.rotation.y=this.yaw;const sh=shade(x,z),fy=this.root.position.y,l=Math.max(sh,this.lit||0);this.dim=sh<.6&&Math.abs(fy-floor(x,z,fy+.05))<.06;for(const m of this.mats)m.userData.L.value=l}
+put(x,z,yaw,y){this.x=x;this.z=z;this.y=y;if(yaw!==undefined)this.yaw=yaw;this.root.position.set(x,y??floor(x,z,Math.max(.3,this.root.position.y)),z);this.root.rotation.y=this.yaw;const sh=shade(x,z),fy=this.root.position.y,l=Math.max(sh,this.lit||0);this.dim=(LT||sh<.6)&&Math.abs(fy-floor(x,z,fy+.05))<.06;for(const m of this.mats)m.userData.L.value=l}
 face(x,z){this.want=Math.atan2(x-this.x,z-this.z)}
 remove(){scene.remove(this.root);list.splice(list.indexOf(this),1)}
 // 손 위치(세계 좌표)
@@ -39,7 +39,7 @@ toilStep(dt,t,near){
 step(dt,t,me){
  const B=this.b,h=this.human,near=me?Math.hypot(me.x-this.x,me.z-this.z):99;let moving=false,v=this.spd;
  const cd=cam.position.distanceTo(this.root.position)*cam.fov/58;this.lod=cd>LD[1]?2:cd>LD[0]?1:0;
- if(near>(this.o.far||46)&&!this.o.always){this.root.visible=false;if(!this.path)return}else this.root.visible=this.vis;
+ if(near>(this.o.far||(LT?34:46))&&!this.o.always){this.root.visible=false;if(!this.path)return}else this.root.visible=this.vis;
  if(this.goal){const g=this.goal,dx=g[0]-this.x,dz=g[1]-this.z,d=Math.hypot(dx,dz);if(d>.12){moving=true;v=g[2]||this.spd;const k=Math.min(d,v*dt);this.want=Math.atan2(dx,dz);this.put(this.x+dx/d*k,this.z+dz/d*k)}else{const f=this.arrive;this.goal=null;this.arrive=null;if(g[3]!==undefined)this.want=g[3];f&&f()}}
  else if(this.path&&!(this.talk>0)&&!(near<1.15&&this.solid)){if(this.wait>0)this.wait-=dt;else{for(let i=0;i<this.path.length&&gate.shut&&(this.z>gate.z)!==(this.path[this.pi][1]>gate.z);i++)this.pi=(this.pi+1)%this.path.length;   // 창살문이 닫혀 있으면 같은 쪽에서만 걷는다
  const g=this.path[this.pi],dx=g[0]-this.x,dz=g[1]-this.z,d=Math.hypot(dx,dz);if(d<.1){this.pi=(this.pi+1)%this.path.length;this.wait=g[2]||0;if(g[3]!==undefined)this.want=g[3]}else{moving=true;const k=Math.min(d,v*dt);this.want=Math.atan2(dx,dz);this.put(this.x+dx/d*k,this.z+dz/d*k)}}}
@@ -86,5 +86,5 @@ function stepDrops(dt){if(!DR.length){if(drops)drops.visible=false;return}if(!dr
   dO.position.copy(q.p);dO.quaternion.copy(cam.quaternion);dO.rotateZ(Math.atan2(q.v.dot(dY),q.v.dot(dX))+Math.PI/2);dO.scale.setScalar(Math.max(.001,k));dO.updateMatrix();drops.setMatrixAt(n++,dO.matrix)}
  drops.count=n;drops.visible=n>0;drops.instanceMatrix.needsUpdate=true}
 export function stepAll(dt,t,me){for(const a of [...list])a.step(dt,t,me);stepDrops(dt);if(!foot)footRig();let n=0;
- for(const a of list){a.fs=(a.fs||0)+((a.dim?1:0)-(a.fs||0))*Math.min(1,dt*5);if(a.fs<.04||!a.root.visible||a.lod>1||n>=FN)continue;const s=(a.human?.98:a.r*2.5)*a.fs,p=a.root.position;FM.makeScale(s,1,s*(a.human?.8:1.25)).setPosition(p.x,p.y+.016,p.z);foot.setMatrixAt(n++,FM)}
+ for(const a of list){a.fs=(a.fs||0)+((a.dim?1:0)-(a.fs||0))*Math.min(1,dt*5);if(a.fs<.04||!a.root.visible||a.lod>1&&!LT||n>=FN)continue;const s=(a.human?.98:a.r*2.5)*a.fs,p=a.root.position;FM.makeScale(s,1,s*(a.human?.8:1.25)).setPosition(p.x,p.y+.016,p.z);foot.setMatrixAt(n++,FM)}
  foot.count=n;foot.visible=n>0;if(n)foot.instanceMatrix.needsUpdate=true}

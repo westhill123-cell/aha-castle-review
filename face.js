@@ -156,7 +156,9 @@ export function strip(model,joints,src){const a={model,J:joints},l0=src.lod;
  const at=(x,y)=>h[Math.max(0,Math.min(NY-1,y))*NX+Math.max(0,Math.min(NX-1,x))];
  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){const u=-(at(x+1,y)-at(x-1,y))/(2*st),v=-(at(x,y+1)-at(x,y-1))/(2*sy),l=Math.hypot(u,v,1);FP.push(x0+x*st-J[2][0]+u/l*.0022,y0+y*sy-J[2][1]+v/l*.0022,at(x,y)-J[2][2]+.0022/l);FN.push(u/l,v/l,1/l);UV.push(x/(NX-1),y/(NY-1));if(x<NX-1&&y<NY-1&&(has[y*NX+x]||has[y*NX+x+1]||has[(y+1)*NX+x]||has[(y+1)*NX+x+1])){const k=y*NX+x;FI.push(k,k+1,k+NX,k+1,k+NX+1,k+NX)}}
  // 기본 바탕에서 쓰는 속성(빛깔 0.79 = 흰색, 매끈한 조각)
- const N=NX*NY,face=attrs(T,FP,FN,FI,[202,202,202,36],gi);face.setAttribute('uv1',new T.Float32BufferAttribute(UV,2));
+ const N=NX*NY,SPX=[],full=(x,y,s)=>{if(x+s>=NX||y+s>=NY)return false;for(let j=y;j<=y+s;j++)for(let i=x;i<=x+s;i++)if(!has[j*NX+i])return false;return true},any=(x,y)=>has[y*NX+x]||has[y*NX+x+1]||has[(y+1)*NX+x]||has[(y+1)*NX+x+1],cut=(x,y,s)=>{if(x>=NX-1||y>=NY-1)return;const k=y*NX+x;if(s===1?any(x,y):full(x,y,s))SPX.push(k,k+s,k+s*NX,k+s,k+s*NX+s,k+s*NX);else if(s>1)for(const e of[0,s/2])for(const f of[0,s/2])cut(x+f,y+e,s/2)};
+ // 멀리 선 사람의 얼굴 곡면은 성기게 그린다(뒤쪽 번호 묶음). 가운데는 넓은 칸, 가장자리만 촘촘한 칸
+ for(let y=0;y<NY-1;y+=4)for(let x=0;x<NX-1;x+=4)cut(x,y,4);const n1=FI.length;FI.push(...SPX);const face=attrs(T,FP,FN,FI,[202,202,202,36],gi);face.userData.lod=[[0,n1],[n1,SPX.length]];face.setAttribute('uv1',new T.Float32BufferAttribute(UV,2));
  // 손의 빛깔과 밝기
  const hand={};for(const q of[4,6]){const l=[0,0,0,0];const v=old[q];for(let k=0;k<4;k++){const w=v.map(i=>G.array[4*i+k]).sort((x,y)=>x-y);l[k]=w.length?Math.max(w[w.length*.8|0],gi[k]*.6):gi[k]}hand[q]={tint:[...sk,0],gi:l}}
  // 도구를 쥔 손: 손 가까이에 다른 재질의 조각이 있으면 잡기, 세워 든 긴 도구면 손을 세운다
@@ -180,7 +182,7 @@ const nextFace=()=>{if(turn)return;turn=1;queueMicrotask(()=>turn=0);while(LINE.
 export function face(a,F){
  const o=LOOK[a.model]||{},L={iris:'#6b4526',...F.L,...o};[L.lid,L.tilt]=LID[a.model]||[.15,.002];L.light='#'+new T.Color(L.iris).lerp(new T.Color('#ffd98a'),.38).getHexString();
  const cv=document.createElement('canvas');cv.width=W;cv.height=HH;const cx=cv.getContext('2d',{willReadFrequently:true}),tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.channel=1;tex.anisotropy=4;
- const fm=newMat('person');fm.map=tex;fm.transparent=true;fm.depthWrite=false;fm.polygonOffset=true;fm.polygonOffsetFactor=fm.polygonOffsetUnits=-2;const mesh=new T.Mesh(F.face,fm);mesh.receiveShadow=true;mesh.frustumCulled=false;a.b[2].add(mesh);
+ const fm=newMat('person');fm.map=tex;fm.transparent=true;fm.depthWrite=false;fm.polygonOffset=true;fm.polygonOffsetFactor=fm.polygonOffsetUnits=-2;const mesh=new T.Mesh(F.face,fm);mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.onBeforeRender=()=>F.face.setDrawRange(...F.face.userData.lod[a.lod?1:0]);a.b[2].add(mesh);
  const hm=newMat('person'),H={};a.mats.push(fm,hm);
  for(const q of[4,6])for(const k of KINDS){const d=HANDS[k+(q===6?'L':'R')],key=q+k,g=F[key]||(F[key]=withCuff(attrs(T,d.p,d.n,d.i,F.hand[q].tint,F.hand[q].gi),F.cuffs[q])),m=new T.Mesh(g,hm);m.receiveShadow=true;m.visible=false;a.b[q].add(m);H[key]=m}
  const held={4:F.tool[4].m>60,6:F.tool[6].m>60};   // 소매 끝 고리만 있으면 51~52점, 도구를 들면 88점부터
@@ -211,7 +213,7 @@ export function face(a,F){
    if(Math.round(q[4])!==Q[4])for(let i=0;i<6;i++){d+=1;q[i]=Q[i]}   // 동그란 입과 넓은 입은 바로 바꾼다
    for(let i=0;i<6;i++){const g=i===0?Q[0]*tn[0]:i===1?Q[1]*tn[1]:i===3?Q[3]+tn[2]:Q[i],n=q[i]+(g-q[i])*(rig.now?1:.6);d+=Math.abs(n-q[i])*60;q[i]=n}
    if(d>.02||dirty)want=true;if(want){if(rig.now||dirty||talk)paint();else if(!rig.wait){rig.wait=1;LINE.push(rig)}}}
-  mesh.visible=a.lod<3;
+  mesh.visible=inView(a);
   const w=talk||a.listen||after>0?1:.4,R=a.b[2].rotation;R.x+=v.hx*w+(nod>0?.13*Math.sin(nod/NOD*Math.PI):0);R.z+=v.hz*w;
   // 말뜻에 따라(생각·다짐은 자주, 묻는 말은 가끔) 왼팔을 들어 검지를 세운다(뼈대 각도만 바꿈)
   const tip=talk&&!held[6]&&!a.moving&&!a.busy&&S.pt?.[si]&&time-S.segs[si].t>.2&&time-S.segs[si].t<2.1;up+=((tip?1:0)-up)*Math.min(1,dt*7);if(up>.01){const A=a.b[5].rotation,B=a.b[6].rotation,k=up;A.x+=(-.75-A.x)*k;A.z+=(.22-A.z)*k;B.x+=(-1.95-B.x)*k}
