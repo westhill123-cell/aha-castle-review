@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>성 마을 · 태블릿 속도 비교</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#162e48;color:#fff5dd;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#hud{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#112a46f5;border-radius:13px;color:white;padding:12px 18px;width:min(520px,92%);text-align:center;box-shadow:0 4px 14px #07183040}
+#hud b{display:block;font-size:18px;color:#ffdf89}progress{width:100%;height:8px;accent-color:#ffd071}a,button{display:inline-block;color:#132c47;background:#ffda80;text-decoration:none;font:inherit;font-weight:800;border:0;padding:11px 18px;border-radius:12px;cursor:pointer}a+button{margin-left:8px;color:#1f3b58;background:#e6ebec}
+#page{min-height:100dvh;display:grid;align-items:center;justify-items:center;padding:18px}
+#page[hidden],[hidden]{display:none}
+article{width:min(720px,100%);background:#fff9ee;border-radius:22px;padding:clamp(16px,3vh,30px) clamp(18px,4vw,36px);color:#162e48}
+h1{margin:0;font-size:clamp(22px,4.8vh,32px);letter-spacing:-.04em}p{margin:8px 0 16px}small{font-size:14px;color:#536777}table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;margin:12px 0}
+td,th{padding:7px 10px;border-bottom:1px solid #d5dedf}th{font-size:15px}th:first-child,td:first-child{text-align:left}th:last-child,td:last-child{color:#00654b;background:#e3f3e9;font-weight:750}
+footer{margin-top:14px}#skip{display:inline-block;color:#f6e5bd;background:none;padding:0 0 0 12px;font-size:14px;font-weight:500;text-decoration:underline}
+@media(max-height:490px){#page{padding:6px}article{padding:9px 18px}p{margin:2px 0}td,th{padding:3px 7px}table,footer{margin:5px 0}a,button{padding:6px 11px}}
+</style></head><body>
+<div id="slot"></div>
+<div id="hud"><b id="step">마을을 여는 중이에요</b><progress max="16" value="0"></progress><div>화면을 켜 두세요. <a id="skip" href="./">비교를 마치고 마을로</a></div></div>
+<main id="page" hidden><article>
+<h1 id="title">성 마을 속도 비교</h1><p id="desc"></p>
+<div id="result"></div>
+<small id="size"></small>
+<footer><a href="./">개선판에서 놀기</a><button id="retry">다시 재기</button></footer>
+</article></main>
+<script type="module">
+const $=s=>document.querySelector(s),names=['성 들머리','안마당','뒤쪽 안마당','성벽 망루'];
+const views=[[[0,1.6,6],[0,4,-30]],[[-2,1.5,-27],[4,3,-44]],[[8.4,1.5,-38.5],[3,2.6,-60]],[[-28,7.8,-31],[6,3,-44]]];
+const wait=ms=>new Promise(r=>setTimeout(r,ms)), next=()=>new Promise(requestAnimationFrame);
+const rounds=['기존','개선','개선','기존'],data={기존:[],개선:[]};
+let size='',frame,stopped=false,reason='',lock;
+const fail=msg=>{stopped=true;reason=msg};
+const stop=()=>{frame?.remove();frame=null};
+function done(title,msg){
+ stop();stopped=true;$('#hud').hidden=true;$('#page').hidden=false;$('#title').textContent=title;$('#desc').textContent=msg;
+ if(lock)lock.release().catch(()=>{});
+}
+$('#retry').onclick=()=>location.reload();
+const startSize=[innerWidth,innerHeight];
+document.addEventListener('visibilitychange',()=>{if(document.hidden)fail('다른 화면으로 전환되어 측정을 중단했어요.')});
+function ready(){
+ if(stopped)throw Error(reason);
+ if(Math.abs(innerWidth-startSize[0])>8||Math.abs(innerHeight-startSize[1])>8)throw Error('화면 크기가 바뀌었어요. 가로로 놓고 다시 재 주세요.')
+}
+const print=s=>$('#step').textContent=s;
+async function open(i){
+ stop();await wait(180);ready();
+ print((i+1)+' / 4 · '+rounds[i]+'판을 불러오고 있어요');
+ const trial=rounds[i]==='개선';
+ const url=new URL(trial?'./':'../',location.href);
+ url.search='?q=lite&auto=1&fix&still&touch=1&bench=1';
+ frame=document.createElement('iframe');frame.tabIndex=-1;frame.title='성 마을 측정 장면';frame.src=url.href;$('#slot').append(frame);
+ const end=Date.now()+100000;
+ for(;;){
+  await wait(250);ready();
+  const w=frame.contentWindow,s=w.__s;
+  if(w.document.querySelector('[data-why]')||Date.now()>end)throw Error('마을을 열지 못했어요. 연결을 확인한 뒤 다시 재 주세요.');
+  if(!s?.started)continue;
+  const optimized=w.performance.getEntriesByType('resource').some(r=>new URL(r.name).pathname.endsWith('/p2/engine.js'));
+  if(!s.parts.stone?.some(m=>m.pv>=0)||s.Q.grass!==.2||optimized!==trial)throw Error('두 판을 같은 화질로 불러오지 못했어요. 다시 열어 주세요.');
+  const wh=s.R.domElement.width+' × '+s.R.domElement.height;
+  if(size&&size!==wh)throw Error('두 판의 해상도가 달라요. 다시 재 주세요.');size=wh;
+  s.R.domElement.addEventListener('webglcontextlost',()=>{if(w===frame?.contentWindow)fail('그래픽 연결이 끊겼어요. 마을을 다시 열어 주세요.')});
+  s.me.cine=true;s.me.lock=2;
+  for(const id of ['#hud','#toast','#keys','#act']){const el=w.document.querySelector(id);if(el)el.style.display='none'}
+  return s
+ }
+}
+async function take(s,i,j){
+ const [from,to]=views[j],cam=s.cam;
+ print((i+1)+' / 4 · '+rounds[i]+'판 · '+names[j]);
+ function update(r){cam.position.set(...from);cam.fov=58;cam.lookAt(...to);cam.rotateY(.52*Math.sin(r*2*Math.PI));cam.updateProjectionMatrix()}
+ update(0);await wait(680);ready();
+ const t0=await next(),dt=[];let t=t0,f=s.R.info.render.frame;
+ while(t-t0<2400){
+  const stamp=await next();ready();
+  const n=s.R.info.render.frame;
+  if(n!==f){dt.push(stamp-t);t=stamp;f=n}
+  if(stamp-t>10000)throw Error('그리기가 10초 넘게 멈췄어요.');
+  update(Math.min(1,(stamp-t0)/2400));
+ }
+ data[rounds[i]].push(dt);$('progress').value=i*4+j+1;
+}
+function stats(L){
+ const v=L.flat().sort((a,b)=>a-b);
+ return [(1000*v.length/v.reduce((a,b)=>a+b,0)).toFixed(1),Math.round(v[Math.ceil(v.length*.95)-1]),Math.round(v[v.length-1])]
+}
+async function run(){
+ if(innerHeight>innerWidth)throw Error('태블릿을 가로로 놓고 다시 재기를 눌러 주세요.');
+ try{lock=await navigator.wakeLock?.request('screen')}catch{}
+ for(let i=0;i<4;i++){const s=await open(i);for(let j=0;j<4;j++)await take(s,i,j)}
+ const cells=(n,a,b)=>'<tr><td>'+n+'</td><td>'+a+'</td><td>'+b+'</td></tr>';
+ const [a,b]=[data.기존,data.개선].map(stats);
+ let rows=names.map((n,j)=>cells(n,...[data.기존,data.개선].map(L=>stats([L[j],L[j+4]])[0]+'장'))).join('');
+ rows+=cells('느린 구간 (p95)',a[1]+'ms',b[1]+'ms')+cells('가장 긴 멈춤',a[2]+'ms',b[2]+'ms');
+ $('#result').innerHTML='<table><thead><tr><th>측정 위치</th><th>기존판</th><th>개선판</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ $('#size').textContent='아주 가볍게 · '+size+' · 두 번씩 측정 · 결과는 이 화면에만 표시돼요.';
+ done('성 마을 속도 비교','1초에 그린 장수는 많을수록, 그리는 시간은 짧을수록 좋아요.');
+}
+run().catch(e=>done('비교를 마치지 못했어요',e.message));
+</script></body></html>
