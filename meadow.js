@@ -1,5 +1,5 @@
 // 남쪽 초원: 성긴 땅을 1m 칸의 고운 땅으로 바꿔 끼우고, 완만하게 다듬은 넓은 길을 한 바퀴 낸다
-import {T,scene,parts,full,mk,newMat,Q} from './engine.js';import {loops} from './core.js';
+import {T,scene,parts,full,mk,newMat,Q,tidy} from './engine.js';import {loops} from './core.js';
 const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const SA=parts.soil[0].geometry.attributes,P=SA.position.array;
 // ---- 바꿔 끼울 네모(원래 땅의 줄에 꼭 맞춘다)
@@ -47,8 +47,8 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=X0+i*DX,z=Z0+j*DZ;if(wet(x,z)>7
  for(let j=0;j<H;j++)for(let i=0;i<W;i++)put(j*W+i,X0+i*DX,Y[j*W+i],Z0+j*DZ);const add=(i,j,...v)=>{const q=(i/38|0)+','+(j/47|0);let b=I.get(q);if(!b)I.set(q,b=[]);b.push(...v)};
  for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,b=a+1,c=a+W,d=c+1;add(i,j,a,c,b,b,c,d)}
  let k=N;const skirt=(L,ox,oz,f)=>{const s=k;for(const o of L){put(k++,p[o*3]+ox,p[o*3+1]-.10,p[o*3+2]+oz,o)}for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],c=s+i,d=c+1;add(a%W,Math.min(H-2,a/W|0),...(f?[a,c,b,b,c,d]:[a,b,c,b,d,c]))}},R=(n,f)=>Array.from({length:n},(_,i)=>f(i));skirt(R(W,i=>i),0,-.7,false);skirt(R(W,i=>(H-1)*W+i),0,.7,true);skirt(R(H,j=>j*W),-.7,0,true);skirt(R(H,j=>j*W+W-1),.7,0,false);
- const A={position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(nr,4,true),uv:new T.BufferAttribute(uv,2),tint:new T.BufferAttribute(tint.slice(0,n*4),4,true),gi:new T.BufferAttribute(gi.slice(0,n*4),4,true)};
- for(const L of I.values()){const g=new T.BufferGeometry(),x=new T.Box3(),v=new T.Vector3();for(const a in A)g.setAttribute(a,A[a]);g.setIndex(new T.BufferAttribute(new Uint32Array(L),1));for(const i of L)x.expandByPoint(v.fromArray(p,i*3));g.boundingBox=x;g.boundingSphere=x.getBoundingSphere(new T.Sphere());const m=new T.Mesh(g,mt);m.name='meadow';m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m)}}
+ const Z=[...I.values()].map(L=>[new Uint32Array(L)]),A=tidy({position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(nr,4,true),uv:new T.BufferAttribute(uv,2),tint:new T.BufferAttribute(tint.slice(0,n*4),4,true),gi:new T.BufferAttribute(gi.slice(0,n*4),4,true)},Z),PT=A.position.array;
+ for(const [L] of Z){const g=new T.BufferGeometry(),x=new T.Box3(),v=new T.Vector3();for(const a in A)g.setAttribute(a,A[a]);g.setIndex(new T.BufferAttribute(L,1));for(const i of L)x.expandByPoint(v.fromArray(PT,i*3));g.boundingBox=x;g.boundingSphere=x.getBoundingSphere(new T.Sphere());const m=new T.Mesh(g,mt);m.name='meadow';m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m)}}
 export const info={hole,area:(X1-X0)*(Z1-Z0)};
 // ---- 물: 하늘이 비치는 잔잔한 물낯. 개울과 연못을 한 장으로 잇는다
 {const n=64,a=new Uint8Array(n*n*4),h=(x,y)=>{const u=x/n*6.2832,v=y/n*6.2832;return Math.sin(u*2+v)+.7*Math.sin(v*3-u)+.5*Math.sin(u*4-v*3+1)+.35*Math.sin(u*5+v*6+2)};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=h(x+1,y)-h(x-1,y),dy=h(x,y+1)-h(x,y-1),k=(y*n+x)*4;a[k]=128-dx*70;a[k+1]=128-dy*70;a[k+2]=235;a[k+3]=255}

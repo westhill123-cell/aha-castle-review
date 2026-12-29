@@ -2,7 +2,7 @@
 // 1230년대부터 기사 도장에 문장을 넣은 말옷이 나타난다(앞자락과 뒷자락, 양쪽에 같은 무늬)
 import {T,cam,newMat,mk,Q,get} from './engine.js';
 import {COL,CH,DEF,charge} from './emblem.js';import {S} from './sound.js';
-import {el,save,tween,ease,cine} from './core.js';
+import {el,save,tween,ease,cine,byLine} from './core.js';
 const B=await get('horsecloth.bin',r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),nh=new DataView(B).getUint32(0,true),M=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,nh))),at=(k,A)=>new A(B.slice(4+nh+M.at[k][0],4+nh+M.at[k][0]+M.at[k][1]*A.BYTES_PER_ELEMENT));
 const FR=M.fr,TALL=M.tall,WD=M.w,CW=1152,CHH=616,PX=CW/(WD[0]+WD[1]),P=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),LINEN='#eadfc4';
 export const canvas=document.createElement('canvas');canvas.width=CW;canvas.height=CHH;const X=canvas.getContext('2d',{willReadFrequently:false}),map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=Q.aniso;
@@ -41,7 +41,7 @@ export async function studio({h,panel,until,hud,old}){
  const drop0=()=>{if(b){h.root.remove(b.G);b.G.traverse(o=>o.geometry&&o.geometry.dispose())}},lay=()=>{vw=innerWidth;vh=innerHeight;const u=vw/vh<.8;low=vh<520;if(!b||u!==up){drop0();up=u;b=bench(h,up);b.G.position.set(1.75,0,.05);h.root.add(b.G);h.root.updateMatrixWorld(true)}FV=up?74:42;F=fit();return cine(W(1.75+F.D,F.y,.05+F.z),W(1.75,F.y,.05+F.z),.01,FV)};
  await lay();hud(false);panel.hidden=false;panel.innerHTML='';
  const ov=el('<div class="grip" data-k="cloth"></div>',panel),tip=el('<p class="bar"></p>',panel),tray=el('<div class="tray"></div>',panel),gh=el('<div class="ghand" hidden></div>',panel),quit=el('<button class="quit" data-k="quit">그만하기</button>',panel);
- let out=false,go=null,idle=0;quit.onclick=()=>{S.click();out=true};const say=t=>tip.innerHTML=t,ray=new T.Raycaster(),nd=new T.Vector2(),pl=new T.Plane(),Mi=new T.Matrix4(),hit=new T.Vector3(),nx=new T.Vector3(1,0,0);
+ let out=false,go=null,idle=0;quit.onclick=()=>{S.click();out=true};const say=t=>tip.innerHTML=byLine(t),ray=new T.Raycaster(),nd=new T.Vector2(),pl=new T.Plane(),Mi=new T.Matrix4(),hit=new T.Vector3(),nx=new T.Vector3(1,0,0);
  // 화면의 자리 → 천 위의 자리(어느 자락, 천 그림 안의 u,v)
  const pick=(x,y)=>{nd.set(x/innerWidth*2-1,1-y/innerHeight*2);ray.setFromCamera(nd,cam);Mi.copy(b.G.matrixWorld).invert();ray.ray.applyMatrix4(Mi);pl.set(nx,0);if(!ray.ray.intersectPlane(pl,hit))return null;let best=null,bd=1e9;for(const q of b.L){const f=(q.z-hit.z)/WD[q.i]+.5,v=(q.y-hit.y)/TALL+.5,e=Math.max(Math.abs(f-.5)-.5,Math.abs(v-.5)-.5);if(e<bd){bd=e;best={i:q.i,f,v,u:(R[q.i][0]+(R[q.i][1]-R[q.i][0])*f)/CW,out:Math.max(0,e)}}}return best};
  const spot=(i,f,v)=>{const q=b.L.find(q=>q.i===i);hit.set(0,q.y+(.5-v)*TALL,q.z-(f-.5)*WD[i]).applyMatrix4(b.G.matrixWorld).project(cam);return[(hit.x+1)/2*innerWidth,(1-hit.y)/2*innerHeight]};

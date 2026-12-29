@@ -13,9 +13,9 @@ lamb:new Actor('lamb',{x:-6.3,z:-1.1,yaw:.9,act:'graze'}),
 // 성벽 위, 투석기 뒤뜰, 큰 홀
 archer:new Actor('archer',{x:-29.4,z:-29.9,yaw:1.6,y:M.crane.keep.fz,lit:1.15}),engin:new Actor('engin',{x:-21.4,z:-38.0,yaw:.7}),
 minstrel:new Actor('minstrel',{x:20.75,z:-34.55,yaw:-1.9,lit:.62,far:24}),scribe:new Actor('scribe',{x:15.1,z:-33.75,yaw:3.0,lit:.62,far:24}),weaver:new Actor('weaver',{x:19.1,z:-36.45,yaw:-2.4,lit:.62,far:24})};
-if(!low)Object.assign(A,{porter:new Actor('porter',{x:-1.9,z:-13.2,yaw:0,spd:1.0,hold:.05,path:[[-2.0,-12.4,3],[-1.8,-17,0],[-1.2,-21.5,0],[-1.15,-28,0],[-.7,-28.9,4],[-1.15,-28,0],[-1.2,-21.5,0],[-1.8,-17,0]]}),donkey:new Actor('donkey',{x:4.6,z:-16.9,yaw:-.9,r:.6}),
+if(!low)Object.assign(A,{porter:new Actor('porter',{x:-1.9,z:-13.2,yaw:0,spd:1.0,carry:1,path:[[-2.0,-12.4,3],[-1.8,-17,0],[-1.2,-21.5,0],[-1.15,-28,0],[-.7,-28.9,4],[-1.15,-28,0],[-1.2,-21.5,0],[-1.8,-17,0]]}),donkey:new Actor('donkey',{x:4.6,z:-16.9,yaw:-.9,r:.6}),
 hen2:new Actor('hen2',{x:6.4,z:-31.9,yaw:-1,solid:false,path:[[6.4,-32,5],[7.4,-31,4],[6.0,-30.4,6]],spd:.5}),lamb2:new Actor('lamb',{x:7.2,z:1.2,yaw:-1.2,act:'graze',s:1.1}),lamb3:new Actor('lamb',{x:8.6,z:-.4,yaw:2.2,act:'graze',s:.8}),stone2:new Actor('mason',{x:5.0,z:-19.35,yaw:.1,act:'hammer',name:'stone2'}),
-worker2:new Actor('porter',{x:4.35,z:-34.6,yaw:-1.5,act:'idle',hold:.05,name:'worker2'})});
+worker2:new Actor('porter',{x:4.35,z:-34.6,yaw:-1.5,act:'idle',carry:1,name:'worker2'})});
 export const D=props;
 // 새 떼: 탑 위를 맴돈다
 const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute([0,0,.12,-.5,.0,-.02,0,0,-.10, 0,0,.12,0,0,-.10,.5,0,-.02],3));const bn=low?6:14,birds=new T.InstancedMesh(bg,new T.MeshBasicMaterial({color:'#4b4a55',side:T.DoubleSide,fog:true}),bn*2);birds.frustumCulled=false;scene.add(birds);const o=new T.Object3D();

@@ -110,7 +110,7 @@ export async function helmet(){report('forge','helmet');const a=A.smith,again=!!
   if(await trial(h,1,'내 투구 + 천',CUT[kind+'C'],'천 위에 <b>내 투구</b>를 씌웠어요. 마지막 시험!')===-1)return false;
   s.tip('<b>둥근 윗면</b>은 힘을 옆으로 비껴 보내고, <b>천</b>은 충격을 줄여 줘요!');S.star();await s.pick([{t:'알았어요!',c:'go',k:'ok'}]);B.hidden=true;s.foot.innerHTML='';   // 시험을 다 마쳤으니 여기서 그만두어도 만든 투구는 남는다
   // 평평하게 만든 아이에게는 고칠 기회를 준다
-  if(kind==='flat'&&!s.stopped){s.tip('내 투구의 윗면을 어떻게 할까요? 평평한 투구를 먼저 쓰다가 <b>뒤에 둥근 투구</b>가 나왔대요.');const r=await s.pick([{t:'둥글게 고칠래요',k:'fix'},{t:'그대로 쓸래요',k:'keep'}]);s.foot.innerHTML='';if(r===0){for(let i=0;i<4;i++){S.smith(1);spark(rg(h.position.x,h.position.y+H+.05,h.position.z+.05),7);await tween(.22,u=>h.lid((i+u)/4,1))}h.top=kind='round';S.good()}}
+  if(kind==='flat'&&!s.stopped){s.tip('내 투구의 윗면을 어떻게 할까요? 얼굴을 다 덮는 투구는 평평한 것이 먼저 나오고, <b>둥근 것은 뒤에</b> 나왔대요.');const r=await s.pick([{t:'둥글게 고칠래요',k:'fix'},{t:'그대로 쓸래요',k:'keep'}]);s.foot.innerHTML='';if(r===0){for(let i=0;i<4;i++){S.smith(1);spark(rg(h.position.x,h.position.y+H+.05,h.position.z+.05),7);await tween(.22,u=>h.lid((i+u)/4,1))}h.top=kind='round';S.good()}}
   // 6 써 보기
   s.tip('');if(!s.stopped)await visor(s);
   save.helm=kind;ok=done('helm')?2:1;store()

@@ -5,7 +5,7 @@ const v3=new T.Vector3();export const px=p=>{v3.set(...p).project(cam);return [(
 // 잡을 자리가 화면 밖이면 손이 보이는 곳으로 옮긴다
 const seen=(p,mx,up,dn)=>{const f=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));return [f(p[0],mx,innerWidth-mx),f(p[1],up,innerHeight-dn)]};
 const btnOf=s=>s.foot.querySelector('.help');
-export function layer(s,o,hand){const L=el(`<div class="grip" data-k="${o.k}"></div>`),H=el(`<div class="ghand">${HAND}</div>`,L);s.panel.prepend(L);L.path=hand;s.foot.innerHTML='';let idle=0,t=0,miss=o.miss||0,down=null,btn=null;
+export function layer(s,o,hand){const L=el(`<div class="grip" data-k="${o.k}"></div>`),H=el(`<div class="ghand" hidden>${HAND}</div>`,L);s.panel.prepend(L);L.path=hand;s.foot.innerHTML='';let idle=0,t=0,miss=o.miss||0,down=null,btn=null;
  // 화면에 가만히 얹힌 손가락(태블릿을 쥔 엄지)은 새로 짚은 손가락에게 자리를 내준다
  const rest=(ms=250)=>!!down&&!down.mv&&o.k!=='shoot'&&performance.now()-down.t>ms;const ex=o.extra||[],bar=h=>{const B=s.buttons([...ex,...(h?[h]:[])]);ex.forEach((e,i)=>B[i].onclick=()=>{if(g.busy||g.over)return;S.click();e.f(g)});return B[ex.length]};
  const g={L,over:false,get down(){return down}};let end;const fin=new Promise(r=>end=r);

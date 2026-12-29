@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>느린 까닭 찾기 · 성을 짓는 마을</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#17365f;font-family:system-ui,sans-serif;color:#fff}
+#f{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:none}
+#m{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:22px;line-height:1.6}
+#m b{font-size:30px}#t{position:fixed;left:0;top:0;right:0;bottom:44px;overflow:auto;background:#fffaf0;color:#2b2110;padding:10px 18px}#t h1{font-size:21px;margin:0 0 6px}#t div{columns:2;column-gap:28px}#t p{margin:0;padding:5px 2px;border-bottom:1px solid #d9c9a4;font-size:17px;display:flex;break-inside:avoid;align-items:baseline}#t p span{flex:1}#t p b{font-size:21px;min-width:52px;text-align:right}#t p i{font-style:normal;font-size:13px;color:#6b5a3c;min-width:118px;text-align:right}#m button{margin-top:22px;font:inherit;padding:12px 28px;border:0;border-radius:14px;background:#ffd45e;color:#2b2110}
+#i{position:fixed;left:0;right:0;bottom:0;padding:5px 12px calc(5px + env(safe-area-inset-bottom));background:rgba(12,24,44,.88);font-size:13px;line-height:1.45;text-align:center;pointer-events:none}
+[hidden]{display:none!important}
+</style></head><body>
+<iframe id="f" title="성을 짓는 마을 느린 까닭 찾기"></iframe><div id="t" hidden></div><div id="m">느린 까닭 찾기를 준비하고 있어요.</div><div id="i" hidden></div>
+<noscript>자바스크립트를 켜 주세요.</noscript>
+<script>
+// 한 자리에서 하나씩 빼 보며 무엇이 느린지 저절로 가리는 화면. 마을은 안쪽 창에서 돌고, 여기서는 시작과 결과 적기만 맡는다. 밖으로 보내는 것은 없다
+// 오래된 기기에서도 까닭을 보여 줄 수 있게 옛 문법으로만 쓴다
+(function(){
+var $=function(k){return document.getElementById(k)},f=$('f'),m=$('m'),i=$('i'),dev='',gpu='',t0=0,on=false,done=false,last='',step=0,rows=[],URLS=['../?speed=why&auto=1','../?speed=why&auto=1&notidy=1'],N=14;
+function say(h,b,go){m.innerHTML=h;m.hidden=false;if(b){var x=document.createElement('button');x.textContent=b;x.onclick=go;m.appendChild(x)}}
+function mem(v){try{if(v===undefined)return sessionStorage.getItem('why')||'';if(v)sessionStorage.setItem('why',v);else sessionStorage.removeItem('why')}catch(e){return ''}}
+function foot(s){last=s;i.innerHTML=(s?'<b>'+s+'</b><br>':'')+dev+(gpu?' · '+gpu:'')+' · '+innerWidth+'×'+innerHeight;i.hidden=false}
+// 기기 이름과 브라우저: 되도록 정확한 이름을 묻고, 안 되면 브라우저가 알려 주는 글에서 뽑는다
+var u=navigator.userAgent,v=/(SamsungBrowser|Whale|EdgA?)\/(\d+)/.exec(u)||/(CriOS|Chrome)\/(\d+)/.exec(u)||/(Version)\/(\d+)/.exec(u),a=/Android ([\d.]+)(?:; ([^;)]+))?/.exec(u),o=/OS (\d+)_/.exec(u);
+var br=v?({SamsungBrowser:'삼성 인터넷',Whale:'웨일',Edg:'엣지',EdgA:'엣지',CriOS:'크롬',Chrome:'크롬',Version:'사파리'})[v[1]]+' '+v[2]:'';
+if(/KAKAOTALK/i.test(u))br='카카오톡 안 · '+br;
+dev=(a?(a[2]&&a[2]!=='K'?a[2].replace(/ Build.*/,'')+' · 안드로이드 '+a[1]:'안드로이드'):/iPad|iPhone/.test(u)?(/iPad/.test(u)?'아이패드':'아이폰')+(o?' '+o[1]:''):/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'아이패드':navigator.maxTouchPoints>1&&/Linux/.test(u)?'안드로이드 태블릿':'컴퓨터')+(br?' · '+br:'');
+if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(['model','platformVersion']).then(function(d){if(d.model)dev=d.model+' · 안드로이드 '+String(d.platformVersion).split('.')[0]+(br?' · '+br:'');if(!i.hidden)foot(last)},function(){});
+try{var c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');if(g){var x=g.getExtension('WEBGL_debug_renderer_info');gpu=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)).replace(/[<>&]/g,'').slice(0,60):'';x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}else gpu='3D 그림 안 켜짐'}catch(e){}
+// 재는 동안 화면이 꺼지지 않게 한다. 안 되는 기기에서는 그냥 넘어간다
+function awake(){try{if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(null,function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(on&&!done)awake()});
+function start(){if(on)return;on=true;say('마을을 여는 중이에요.');t0=Date.now();mem('마을 여는 중');awake();f.style.display='block';f.src=URLS[0];foot('마을을 여는 중이에요. 다 열리면 저절로 재기 시작해요.');look()}
+// 결과표: 1초에 그린 횟수 · 한 장에 쓴 시간(셈 = 자바스크립트, 그림 = 그림 칩. 그림 칩 시간은 알려 주는 기기에서만 나온다)
+function table(h){var x='<h1>'+h+'</h1><div>',k,r;for(k=0;k<rows.length;k++){r=rows[k];x+='<p><span>'+r[0]+'</span><i>셈 '+Math.round(r[2])+(r[3]===null?'':' · 그림 '+Math.round(r[3]))+' ms</i><b>'+(r[1]<10?r[1].toFixed(1):Math.round(r[1]))+'</b></p>'}$('t').innerHTML=x+'</div>';$('t').hidden=false;m.hidden=true;f.style.display='none'}
+function keep(v){try{if(v)sessionStorage.setItem('whyrows',JSON.stringify(v));else return JSON.parse(sessionStorage.getItem('whyrows'))||[]}catch(e){}return []}
+function look(){var w,q,y,g=0;try{w=f.contentWindow;q=w.document.querySelector('[data-why]');y=w.__why;g=w.__whydone}catch(e){w=null}
+ if(q){table('끝까지 재지 못했어요');foot('열지 못했어요('+q.getAttribute('data-why')+'). 이 화면을 사진으로 찍어 보내 주세요.');mem('');return}
+ if(y&&!g){m.hidden=true;while(y.rows.length>(y.got||0)){rows.push(y.rows[y.got||0]);y.got=(y.got||0)+1;keep(rows)}
+  mem(y.name);foot('재고 있어요 '+Math.min(N,(step?N-1:0)+y.i)+' / '+N+' · '+y.name+' · 화면을 만지지 말고 기다려 주세요.');
+  if(y.done){w.__whydone=1;if(++step<URLS.length){t0=Date.now();f.src=URLS[step];foot('거의 다 됐어요. 마을을 한 번 더 여는 중이에요.')}
+   else{done=true;mem('');table('1초에 그린 횟수(클수록 좋아요)');foot('다 쟀어요. 이 화면을 사진으로 찍어 보내 주세요.');f.src='about:blank';return}}}
+ else if(w&&w.document&&w.document.getElementById('intro'))m.hidden=true;
+ if(!y&&Date.now()-t0>90000)foot('오래 걸리고 있어요. 1분 더 기다려도 그대로면 이 화면을 사진으로 찍어 보내 주세요.');
+ setTimeout(look,400)}
+function wait(){if(on)return;if(innerWidth>=innerHeight)return start();say('<b>기기를 가로로 눕혀 주세요.</b>눕히면 저절로 재기 시작해요.','이대로 재기',start)}
+// 재다가 브라우저가 스스로 다시 열었으면 되풀이하지 않고 멈춘 곳을 알려 준다
+var was=mem();rows=was?keep():[];if(was&&rows.length){table('끝까지 재지 못했어요. 멈춘 곳: '+was);foot('이 화면을 사진으로 찍어 보내 주세요.');mem('')}
+else if(was){say('<b>끝까지 재지 못했어요.</b>멈춘 곳: '+was+'<br>이 화면을 사진으로 찍어 보내 주세요.','다시 재기',function(){mem('');go()});foot('')}
+else go();
+function go(){wait();addEventListener('resize',wait)}
+})();
+</script></body></html>

@@ -58,6 +58,6 @@ export async function pull(){report('wall','pull');const a=A.archer,again=save.d
    if(r.hit){tags.splice(tags.indexOf(pin),1);pin.e.remove();S.good();confetti(r.p[0],r.p[1]+1.2,r.p[2],22);s.tip(miss?'꽂혔어요! 당김을 잘 고쳤어요.':'한 번에 꽂혔어요!');await wait(1.2);if(s.stopped)return false;await r.done();break}
    miss++;S.bad();const more=r.d<d,m=Math.max(1,Math.round(Math.abs(r.d-d)));fig.mark(k,more);s.tip(more?`${m}m 모자랐어요.<br>점선보다 <em>더</em> 당겨요.`:`${m}m 넘어갔어요.<br>점선보다 <em>덜</em> 당겨요.`);await wait(1.1);if(s.stopped)return false;await r.done()}}
  ok=true;save.pull={g:guess,d:R,n:tries};store();s.tip('')}finally{loops.delete(loop);junk.forEach(m=>scene.remove(m));dots.forEach(m=>scene.remove(m));g.visible=false;s.end();await cineEnd()}
- if(!ok)return false;const n=done('pull');a.mood='happy';await say(a,[tries<=3?'세 발에 세 더미를! 당기는 만큼을 손이 벌써 알고 있구나.':'세 더미 모두 꽂았어! 모자라면 더, 넘치면 덜. 그렇게 고쳐 가는 거야.','휘었다가 제 모양으로 돌아가려는 성질, <em>탄성</em>. 활은 그 성질로 화살을 날린단다.']);a.mood=null;return n}
+ if(!ok)return false;const n=done('pull');a.mood='happy';await say(a,[tries<=3?'세 발에 세 더미를! 당기는 만큼을 손이 벌써 알고 있구나.':'세 더미에 모두 꽂았어! 모자라면 더, 넘치면 덜. 그렇게 고쳐 가는 거야.','휘었다가 제 모양으로 돌아가려는 성질, <em>탄성</em>. 활은 그 성질로 화살을 날린단다.']);a.mood=null;return n}
 // 옆 보기 자리: 세로 화면, 낮은 가로 화면(안내가 위를 가려 조금 더 위를 봄), 보통 가로 화면
 const SIDE=(u,low)=>u?[[-44,24,4],[-46,2,-38]]:[[-45,15,-8],[-45.500,low?7:3.2,-37]];

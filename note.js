@@ -1,5 +1,5 @@
 // 원리 수첩: 해 보며 알아낸 원리를 모은다. 성에서 쓴 곳과, 다른 시대에 같은 원리를 쓴 곳을 나란히 읽는다
-import {save} from './core.js';
+import {save,byLine} from './core.js';import {nb} from './quiz.js';
 const H=()=>save.horse&&typeof save.horse==='object'?save.horse:{},m=i=>Number.isFinite(save.pull?.d?.[i])?save.pull.d[i]:0;
 // k 그림, on 적히는 때, t 이름, a 원리, b 성에서, w·c 다른 시대와 그 예, q 실마리
 export const NOTE=[
@@ -10,14 +10,17 @@ export const NOTE=[
 {k:'harp',on:()=>save.done.harp,t:'소리의 높낮이',a:'줄이 짧을수록 빠르게 떨려서 높은 소리가 나요.',b:'하프의 짧은 줄은 높은 소리, 긴 줄은 낮은 소리를 냈어요.',w:'우리나라 가야금',c:'줄을 받치는 기러기발을 옮겨서 떨리는 길이를 바꾸고, 소리의 높낮이를 맞춰요.',q:'큰 홀의 앨런과 하프를 켜 보세요.'},
 {k:'glass',on:()=>save.done.glass,t:'빛과 색유리',a:'햇빛에는 여러 색 빛이 섞여 있어요. 색유리는 자기와 같은 색 빛만 지나가게 해요.',b:'빨간 유리와 파란 유리를 겹쳤더니, 지나갈 빛이 거의 없어 아주 어두워졌어요.',w:'오늘날',c:'공연장에서는 하얀 조명 앞에 색 필름을 대요. 그러면 원하는 색 빛만 무대에 비쳐요.',q:'화가 로제와 색유리 창을 만들어 보세요.'},
 {k:'helm',on:()=>save.done.helm,t:'충격 줄이기',a:'폭신한 것은 눌리면서 천천히 멈추게 해 줘요. 그러면 부딪히는 힘이 약해져요.',b:'투구 속에 두툼한 천을 대었더니 머리에 닿는 충격이 줄었어요.',w:'오늘날',c:'자동차의 에어백도 부풀어 올라 몸이 천천히 멈추게 해 줘요.',q:'대장장이 브루노와 투구를 만들어 보세요.'},
-{k:'squire',on:()=>save.done.squire,t:'힘 비껴 보내기',a:'비스듬한 면에 부딪힌 것은 옆으로 미끄러져요. 그러면 미는 힘도 조금만 전해져요.',b:'방패를 비스듬히 대었더니 받침대가 여덟 칸이 아니라 두 칸만 밀렸어요.',w:'눈이 많이 오는 마을',c:'지붕을 가파르게 지어요. 쌓인 눈이 미끄러져 내려서 지붕이 덜 눌려요.',q:'기사 로베르와 내 방패를 만들어 보세요.'},
+{k:'squire',on:()=>save.done.squire,t:'힘 비껴 보내기',a:'비스듬한 면에 부딪힌 것은 옆으로 미끄러져요. 그러면 미는 힘도 조금만 전해져요.',b:'비스듬히 댄 방패는 여덟 칸이 아니라 두 칸만 밀렸어요.',w:'눈이 많이 오는 마을',c:'지붕을 가파르게 지어요. 쌓인 눈이 미끄러져 내려서 지붕이 덜 눌려요.',q:'기사 로베르와 내 방패를 만들어 보세요.'},
 {k:'bread',on:()=>save.done.bread,t:'열의 이동',a:'열은 뜨거운 곳에서 차가운 곳으로 옮겨 가요. 두꺼운 돌은 한번 데워지면 천천히 식어요.',b:'불로 달군 화덕 돌에서 열이 반죽으로 옮겨 가 빵이 구워졌어요.',w:'우리나라 온돌',c:'아궁이에 불을 때면 방바닥 밑의 넓은 돌이 데워져서 방이 오래 따뜻했어요.',q:'제빵사 마르타와 빵을 구워 보세요.'},
 {k:'relay',on:()=>save.done.relay,t:'갇힌 공기',a:'공기는 열을 아주 천천히 옮겨요. 그래서 작은 틈에 갇힌 공기는 열이 빠져나가는 것을 막아 줘요.',b:'천으로 감싼 빵은 찬바람 부는 성벽 위에서도 따뜻했어요.',w:'오늘날',c:'겨울에 입는 솜옷도 솜 사이에 공기를 가두어 몸의 열을 지켜 줘요.',q:'마르타의 빵을 성벽 위의 이자벨에게 가져다주세요.'},
 {k:'cart',on:()=>save.done.relay,t:'짐과 받침점',a:'받침점이 짐과 가까울수록 짐의 무게를 더 많이 받쳐 줘요. 그러면 손이 드는 무게가 줄어요.',b:'자루를 바퀴 쪽으로 밀었더니 손이 여섯 칸이 아니라 두 칸만 들었어요.',w:'오늘날',c:'바퀴 달린 여행 가방도 무거운 짐을 바퀴 쪽에 넣으면 끌 때 손이 가벼워요.',q:'창고의 곡식 자루를 손수레로 날라 보세요.'},
+{k:'ramp',on:()=>save.done.ramp,t:'비탈길',a:'비탈길은 짐의 무게를 나누어 받쳐 줘요. 길이 덜 가파를수록 힘은 덜 들고, 그 대신 더 먼 길을 가야 해요.',b:'똑같은 돌을 짧은 판으로는 네 명이 세 번, 긴 판으로는 두 명이 여섯 번 끌어 올렸어요.',w:'오늘날',c:'산길은 구불구불 돌아가게 내요. 길은 길어지지만 덜 가팔라서 오르기가 쉬워요.',q:'석공 베른과 비탈길로 돌을 올려 보세요.'},
+{k:'roof',on:()=>save.done.roof,t:'겹치고 어긋나게',a:'위 기와가 아래 기와를 덮고, 틈은 서로 어긋나게 놓아요. 그러면 빗물이 거의 다 기와를 타고 흘러내려요.',b:'한 줄만 얹었을 때는 곡식 자루가 젖었어요. 틈이 어긋나게 덮었더니 보송보송했지요.',w:'우리나라',c:'기와집에서는 암키와를 겹쳐 깔고, 그 사이의 틈 위에 둥근 수키와를 엎어 놓아요. 놓는 방법은 달라도 틈을 덮는 원리는 같아요.',q:'목수 한스와 함께 창고 지붕에 기와를 얹어 보세요.'},
+{k:'dye',on:()=>save.done.dye,t:'색 겹치기',a:'노란 물감과 파란 물감이 겹치면 초록색으로 보여요. 물감은 여러 색을 겹칠수록 더 어두워져요.',b:'물감 통은 세 개뿐이었지만, 노란 천을 파란 통에 담가서 초록 천을 만들었어요.',w:'오늘날',c:'컬러 프린터는 몇 가지 색 잉크만 겹쳐 찍어서 사진 속 수많은 색을 만들어요.',q:'큰 홀의 아델과 함께 천을 물들여 보세요.'},
 {k:'horse',on:()=>H().stop,t:'관성',a:'움직이던 것은 계속 움직이려고 해요. 그래서 빠를수록 멈출 때까지 더 멀리 가요.',b:'두 배 빠르게 달린 말은 멈출 때까지 네 배쯤 멀리 갔어요.',w:'오늘날',c:'자동차도 바로 서지 못해요. 그래서 앞차와 거리를 넉넉히 두고 달려요.',q:'기사 로베르와 말을 타고 ‘멈추는 거리 실험’을 해 보세요.'}];
 export const noted=()=>NOTE.filter(n=>n.on()).length;
 const B=n=>typeof n.b==='function'?n.b():n.b;
-export const html=()=>`<p class="lead">해 보며 알아낸 원리예요. 같은 원리를 다른 시대 사람들은 어디에 썼을까요?</p><div class="mus nt">${[...NOTE].sort((a,b)=>!!b.on()-!!a.on()).map(n=>n.on()?`<div data-k="${n.k}"><span class="art"><i data-i="${n.k}"></i></span><b>${n.t}</b><button class="hear" aria-label="${n.t} 소리 내어 읽기"><i data-i="sound"></i></button><p class="key">${n.a}</p><p><em>성에서는</em>${B(n)}</p><p><em class="now">${n.w}</em>${n.c}</p></div>`:`<div class="no"><span class="art"><i data-i="${n.k}"></i></span><b>?</b><p>실마리: ${n.q}</p></div>`).join('')}</div>`;
+export const html=()=>`<p class="lead">해 보며 알아낸 원리예요. 같은 원리를 다른 시대 사람들은 어디에 썼을까요?</p><div class="mus nt">${[...NOTE].sort((a,b)=>!!b.on()-!!a.on()).map(n=>n.on()?`<div data-k="${n.k}"><span class="art"><i data-i="${n.k}"></i></span><b>${n.t}</b><button class="hear" aria-label="${n.t} 소리 내어 읽기"><i data-i="sound"></i></button><p class="key">${byLine(nb(n.a))}</p><p class="la"><em>성에서는</em><span class="tx">${byLine(nb(B(n)))}</span></p><p class="la"><em class="now">${n.w}</em><span class="tx">${byLine(nb(n.c))}</span></p></div>`:`<div class="no"><span class="art"><i data-i="${n.k}"></i></span><b>?</b><p>실마리: ${n.q}</p></div>`).join('')}</div>`;
 export function ready(e,speak){e.querySelectorAll('.nt .hear').forEach(b=>b.onclick=()=>{const n=NOTE.find(n=>n.k===b.parentNode.dataset.k);speak(`${n.t}. ${n.a} 성에서는, ${B(n)} ${n.w}, ${n.c}`)})}
 // 새로 적힌 것이 있으면 그 이름들
 let was=null;export function fresh(){const now=NOTE.filter(n=>n.on()).map(n=>n.t),L=was?now.filter(t=>!was.includes(t)):[];was=now;return L}
