@@ -1,0 +1,284 @@
+{
+ "origin": "127.0.0.1 (본판 폴더)",
+ "plan": "scenes-wheel-step1-hands.json",
+ "startedAt": "2026-12-31T23:49:35.005Z",
+ "browser": "161.0.8219.4",
+ "views": [
+  {
+   "name": "portrait",
+   "size": "412x915@2",
+   "webgl": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "shots": [
+    {
+     "scene": "02-knead-press",
+     "file": "02-knead-press-portrait.png",
+     "expect": "새 손(통통한 만화풍, 흰 한복 소매·청록 끝동)이 손바닥을 펴서 흙덩이 위를 누름, 흙덩이가 납작해짐. 팔은 화면 오른쪽 아래에서 들어옴",
+     "msFromStart": 13243,
+     "msFromLastShot": 13243,
+     "auto": {
+      "mean": 123.7,
+      "spread": 46.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "04-water-carry",
+     "file": "04-water-carry-portrait.png",
+     "expect": "새 손이 손바닥을 아래로 하고 물그릇에서 흙 쪽으로 가는 중, 손 아래 파란 물방울",
+     "msFromStart": 16610,
+     "msFromLastShot": 3367,
+     "auto": {
+      "mean": 125.7,
+      "spread": 48.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "08-ghost-hint",
+     "file": "08-ghost-hint-portrait.png",
+     "expect": "반투명한 새 손이 검지로 그릇 오른쪽 배를 가리키며 톡톡 누르는 시범",
+     "msFromStart": 23076,
+     "msFromLastShot": 6466,
+     "auto": {
+      "mean": 116.5,
+      "spread": 56.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "09-push",
+     "file": "09-push-portrait.png",
+     "expect": "새 손이 손바닥으로 그릇 오른쪽 옆을 누름, 손가락이 위, 소매가 아래. 노란 띠와 밝은 흙 방울",
+     "msFromStart": 23827,
+     "msFromLastShot": 751,
+     "auto": {
+      "mean": 117.1,
+      "spread": 56.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "11-lip",
+     "file": "11-lip-portrait.png",
+     "expect": "새 손이 엄지·검지로 그릇 입술을 집어 올리는 중, 손과 소매가 입술 아래 바깥쪽에서 올라옴",
+     "msFromStart": 27635,
+     "msFromLastShot": 3808,
+     "auto": {
+      "mean": 116.4,
+      "spread": 55.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "12-paint",
+     "file": "12-paint-portrait.png",
+     "expect": "새 손이 붓을 쥐고 그릇 배 앞쪽에 그리는 중, 붓끝이 그릇에 닿음, 파란 선이 생김",
+     "msFromStart": 29969,
+     "msFromLastShot": 2334,
+     "auto": {
+      "mean": 128.9,
+      "spread": 60.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "14-sliding-in",
+     "file": "14-sliding-in-portrait.png",
+     "expect": "새 손이 주먹 쥔 모양으로 그릇 옆을 잡고 가마 안으로 미는 중",
+     "msFromStart": 35125,
+     "msFromLastShot": 5156,
+     "auto": {
+      "mean": 61.3,
+      "spread": 51.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "15-heating-hint",
+     "file": "15-heating-hint-portrait.png",
+     "expect": "반투명한 새 손이 검지로 장작더미에서 불구멍 쪽을 가리키며 움직이는 시범, 온도 눈금",
+     "msFromStart": 40177,
+     "msFromLastShot": 5052,
+     "auto": {
+      "mean": 67.8,
+      "spread": 59.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "16-log-in-hand",
+     "file": "16-log-in-hand-portrait.png",
+     "expect": "새 손이 주먹 안에 장작을 쥐고 있음, 장작 양끝이 주먹 밖으로 나옴(손과 장작이 떨어져 있지 않음)",
+     "msFromStart": 40865,
+     "msFromLastShot": 688,
+     "auto": {
+      "mean": 67.9,
+      "spread": 59.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "19-taking-out",
+     "file": "19-taking-out-portrait.png",
+     "expect": "새 손이 주먹으로 그릇 옆을 잡고 가마 밖으로 꺼내는 중",
+     "msFromStart": 52869,
+     "msFromLastShot": 12004,
+     "auto": {
+      "mean": 68.5,
+      "spread": 61.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    }
+   ],
+   "console": []
+  },
+  {
+   "name": "landscape",
+   "size": "915x412@2",
+   "webgl": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "shots": [
+    {
+     "scene": "02-knead-press",
+     "file": "02-knead-press-landscape.png",
+     "expect": "새 손(통통한 만화풍, 흰 한복 소매·청록 끝동)이 손바닥을 펴서 흙덩이 위를 누름, 흙덩이가 납작해짐. 팔은 화면 오른쪽 아래에서 들어옴",
+     "msFromStart": 9837,
+     "msFromLastShot": 9837,
+     "auto": {
+      "mean": 113.6,
+      "spread": 47.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "04-water-carry",
+     "file": "04-water-carry-landscape.png",
+     "expect": "새 손이 손바닥을 아래로 하고 물그릇에서 흙 쪽으로 가는 중, 손 아래 파란 물방울",
+     "msFromStart": 13190,
+     "msFromLastShot": 3353,
+     "auto": {
+      "mean": 115,
+      "spread": 49.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "08-ghost-hint",
+     "file": "08-ghost-hint-landscape.png",
+     "expect": "반투명한 새 손이 검지로 그릇 오른쪽 배를 가리키며 톡톡 누르는 시범",
+     "msFromStart": 19673,
+     "msFromLastShot": 6483,
+     "auto": {
+      "mean": 115.2,
+      "spread": 51.8,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "09-push",
+     "file": "09-push-landscape.png",
+     "expect": "새 손이 손바닥으로 그릇 오른쪽 옆을 누름, 손가락이 위, 소매가 아래. 노란 띠와 밝은 흙 방울",
+     "msFromStart": 20442,
+     "msFromLastShot": 769,
+     "auto": {
+      "mean": 115.5,
+      "spread": 51.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "11-lip",
+     "file": "11-lip-landscape.png",
+     "expect": "새 손이 엄지·검지로 그릇 입술을 집어 올리는 중, 손과 소매가 입술 아래 바깥쪽에서 올라옴",
+     "msFromStart": 24203,
+     "msFromLastShot": 3761,
+     "auto": {
+      "mean": 115.6,
+      "spread": 51.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "12-paint",
+     "file": "12-paint-landscape.png",
+     "expect": "새 손이 붓을 쥐고 그릇 배 앞쪽에 그리는 중, 붓끝이 그릇에 닿음, 파란 선이 생김",
+     "msFromStart": 26535,
+     "msFromLastShot": 2332,
+     "auto": {
+      "mean": 127.6,
+      "spread": 58.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "14-sliding-in",
+     "file": "14-sliding-in-landscape.png",
+     "expect": "새 손이 주먹 쥔 모양으로 그릇 옆을 잡고 가마 안으로 미는 중",
+     "msFromStart": 31610,
+     "msFromLastShot": 5075,
+     "auto": {
+      "mean": 69,
+      "spread": 52.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "15-heating-hint",
+     "file": "15-heating-hint-landscape.png",
+     "expect": "반투명한 새 손이 검지로 장작더미에서 불구멍 쪽을 가리키며 움직이는 시범, 온도 눈금",
+     "msFromStart": 36515,
+     "msFromLastShot": 4905,
+     "auto": {
+      "mean": 72.5,
+      "spread": 56.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "16-log-in-hand",
+     "file": "16-log-in-hand-landscape.png",
+     "expect": "새 손이 주먹 안에 장작을 쥐고 있음, 장작 양끝이 주먹 밖으로 나옴(손과 장작이 떨어져 있지 않음)",
+     "msFromStart": 37171,
+     "msFromLastShot": 656,
+     "auto": {
+      "mean": 72.4,
+      "spread": 56.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "19-taking-out",
+     "file": "19-taking-out-landscape.png",
+     "expect": "새 손이 주먹으로 그릇 옆을 잡고 가마 밖으로 꺼내는 중",
+     "msFromStart": 49124,
+     "msFromLastShot": 11953,
+     "auto": {
+      "mean": 71.1,
+      "spread": 57.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    }
+   ],
+   "console": []
+  }
+ ]
+}
