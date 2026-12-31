@@ -1,0 +1,19 @@
+/* Stay outside the existing play surface. Its dimensions also drive picking. */
+#hanScout{--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right))}
+body[data-bazaar]>:not(#world,#hanScout,#hanBook,#wordFrame,#load,script,style,link){visibility:hidden!important;pointer-events:none!important}
+body[data-bazaar]>:not(#world,#hanScout,#hanBook,#wordFrame,#load) *{visibility:hidden!important;pointer-events:none!important}
+body[data-bazaar] #world{pointer-events:none}
+body:not([data-mode=street]) #hanScout,body:has(#plan[open]) #hanScout,body:has(#hello:not([hidden])) #hanScout{visibility:hidden}
+#hanScout .lmChosen{background:#8d3915;border-color:#763615}
+#hanScout .lmChosen i{color:#fff7cc}
+#hanScout .hsTag{letter-spacing:0}
+#lmTags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;touch-action:pan-y}
+#lmTags:empty{display:none}
+#folio #lmTags button{padding:6px 11px;gap:5px;color:#fff8e1;border-radius:22px;background:#15594e;box-shadow:0 2px 0 #0d423e;min-height:44px}
+#lmTags button svg{color:#ffda89;flex:none}
+#folio #lmTags button:first-child{background:#963f20;box-shadow:0 2px 0 #6f301c}
+#folio #lmTags button:hover{filter:brightness(1.15)}
+@media(max-width:450px),(max-height:460px){#folio #lmTags button{font-size:14px;padding:6px 9px}}
+@media(max-width:355px){#hanScout #hsEnter{font-size:14px;padding:6px 7px;white-space:normal;min-width:0;max-width:145px}}
+body[data-folio] #hanBook{box-sizing:border-box}
+#hanBook .hbBar span,#hanBook .hbTools span{white-space:nowrap}

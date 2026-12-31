@@ -1,0 +1,86 @@
+/* The page takes the same amount of space as the block, especially
+   during the turn. Keep buttons off the edge the child wants to ink. */
+#woodcutUI{position:absolute;inset:0;pointer-events:none;color:#fff3cc}
+.pairLabel{position:absolute;transform:translate(-50%,-50%);padding:5px 15px;line-height:1.25;white-space:nowrap;font-weight:820;border-radius:50px;color:#3b2313;background:#ffe4a5;box-shadow:0 2px 6px #3f160654;font-size:clamp(15px,1.54vw,23px)}
+#woodcutUI button{pointer-events:auto;touch-action:manipulation}
+.pressSet,#printFoot,#printTools,.pressSet button,#pressNote{display:flex;align-items:center;justify-content:center}
+.pressSet{position:absolute;top:48%;transform:translateY(-50%);border-radius:20px;background:#182f35f2;border:1.6px solid #c2ac77bd;padding:8px;gap:7px;flex-direction:column;box-shadow:0 6px 22px #34211355}
+#pressCards{left:var(--edge)}
+#pressColor{right:var(--edge)}
+.pressSet button{position:relative;flex-direction:column;gap:3px;width:clamp(53px,6.2vw,81px);min-height:58px;border-radius:15px;padding:6px 0;font-size:clamp(14px,1.18vw,18px);font-weight:810;line-height:1.24;color:#feead1}
+.pressSet button[aria-pressed=true]{background:linear-gradient(#fce7a1,#f7b74c);color:#3b2416;box-shadow:0 0 0 2px #ffefad,0 2px 7px #20080055}
+.pressSet i{display:block;width:64%;aspect-ratio:1;border:4px solid #fff1ce;border-radius:50%;position:relative;background:var(--tone);box-shadow:inset 0 4px 8px #200e1847,0 0 0 1px #984722,0 2px 2px #210c0054}
+.pressSet i::after{content:'';position:absolute;top:13%;left:15%;width:33%;height:16%;background:#fff7eb60;transform:rotate(-29deg);border-radius:80%}
+.pressSet canvas{width:78%;height:auto;aspect-ratio:1;border-radius:5px;background:#fff1cd}
+#printFoot{position:absolute;bottom:calc(var(--bottom) + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:99vw;gap:9px;flex-direction:column}
+#pressNote{background:#163431ee;box-shadow:0 4px 14px #45170047,inset 0 0 0 1.2px #fff0bf69;color:#fff5d7;
+ border-radius:22px;padding:9px 19px;min-height:42px;text-align:center;font-weight:790;font-size:clamp(16px,1.35vw,21px);line-height:1.33;text-wrap:balance}
+#printTools{gap:8px;min-height:52px}
+#printTools .printKey{min-height:52px;border-radius:32px;padding:8px clamp(14px,1.5vw,24px);font-size:clamp(16px,1.35vw,21px);font-weight:815;white-space:nowrap;line-height:1.25}
+#printTools .sunny{color:#47270b;background:linear-gradient(#fff0b8,#ffbc4f);box-shadow:inset 0 0 0 2px #fff0b2,0 4px #984b1c,0 6px 16px #3f151263}
+#printTools .sunny:disabled{opacity:.85;filter:saturate(.27);color:#694524}
+@media (orientation:portrait),(max-width:687px) and (min-height:541px){
+ #pressStock{position:absolute;top:calc(var(--top) + 71px);display:flex;width:100%;gap:12px;justify-content:center}
+ #woodcutUI .pressSet{position:static;transform:none;flex-direction:row;padding:6px;gap:5px}
+ .pressSet button{width:clamp(41px,13vw,69px);padding:3px 0;font-size:clamp(12px,3.2vw,16px)}
+ .pressSet i{width:min(71%,46px);border-width:3px}
+ .pressSet canvas{width:min(78%,48px)}
+}
+@media(max-width:560px){
+ #printFoot{gap:8px}
+ #pressNote{max-width:95vw;padding:8px 11px;min-height:40px;font-size:16px}
+ #printTools{gap:6px;min-height:48px}
+ #printTools .printKey{font-size:clamp(13px,3.95vw,16px);padding:7px clamp(6px,2.5vw,13px);min-height:48px;letter-spacing:-.26px}
+}
+@media(max-width:365px){
+ #woodcutUI .pressSet{padding:5px;gap:3px}
+ #pressStock{gap:6px}
+ #printTools{gap:4px}
+ #printTools .printKey{font-size:clamp(12px,3.88vw,15px);padding:7px 7px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #printFoot{flex-direction:row;gap:7px;bottom:var(--bottom)}
+ #pressNote{width:clamp(201px,32vw,391px);font-size:15px;padding:7px 11px;min-height:51px}
+ #printTools{gap:6px;min-height:46px}
+ #printTools .printKey{font-size:15px;padding:6px 13px;min-height:46px}
+ .pressSet{top:50%;gap:4px;padding:5px}
+ .pressSet button{font-size:12px;width:46px;padding:3px 0}
+ .pressSet canvas{width:31px}
+ .pressSet i{border-width:3px}
+}
+@media(max-height:400px) and (max-width:711px) and (orientation:landscape){
+ #printTools .printKey{padding:5px 9px;font-size:13px}
+ #pressNote{width:35vw;font-size:14px}
+ .pressSet{padding:3px}
+ .pressSet button{min-height:48px}
+}
+@media(max-height:346px) and (orientation:landscape){
+ .pressSet{top:calc(50% + 5px);gap:3px;padding:4px}
+ .pressSet button{padding:2px 0;min-height:46px;gap:2px}
+ .pressSet canvas{width:28px}
+ .pressSet i{width:28px}
+ .pairLabel{padding:4px 12px;font-size:13px}
+}
+/* Opt-in visit from the chamber only. The original woodcut has no extra tool. */
+#woodcutUI[data-route=chamber][data-sheet=posted] #printTools{flex-wrap:wrap}
+#woodcutUI[data-route=chamber] #bookPrint{background:#fff1cc;color:#153e37;box-shadow:0 3px #966235}
+@media (max-width:494px) and (orientation:portrait){
+ #woodcutUI[data-route=chamber][data-sheet=posted] #printTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(94vw,365px);gap:5px}
+ #woodcutUI[data-route=chamber][data-sheet=posted] #printTools .printKey{font-size:15px;padding:5px 10px;min-height:44px}
+}
+@media (max-height:540px) and (orientation:landscape){
+ body[data-folio=side] #woodcutUI[data-route=chamber][data-sheet=posted] #printFoot{max-width:calc(var(--playW) - 10px);gap:6px}
+ body[data-folio=side] #woodcutUI[data-route=chamber][data-sheet=posted] #printTools{flex-wrap:nowrap;gap:5px}
+ body[data-folio=side] #woodcutUI[data-route=chamber][data-sheet=posted] .printKey{padding-inline:9px}
+ body[data-folio=side] #woodcutUI[data-route=chamber][data-sheet=posted] #pressNote{width:min(216px,calc(var(--playW) - 385px))}
+}
+@media (max-width:748px) and (orientation:landscape){
+ #woodcutUI[data-route=chamber][data-sheet=posted] #printFoot{max-width:99vw;gap:4px}
+ #woodcutUI[data-route=chamber][data-sheet=posted] #printTools{flex-wrap:nowrap;gap:4px}
+ #woodcutUI[data-route=chamber][data-sheet=posted] .printKey{font-size:14px;padding-inline:7px}
+ #woodcutUI[data-route=chamber][data-sheet=posted] #pressNote{font-size:14px;width:min(31vw,184px);padding:6px}
+}
+@media (max-width:532px) and (orientation:landscape){
+ #woodcutUI[data-route=chamber][data-sheet=posted] #printTools{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+ #woodcutUI[data-route=chamber][data-sheet=posted] .printKey{min-height:44px}
+}
