@@ -1,0 +1,178 @@
+@media(min-width:1000px) and (max-height:760px){
+ #hanBook{width:min(1130px,95vw);--pad:24px}
+ #hanBook .hbBar{min-height:56px;padding-block:5px}
+ #hanBook .hbHead{padding:10px 0 7px}
+ #hanBook .hbHead :is(h1,h2){font-size:22px}
+ #hanBook .hbField{min-height:clamp(80px,14dvh,106px)}
+ #hanBook .hbLeaf{padding-top:18px}
+ #hanBook .hbFoot{padding:10px 0 13px;margin-top:9px}
+ #hanBook .hbName{min-height:38px;font-size:17px}
+ #hanBook .hbCopy h1{font-size:27px;margin:10px 0}
+ #hanBook .hbText{font-size:19px}
+ #hanBook[data-age="3"] .hbText{font-size:18px}
+}
+@media(max-width:1020px){
+ #hanBook{--pad:19px;--gap:11px}
+ #hanBook .hbSpread{grid-template-columns:minmax(0,1.36fr) minmax(0,1fr)}
+ #hanBook .hbAct{gap:8px;min-height:65px}
+ #hanBook .revealed #hbAction{font-size:15px;padding:5px 8px}
+ #hanBook .hbName{min-height:38px;padding-inline:8px}
+ #hanBook .hbBar{min-height:57px;gap:12px}
+ #hanBook .hbTools{margin-top:10px;gap:7px}
+ #hanBook .hbTools button{padding-inline:10px}
+ #hanBook .hbCopy h1{margin:10px 0 8px}
+ #hanBook .hbToday{padding:9px 12px}
+ #hanBook .hbKicker b{padding:6px 12px;font-size:19px}
+ #hanBook .hbRel small{display:none}
+ #hanBook .hbRel .hbName{font-size:15px}
+ #hanBook .hbFoot{gap:8px;padding:12px 0}
+ #hanBook .hbField small{max-width:95%}
+ #hanBook .hbField i{width:30px;height:30px}
+ #hanBook .hbField i svg{width:19px}
+ #hanBook .hbField b{font-size:22px}
+ #hanBook .hbText{line-height:1.53}
+}
+@media(min-width:741px) and (max-width:965px){
+ #hanBook .hbRel .hbPlate{width:64px}
+ #hanBook .hbRel .hbPlate>svg{scale:1.33}
+ #hanBook #hbToField{padding-inline:12px}
+ #hanBook #hbToField em{display:none}
+ #hanBook #hbPrev{padding-inline:8px}
+ #hanBook .hbFoot{gap:6px}
+ #hanBook .hbGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:740px), (max-aspect-ratio:4/5) and (max-width:900px){
+ #hanBook{width:100vw;max-width:100vw;max-height:100dvh;min-height:100dvh;height:100dvh;border:0;border-radius:0;--pad:clamp(14px,3vw,26px);--gap:10px}
+ #hanBook .hbPaper{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+ #hanBook .hbBar{gap:10px;padding:calc(6px + env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) 6px max(var(--pad),env(safe-area-inset-left))}
+ #hanBook .hbGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #hanBook .hbSpread{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+ #hanBook .hbFigure{width:100%;position:static}
+ #hanBook .hbLeaf{padding-top:var(--pad)}
+ #hanBook .hbAct{padding:9px 0 0;min-height:57px}
+ #hanBook #hbAction{font-size:18px;min-height:46px}
+ #hanBook .revealed #hbAction{font-size:15px}
+ #hanBook #hbFound{font-size:16px}
+ #hanBook .hbText{font-size:19px}
+ #hanBook .hbCopy{padding:3px 2px}
+ #hanBook .hbToday{margin:9px 0 0}
+ #hanBook .hbKicker{gap:9px;font-size:15px}
+ #hanBook .hbCopy h1{font-size:clamp(23px,4.8vw,29px);margin:8px 0}
+ #hanBook .hbTools button{font-size:16px;padding-inline:12px}
+ #hanBook .hbFoot{flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:12px}
+ #hanBook .hbRel{flex-basis:100%;order:-1;justify-content:center}
+ #hanBook .hbRel .hbCard{flex:1}
+ #hanBook .hbRel .hbName{flex:1;justify-content:center}
+ #hanBook .hbRel small{display:flex}
+ #hanBook #hbToField,#hanBook #hbReturn,#hanBook #hbDone{margin-inline-start:auto}
+}
+@media(max-width:600px){
+ #hanBook .hbBand span,#hanBook #hbClose span,#hanBook #hbIndex .hbIcon{display:none}
+ #hanBook .hbSeal{width:33px;height:33px}
+ #hanBook #hbIndex{gap:7px;font-size:20px;padding-right:0}
+ #hanBook #hbClose{padding:0;min-width:44px}
+ #hanBook .hbBar{gap:5px;padding-inline:max(12px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ #hanBook #hbAge{min-width:90px;padding:0 5px}
+ #hanBook .hbTrips{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #hanBook .hbField{min-height:120px;align-items:flex-end;justify-content:center;text-align:center;padding:9px 4px;border-radius:13px}
+ #hanBook .hbField img{object-position:69% 50%}
+ #hanBook .hbField[data-field="gate"] img{object-position:62% 50%}
+ #hanBook .hbField:before{background:linear-gradient(0,#0f3737fc 1%,#0e3734d8 18%,transparent 56%)}
+ #hanBook .hbField b{font-size:19px}
+ #hanBook .hbField small{display:none}
+ #hanBook .hbField i{top:6px;right:6px;width:29px;height:29px}
+ #hanBook .hbHead{padding-top:16px;display:block}
+ #hanBook .hbHead :is(h1,h2){font-size:21px}
+ #hanBook .hbHead p{font-size:15px;line-height:1.4;margin-top:3px}
+ #hanBook .hbGrid{gap:11px 8px}
+ #hanBook .hbName{font-size:16px;min-height:36px;padding:4px 3px;justify-content:center}
+ #hanBook .hbName svg{display:none}
+ #hanBook .hbFoot{gap:8px}
+ #hanBook .hbFoot :is(#hbList,#hbToField,#hbPrev,#hbReturn,#hbDone){padding:6px 9px;gap:4px}
+ #hanBook .hbRel{gap:8px}
+ #hanBook .hbRel .hbPlate{width:67px}
+ #hanBook .hbRel .hbPlate>svg{scale:1.26}
+ #hanBook .hbRel small{display:none}
+ #hanBook .hbRel .hbName{white-space:normal}
+ #hanBook #hbPrev~#hbToField em{display:none}
+ #hanBook .hbTools{gap:8px}
+ #hanBook .hbTools button{flex:1}
+ #hanBook .hbTools button:first-child{max-width:47%}
+ #hanBook .revealed #hbAction{width:92px;min-height:46px;padding-inline:5px}
+ #hanBook .revealed #hbAction svg{display:none}
+ #hanBook #hbFound{font-size:15px}
+ #hanBook #hbFlip{border-radius:13px}
+}
+@media(max-width:365px){
+ #hanBook{--pad:11px}
+ #hanBook .hbName{font-size:15px}
+ #hanBook .hbField{min-height:98px}
+ #hanBook .hbIcons{gap:5px}
+ #hanBook .hbFoot{gap:7px}
+ #hanBook #hbIndex{font-size:18px;gap:5px}
+ #hanBook .hbRel .hbPlate{width:55px}
+ #hanBook .hbRel .hbPlate>svg{scale:1.55}
+ #hanBook .hbRel .hbName{padding:0 2px;white-space:normal;font-size:14px}
+ #hanBook .hbTools button{padding-inline:8px;font-size:15px}
+ #hanBook #hbPrev~#hbToField svg{display:none}
+ #hanBook .hbSeal{width:30px;height:30px}
+ #hanBook .hbText,#hanBook[data-age="0"] .hbText{font-size:18px}
+}
+@media(max-height:540px) and (min-width:501px) and (orientation:landscape){
+ #hanBook{--pad:14px;width:100vw;max-width:100vw;max-height:100dvh;border:0;border-radius:0;min-height:100dvh;height:100dvh}
+ #hanBook .hbBar{min-height:51px;padding:calc(2px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 2px max(12px,env(safe-area-inset-left))}
+ #hanBook .hbPaper{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ #hanBook .hbSeal{width:33px;height:33px}
+ #hanBook .hbHead{display:flex;padding:9px 0 6px}
+ #hanBook .hbHead p{font-size:14px}
+ #hanBook .hbField{min-height:83px;border-radius:12px;justify-content:flex-start;align-items:center;text-align:left;padding:9px 12px}
+ #hanBook .hbField b{font-size:21px}
+ #hanBook .hbField small{display:none}
+ #hanBook .hbField:before{background:linear-gradient(90deg,#0f3737fc 1%,#0e3734c7 18%,transparent 85%)}
+ #hanBook .hbGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+ #hanBook .hbName{font-size:15px;padding:4px;justify-content:center;min-height:34px}
+ #hanBook .hbName svg{display:none}
+ #hanBook .hbSpread{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(255px,1fr);gap:var(--pad)}
+ #hanBook .hbFigure{position:sticky;top:10px;width:100%;max-width:calc((100dvh - 135px)*1.7777);justify-self:center}
+ #hanBook .hbLeaf{padding-top:11px}
+ #hanBook .hbAct{padding:7px 0 2px;min-height:54px;gap:8px}
+ #hanBook #hbAction{font-size:16px;min-height:44px}
+ #hanBook .revealed #hbAction{font-size:15px;width:92px;padding:4px;min-height:44px}
+ #hanBook .revealed #hbAction svg{display:none}
+ #hanBook #hbFound{font-size:15px;line-height:1.35}
+ #hanBook .hbKicker b{font-size:17px;padding:5px 11px}
+ #hanBook .hbCopy{padding:0 0 2px}
+ #hanBook .hbCopy h1{font-size:20px;margin:6px 0 7px}
+ #hanBook .hbText,#hanBook[data-age="3"] .hbText{font-size:16px;line-height:1.44}
+ #hanBook[data-age="0"] .hbText{font-size:18px}
+ #hanBook .hbToday{font-size:15px;padding:6px 10px;line-height:1.42;margin-top:6px}
+ #hanBook .hbTools{gap:6px;margin:8px 0 0}
+ #hanBook .hbTools button{padding-inline:7px;font-size:15px;gap:5px;flex:0 1 auto}
+ #hanBook .hbFoot{flex-wrap:nowrap;gap:6px;padding:9px 0 13px}
+ #hanBook .hbRel{gap:8px;order:0;flex-basis:auto}
+ #hanBook .hbRel .hbCard{flex:0 0 auto;display:flex}
+ #hanBook .hbRel .hbName{white-space:nowrap;padding:0 8px}
+ #hanBook .hbRel small{display:none}
+ #hanBook #hbToField em{display:none}
+ #hanBook .hbFoot :is(#hbList,#hbToField,#hbPrev,#hbReturn){padding-inline:10px}
+}
+@media(max-height:540px) and (max-width:721px) and (orientation:landscape){
+ #hanBook .hbRel .hbPlate{display:none}
+ #hanBook .hbRel .hbName{padding-inline:6px}
+ #hanBook .hbTools button{padding-inline:7px;flex:1}
+ #hanBook .hbFoot :is(#hbList,#hbToField,#hbPrev,#hbReturn){padding-inline:7px}
+ #hanBook #hbPrev svg{display:none}
+ #hanBook .hbName{font-size:14px}
+ #hanBook .hbFoot{flex-wrap:wrap}
+}
+#hanBook #hbNow{display:flex;width:100%;text-align:left;gap:6px;min-height:50px;border:1px solid #dbb56d;box-shadow:0 2px 0 #ad6b3373;font-weight:600;justify-content:flex-start}
+#hanBook #hbNow b{display:flex;align-items:center;border-radius:14px;padding:7px 5px 7px 11px;margin:0;background:#15584e;color:#fff6d4;font-size:16px}
+#hanBook #hbNow[aria-pressed=true] b{background:#97341b}
+#hanBook #hbNow:hover{background:#ffe4a6}
+@media(max-width:660px),(max-height:515px){
+ #hanBook #hbNow{padding:7px 8px;font-size:15px}
+ #hanBook #hbNow b{padding:6px 1px 6px 6px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #hanBook *,#hanScout *{transition:none!important;animation:none!important}
+}

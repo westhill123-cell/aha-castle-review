@@ -1,0 +1,35 @@
+/* The instruction and the exit share the lower margin, outside the faces. */
+#raiseEyes{
+ position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 24px);
+ display:flex;gap:6px;align-items:center;padding:8px 18px 8px 14px;
+ min-height:48px;font-size:clamp(15px,1.42vw,20px)
+}
+@media(max-width:380px){
+ #raiseEyes{padding:7px 13px 7px 9px;font-size:14px;gap:1px}
+}
+#gateUI{
+ position:absolute;left:50%;bottom:calc(var(--bottom) + 6px);transform:translateX(-50%);
+ display:flex;justify-content:center;align-items:center;gap:9px;max-width:94vw;
+ width:max-content;pointer-events:none
+}
+#featherGlance{
+ color:#fff8db;text-shadow:0 1px 2px #361e12;
+ font-size:clamp(15px,1.53vw,21px);line-height:1.41;text-align:center;font-weight:770;
+ background:linear-gradient(#16334ee8,#102b34f7);border-radius:22px;
+ box-shadow:inset 0 0 0 1px #ffdc9a97,0 3px 11px #31201f3e;padding:12px 21px
+}
+#pastGate{
+ pointer-events:auto;min-height:48px;background:linear-gradient(#fff3b5,#faba55);
+ color:#493118;font-size:clamp(15px,1.38vw,19px);box-shadow:0 4px 9px #3215016e,inset 0 0 0 2px #ffe9a2;
+ display:inline-flex;align-items:center;gap:5px;justify-content:center
+}
+@media(max-width:670px) and (orientation:portrait){
+ #gateUI{width:86vw;flex-direction:column;bottom:calc(var(--bottom) + 13px)}
+ #featherGlance{font-size:16px;padding:9px 22px}
+ #pastGate{min-height:46px}
+}
+@media(max-height:435px){
+ #gateUI{bottom:var(--bottom);max-width:90vw}
+ #featherGlance{padding:8px 14px;font-size:14px}
+ #pastGate{padding:6px 13px;min-height:44px;font-size:14px}
+}

@@ -1,0 +1,10 @@
+@media(min-width:800px){
+#street #where[data-next]{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:1px;line-height:1.1;align-content:center;padding-block:1px;font-size:15px}
+#street #where[data-next] svg{grid-row:1 / 3}
+#street #where[data-next]::after{content:attr(data-next) ' ›';font-size:13px;color:#ffdf89;grid-column:2}
+}
+#plan .trailDoors{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;margin:6px auto 0}
+#plan .trailDoors a:not([hidden]){display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:4px 13px;border-radius:13px;color:#fff9ec;background:#195848;font-size:15px;font-weight:bold;text-decoration:none;box-sizing:border-box}
+#plan .trailDoors #nearTrail{background:#964221}
+#plan .trailDoors a[hidden]{display:none}
+@media(orientation:landscape) and (max-height:550px){#plan .atlasHeader{padding-top:4px}#plan .trailDoors{gap:4px;margin-top:3px}#plan .trailDoors a:not([hidden]){font-size:14px;min-height:40px;padding:4px 8px}}

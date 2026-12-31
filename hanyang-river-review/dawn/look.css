@@ -1,0 +1,52 @@
+/* Sight preference is always available in the map. No device sensors. */
+#lookSettings{
+ position:absolute;top:13px;left:13px;min-height:44px;min-width:46px;
+ display:flex;align-items:center;justify-content:center;gap:4px;
+ padding:4px 12px;background:#f0ddba;color:#603b26;border-radius:23px;
+ font-size:14px;font-weight:790
+}
+#lookSettings svg{width:23px;height:23px}
+#sight{
+ color:#50351f;background:#fff5de;border:2px solid #fff5de;border-radius:26px;
+ margin:auto;outline:1px solid #c8954959;outline-offset:-7px;box-shadow:0 13px 52px #26160769;
+ text-align:center;padding:27px 19px 21px;width:min(95vw,452px);max-width:96vw;max-height:96dvh;
+ overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain
+}
+#sight::backdrop{background:#081b249c;backdrop-filter:blur(3px)}
+#sightHead{font-size:clamp(18px,5vw,23px);font-weight:860;line-height:1.15;margin:0 auto 19px}
+#sight .swipeHint{margin:0 auto 12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px;font-weight:820}
+.lookOptions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button[data-look]{
+ border-radius:18px;display:flex;align-items:center;flex-direction:column;gap:6px;position:relative;
+ border:2px solid #ecd4ac;background:#fae9ca;padding:18px 4px 12px
+}
+[data-look] svg{width:clamp(77px,19vw,97px)}
+[data-look] strong{font-size:clamp(16px,4.4vw,19px)}
+[data-look] small{font-size:clamp(13px,3.5vw,14px);letter-spacing:-.035em;color:#744827}
+[data-look][aria-pressed=true]{background:#d5f1da;border-color:#15846b;color:#0d5d52}
+[data-look][aria-pressed=true] small{color:#175848}
+[data-look][aria-pressed=true]:before{
+ content:"";position:absolute;right:10px;top:-9px;border:2px solid #fff5de;
+ width:27px;height:27px;background:#0c7561;border-radius:50%
+}
+[data-look][aria-pressed=true]:after{
+ content:"";position:absolute;right:18px;top:0;width:11px;height:5px;
+ border-width:0 0 3px 3px;border-style:solid;border-color:#fff5de;transform:rotate(-45deg)
+}
+#sightDone{background:#11675c;color:#fffbe6;min-height:46px;padding:5px 27px;border-radius:22px;margin-top:17px;font-weight:820}
+@media(max-width:364px){
+ #lookSettings span{display:none}
+ #lookSettings{padding:4px}
+ #sight{padding-left:12px;padding-right:12px}
+}
+@media(min-width:501px) and (max-height:588px){
+ #lookSettings{left:calc(59% + 7px)}
+ #plan #atlas .atlasHeader{padding-top:43px}
+}
+@media(max-height:365px){
+ #sight{padding-block:18px 14px}
+ #sightHead{margin-bottom:12px}
+ #sight .swipeHint{margin-bottom:10px}
+ button[data-look]{padding-top:13px}
+ #sightDone{margin-top:11px}
+}

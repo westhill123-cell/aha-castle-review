@@ -1,0 +1,9 @@
+#street #heading a,.oldMap{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:17px;background:#144443ed;color:#fff7da;padding:7px 14px;font-weight:850;box-shadow:inset 0 0 0 1.5px #fad99480,0 3px 10px #0b232438;text-decoration:none;min-height:44px;pointer-events:auto;touch-action:manipulation}
+#jarUI .bench .process{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr;gap:3px;min-height:44px}
+#jarUI .process button{font-size:clamp(13px,1.12vw,16px);line-height:1.15;white-space:normal;min-height:44px;padding:2px 3px;word-break:keep-all;border-radius:10px;color:#664321}
+#jarUI .process button.now{color:#fff8d4;background:#ab3f19}
+#jarUI .bench:has(.process){gap:5px;padding:8px}
+#heading a:focus-visible,.oldMap:focus-visible{outline:3px solid #ffd854}
+.oldMap{font-size:14px;color:#7a3416;background:#ffe3a6;min-height:38px;padding:5px 12px}
+@media(max-width:620px){#street #heading a{font-size:14px;gap:5px;padding:5px 9px}#heading a svg{width:25px}}
+@media(max-width:355px){#heading a svg{display:none}#street #heading b{display:none}}
