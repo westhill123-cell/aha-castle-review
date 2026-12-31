@@ -1,0 +1,622 @@
+{
+ "origin": "127.0.0.1 (본판 폴더)",
+ "plan": "scenes-wheel-step1.json",
+ "startedAt": "2026-12-31T22:37:11.097Z",
+ "browser": "161.0.8219.4",
+ "views": [
+  {
+   "name": "portrait",
+   "size": "412x915@2",
+   "webgl": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "shots": [
+    {
+     "scene": "01-prep",
+     "file": "01-prep-portrait.png",
+     "expect": "흙 준비: 왼쪽 나무판 위 울퉁불퉁한 흙덩이, 가운데 물레, 오른쪽 물그릇이 3D로 보임. '흙 준비' 안내 글. 2D 별도 화면 아님",
+     "msFromStart": 12825,
+     "msFromLastShot": 12825,
+     "auto": {
+      "mean": 122.2,
+      "spread": 44.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "02-knead-press",
+     "file": "02-knead-press-portrait.png",
+     "expect": "손바닥(3D 손)이 흙덩이 위를 누르고 있고 흙덩이가 납작하게 퍼짐",
+     "msFromStart": 13483,
+     "msFromLastShot": 658,
+     "auto": {
+      "mean": 122.3,
+      "spread": 45,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "03-kneaded",
+     "file": "03-kneaded-portrait.png",
+     "expect": "흙덩이 혹이 줄어 처음보다 매끈하고 둥긂. 안내 글이 '매끈해졌어!'로 바뀜",
+     "msFromStart": 16462,
+     "msFromLastShot": 2979,
+     "auto": {
+      "mean": 124.2,
+      "spread": 47.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "04-water-carry",
+     "file": "04-water-carry-portrait.png",
+     "expect": "검지 손이 물그릇에서 흙 쪽으로 가는 중, 손 아래로 물방울이 떨어짐",
+     "msFromStart": 17176,
+     "msFromLastShot": 714,
+     "auto": {
+      "mean": 124.3,
+      "spread": 47.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "05-wet",
+     "file": "05-wet-portrait.png",
+     "expect": "흙덩이 색이 처음보다 짙고 윤이 남. 안내 글 '흙이 촉촉해!'",
+     "msFromStart": 19264,
+     "msFromLastShot": 2088,
+     "auto": {
+      "mean": 121.7,
+      "spread": 44.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "06-carry",
+     "file": "06-carry-portrait.png",
+     "expect": "손이 흙덩이를 들고 나무판과 물레 사이에 있음(흙덩이가 들려 있음)",
+     "msFromStart": 20061,
+     "msFromLastShot": 797,
+     "auto": {
+      "mean": 121.8,
+      "spread": 44.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "07-on-wheel",
+     "file": "07-on-wheel-portrait.png",
+     "expect": "물레 위에 그릇 모양 흙이 앉아 돎. 화면이 물레 가까이로 바뀜. 빚기 단추(손바닥·물레·되돌리기·그림 그리기)가 잘리지 않음",
+     "msFromStart": 21719,
+     "msFromLastShot": 1658,
+     "auto": {
+      "mean": 116,
+      "spread": 56,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "08-ghost-hint",
+     "file": "08-ghost-hint-portrait.png",
+     "expect": "반투명 손이 그릇 오른쪽 배를 톡톡 누르는 시범을 보임",
+     "msFromStart": 24082,
+     "msFromLastShot": 2363,
+     "auto": {
+      "mean": 116.1,
+      "spread": 56.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "09-push",
+     "file": "09-push-portrait.png",
+     "expect": "3D 손끝이 그릇 오른쪽 옆을 누르고 있음, 닿은 높이에 노란 띠, 손 근처에 흙 방울. 그 높이가 오목해짐",
+     "msFromStart": 24831,
+     "msFromLastShot": 749,
+     "auto": {
+      "mean": 116.3,
+      "spread": 56.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "10-limit",
+     "file": "10-limit-portrait.png",
+     "expect": "왼쪽 허리가 많이 좁아진 그릇, 안내 글 '벽이 너무 얇아지면 무너져. 여기까지만!'",
+     "msFromStart": 27417,
+     "msFromLastShot": 2586,
+     "auto": {
+      "mean": 116.3,
+      "spread": 56,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "11-lip",
+     "file": "11-lip-portrait.png",
+     "expect": "손이 그릇 입술(맨 위)을 잡고 위로 당기는 중, 그릇 키가 커짐",
+     "msFromStart": 28907,
+     "msFromLastShot": 1490,
+     "auto": {
+      "mean": 116.6,
+      "spread": 55.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "12-glazed",
+     "file": "12-glazed-portrait.png",
+     "expect": "그림이 그려진 그릇에 물빛 유약 경계가 보임(기존 그리기·유약 화면 보존), 단추 '가마에 넣기'",
+     "msFromStart": 33352,
+     "msFromLastShot": 4445,
+     "auto": {
+      "mean": 128.9,
+      "spread": 62.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "13-kiln-load",
+     "file": "13-kiln-load-portrait.png",
+     "expect": "가마 단면(벽돌 아치, 받침)이 보이고 그릇은 가마 밖 왼쪽 나무판 위, 오른쪽에 장작더미. 안내 '가마에 넣기'",
+     "msFromStart": 35642,
+     "msFromLastShot": 2290,
+     "auto": {
+      "mean": 61.1,
+      "spread": 51.4,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "14-sliding-in",
+     "file": "14-sliding-in-portrait.png",
+     "expect": "손이 그릇을 가마 안쪽으로 밀어 넣는 중(그릇이 나무판과 받침 사이)",
+     "msFromStart": 36465,
+     "msFromLastShot": 823,
+     "auto": {
+      "mean": 60.8,
+      "spread": 51.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "15-heating-hint",
+     "file": "15-heating-hint-portrait.png",
+     "expect": "그릇이 가마 가운데 받침 위. 온도 눈금(은은한 불·맑은 불·센 불) 바늘이 왼쪽 끝. 반투명 손이 장작더미에서 불구멍 쪽으로 움직이는 시범",
+     "msFromStart": 41508,
+     "msFromLastShot": 5043,
+     "auto": {
+      "mean": 67.8,
+      "spread": 59.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "16-log-in-hand",
+     "file": "16-log-in-hand-portrait.png",
+     "expect": "손이 장작 하나를 들고 불구멍 쪽으로 옮기는 중",
+     "msFromStart": 42174,
+     "msFromLastShot": 666,
+     "auto": {
+      "mean": 67.8,
+      "spread": 59.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "17-fire",
+     "file": "17-fire-portrait.png",
+     "expect": "가마 아래 장작이 빛나며 타고 불빛이 밝음, 그릇이 붉게 달아오름, 온도 바늘이 가운데(맑은 불) 이상",
+     "msFromStart": 46750,
+     "msFromLastShot": 4576,
+     "auto": {
+      "mean": 75.3,
+      "spread": 60.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "18-unload",
+     "file": "18-unload-portrait.png",
+     "expect": "불이 사그라든 가마 안에 구운 그릇, 안내 '꺼내기'",
+     "msFromStart": 53737,
+     "msFromLastShot": 6987,
+     "auto": {
+      "mean": 68,
+      "spread": 61.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "19-taking-out",
+     "file": "19-taking-out-portrait.png",
+     "expect": "손이 그릇을 가마 밖으로 꺼내는 중",
+     "msFromStart": 54587,
+     "msFromLastShot": 850,
+     "auto": {
+      "mean": 68.1,
+      "spread": 61.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "20-ready",
+     "file": "20-ready-portrait.png",
+     "expect": "물레 위 완성 그릇(유약 윤기), 주인 말에 어떤 불로 구웠는지(예: '맑은 불로 구웠어'), '보관하고 전시' 단추",
+     "msFromStart": 56984,
+     "msFromLastShot": 2397,
+     "auto": {
+      "mean": 127.4,
+      "spread": 61.4,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "21-saved",
+     "file": "21-saved-portrait.png",
+     "expect": "제목이 '1호 · 장터 전시 중', '거리에서 보기' 단추",
+     "msFromStart": 58277,
+     "msFromLastShot": 1293,
+     "auto": {
+      "mean": 126.7,
+      "spread": 60.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "22-street",
+     "file": "22-street-portrait.png",
+     "expect": "장터 거리로 돌아옴, 그릇집 앞 판매대에 방금 만든 그릇 한 점이 놓임",
+     "msFromStart": 62279,
+     "msFromLastShot": 4002,
+     "auto": {
+      "mean": 97.4,
+      "spread": 43.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "23-revisit",
+     "file": "23-revisit-portrait.png",
+     "expect": "다시 접속해도 같은 그릇(1호 · 장터 전시 중)과 같은 불 결과 글이 나옴",
+     "msFromStart": 71623,
+     "msFromLastShot": 9344,
+     "auto": {
+      "mean": 126.6,
+      "spread": 60.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    }
+   ],
+   "console": []
+  },
+  {
+   "name": "landscape",
+   "size": "915x412@2",
+   "webgl": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "shots": [
+    {
+     "scene": "01-prep",
+     "file": "01-prep-landscape.png",
+     "expect": "흙 준비: 왼쪽 나무판 위 울퉁불퉁한 흙덩이, 가운데 물레, 오른쪽 물그릇이 3D로 보임. '흙 준비' 안내 글. 2D 별도 화면 아님",
+     "msFromStart": 9559,
+     "msFromLastShot": 9559,
+     "auto": {
+      "mean": 110.5,
+      "spread": 44.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "02-knead-press",
+     "file": "02-knead-press-landscape.png",
+     "expect": "손바닥(3D 손)이 흙덩이 위를 누르고 있고 흙덩이가 납작하게 퍼짐",
+     "msFromStart": 10193,
+     "msFromLastShot": 634,
+     "auto": {
+      "mean": 110.9,
+      "spread": 44.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "03-kneaded",
+     "file": "03-kneaded-landscape.png",
+     "expect": "흙덩이 혹이 줄어 처음보다 매끈하고 둥긂. 안내 글이 '매끈해졌어!'로 바뀜",
+     "msFromStart": 13176,
+     "msFromLastShot": 2983,
+     "auto": {
+      "mean": 112,
+      "spread": 46.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "04-water-carry",
+     "file": "04-water-carry-landscape.png",
+     "expect": "검지 손이 물그릇에서 흙 쪽으로 가는 중, 손 아래로 물방울이 떨어짐",
+     "msFromStart": 13874,
+     "msFromLastShot": 698,
+     "auto": {
+      "mean": 112.1,
+      "spread": 46.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "05-wet",
+     "file": "05-wet-landscape.png",
+     "expect": "흙덩이 색이 처음보다 짙고 윤이 남. 안내 글 '흙이 촉촉해!'",
+     "msFromStart": 15926,
+     "msFromLastShot": 2052,
+     "auto": {
+      "mean": 110.4,
+      "spread": 44.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "06-carry",
+     "file": "06-carry-landscape.png",
+     "expect": "손이 흙덩이를 들고 나무판과 물레 사이에 있음(흙덩이가 들려 있음)",
+     "msFromStart": 16713,
+     "msFromLastShot": 787,
+     "auto": {
+      "mean": 110.6,
+      "spread": 45.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "07-on-wheel",
+     "file": "07-on-wheel-landscape.png",
+     "expect": "물레 위에 그릇 모양 흙이 앉아 돎. 화면이 물레 가까이로 바뀜. 빚기 단추(손바닥·물레·되돌리기·그림 그리기)가 잘리지 않음",
+     "msFromStart": 18397,
+     "msFromLastShot": 1684,
+     "auto": {
+      "mean": 114.5,
+      "spread": 51.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "08-ghost-hint",
+     "file": "08-ghost-hint-landscape.png",
+     "expect": "반투명 손이 그릇 오른쪽 배를 톡톡 누르는 시범을 보임",
+     "msFromStart": 20748,
+     "msFromLastShot": 2351,
+     "auto": {
+      "mean": 114.7,
+      "spread": 51.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "09-push",
+     "file": "09-push-landscape.png",
+     "expect": "3D 손끝이 그릇 오른쪽 옆을 누르고 있음, 닿은 높이에 노란 띠, 손 근처에 흙 방울. 그 높이가 오목해짐",
+     "msFromStart": 21502,
+     "msFromLastShot": 754,
+     "auto": {
+      "mean": 115,
+      "spread": 51.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "10-limit",
+     "file": "10-limit-landscape.png",
+     "expect": "왼쪽 허리가 많이 좁아진 그릇, 안내 글 '벽이 너무 얇아지면 무너져. 여기까지만!'",
+     "msFromStart": 24096,
+     "msFromLastShot": 2594,
+     "auto": {
+      "mean": 115.7,
+      "spread": 52.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "11-lip",
+     "file": "11-lip-landscape.png",
+     "expect": "손이 그릇 입술(맨 위)을 잡고 위로 당기는 중, 그릇 키가 커짐",
+     "msFromStart": 25610,
+     "msFromLastShot": 1514,
+     "auto": {
+      "mean": 115.4,
+      "spread": 51.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "12-glazed",
+     "file": "12-glazed-landscape.png",
+     "expect": "그림이 그려진 그릇에 물빛 유약 경계가 보임(기존 그리기·유약 화면 보존), 단추 '가마에 넣기'",
+     "msFromStart": 30086,
+     "msFromLastShot": 4476,
+     "auto": {
+      "mean": 119.4,
+      "spread": 54.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "13-kiln-load",
+     "file": "13-kiln-load-landscape.png",
+     "expect": "가마 단면(벽돌 아치, 받침)이 보이고 그릇은 가마 밖 왼쪽 나무판 위, 오른쪽에 장작더미. 안내 '가마에 넣기'",
+     "msFromStart": 32307,
+     "msFromLastShot": 2221,
+     "auto": {
+      "mean": 70,
+      "spread": 53.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "14-sliding-in",
+     "file": "14-sliding-in-landscape.png",
+     "expect": "손이 그릇을 가마 안쪽으로 밀어 넣는 중(그릇이 나무판과 받침 사이)",
+     "msFromStart": 33086,
+     "msFromLastShot": 779,
+     "auto": {
+      "mean": 68.5,
+      "spread": 52.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "15-heating-hint",
+     "file": "15-heating-hint-landscape.png",
+     "expect": "그릇이 가마 가운데 받침 위. 온도 눈금(은은한 불·맑은 불·센 불) 바늘이 왼쪽 끝. 반투명 손이 장작더미에서 불구멍 쪽으로 움직이는 시범",
+     "msFromStart": 37981,
+     "msFromLastShot": 4895,
+     "auto": {
+      "mean": 72.2,
+      "spread": 56.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "16-log-in-hand",
+     "file": "16-log-in-hand-landscape.png",
+     "expect": "손이 장작 하나를 들고 불구멍 쪽으로 옮기는 중",
+     "msFromStart": 38559,
+     "msFromLastShot": 578,
+     "auto": {
+      "mean": 72.2,
+      "spread": 56.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "17-fire",
+     "file": "17-fire-landscape.png",
+     "expect": "가마 아래 장작이 빛나며 타고 불빛이 밝음, 그릇이 붉게 달아오름, 온도 바늘이 가운데(맑은 불) 이상",
+     "msFromStart": 43136,
+     "msFromLastShot": 4577,
+     "auto": {
+      "mean": 83.5,
+      "spread": 57.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "18-unload",
+     "file": "18-unload-landscape.png",
+     "expect": "불이 사그라든 가마 안에 구운 그릇, 안내 '꺼내기'",
+     "msFromStart": 50549,
+     "msFromLastShot": 7413,
+     "auto": {
+      "mean": 70.3,
+      "spread": 57.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "19-taking-out",
+     "file": "19-taking-out-landscape.png",
+     "expect": "손이 그릇을 가마 밖으로 꺼내는 중",
+     "msFromStart": 51308,
+     "msFromLastShot": 759,
+     "auto": {
+      "mean": 70.6,
+      "spread": 57.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "20-ready",
+     "file": "20-ready-landscape.png",
+     "expect": "물레 위 완성 그릇(유약 윤기), 주인 말에 어떤 불로 구웠는지(예: '맑은 불로 구웠어'), '보관하고 전시' 단추",
+     "msFromStart": 53680,
+     "msFromLastShot": 2372,
+     "auto": {
+      "mean": 119.5,
+      "spread": 54.8,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "21-saved",
+     "file": "21-saved-landscape.png",
+     "expect": "제목이 '1호 · 장터 전시 중', '거리에서 보기' 단추",
+     "msFromStart": 54972,
+     "msFromLastShot": 1292,
+     "auto": {
+      "mean": 120.8,
+      "spread": 55.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "22-street",
+     "file": "22-street-landscape.png",
+     "expect": "장터 거리로 돌아옴, 그릇집 앞 판매대에 방금 만든 그릇 한 점이 놓임",
+     "msFromStart": 58992,
+     "msFromLastShot": 4020,
+     "auto": {
+      "mean": 94.2,
+      "spread": 41.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "23-revisit",
+     "file": "23-revisit-landscape.png",
+     "expect": "다시 접속해도 같은 그릇(1호 · 장터 전시 중)과 같은 불 결과 글이 나옴",
+     "msFromStart": 68369,
+     "msFromLastShot": 9377,
+     "auto": {
+      "mean": 120.7,
+      "spread": 55.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    }
+   ],
+   "console": []
+  }
+ ]
+}
