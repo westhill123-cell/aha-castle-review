@@ -519,7 +519,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(who&&m!=='paying'&&m!=='paid')visitor.say(m==='give'?'제 주문대로네요! 이리 주세요.':who.ask)
   if(visitor.carrying&&open){
    // the pot rests in the customer's hands: its foot a little below them
-   const h=visitor.hands(v3b);body.position.lerp(h.setY(h.y-S*(foot+A.piece.height)*.45),Math.min(1,dt*7));body.visible=true
+   // held low in both arms, so the customer's face stays in view above the pot
+   const h=visitor.hands(v3b);body.position.lerp(h.setY(h.y-S*(foot+A.piece.height)*.78),Math.min(1,dt*7));body.visible=true
   }
   if(visitor.tick(dt,t,calm,c,open)==='gone'){body.position.set(0,base,0);body.visible=A.stage!=='prep'}
  }

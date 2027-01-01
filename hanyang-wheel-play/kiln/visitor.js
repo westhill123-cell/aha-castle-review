@@ -20,7 +20,7 @@ const LOOK={
  suldo:{female:false,dress:0x6e4a2f,coat:0xd8c6a4,hat:3,seed:1}
 }
 // in front of the back shelf, right of the wheel, so no jar on the shelf stands in front of the customer
-const SPOT=new T.Vector3(.22,0,1.02),DOOR=new T.Vector3(.3,0,2.9)
+const SPOT=new T.Vector3(.5,0,.66),DOOR=new T.Vector3(.6,0,2.9)
 const SIZE=.9
 
 export function makeVisitor({stand,host}){
