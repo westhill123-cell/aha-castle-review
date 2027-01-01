@@ -12,8 +12,8 @@ export const GOODS=[
  {id:'bigbrush',name:'아주 굵은 붓',price:3,unlock:['tip',3],color:0xc99a55,kind:'brush'},
  // 4단계: two more for the harder orders, so the list ends at seven
  // these two open when the child's title reaches 솜씨 좋은 도공 (8 points)
- {id:'silver',name:'은빛 물감',price:3,unlock:['ink',12],color:0xc3c8cf,kind:'jar',level:8},
- {id:'leaf',name:'연둣빛 바탕흙',price:3,unlock:['slip',8],color:0xcfe3a8,kind:'clay',level:8}
+ {id:'silver',name:'은빛 물감',price:3,unlock:['ink',12],color:0xc3c8cf,kind:'jar',level:4},
+ {id:'leaf',name:'연둣빛 바탕흙',price:3,unlock:['slip',8],color:0xcfe3a8,kind:'clay',level:4}
 ]
 
 export function makeToolshop({stand,T:_}){

@@ -11,7 +11,7 @@ import {makePrep} from './prep.js'
 import {makeFiring,fires,WINDOW,classify,KILN,WIDE,FLOOR} from './firing.js'
 import {lathe,directions,foot} from './form.js'
 import {glaze,grain} from './glaze.js'
-import {makeOrders,ordersOn,metrics,titleOf,BONUS_NOTE,TITLES,LEVELS,targetOf,makeOutline,starsFor,shapeScores} from './orders.js'
+import {makeOrders,ordersOn,metrics,titleOf,BONUS_NOTE,TITLES,LEVELS,DEX,targetOf,makeOutline,starsFor,shapeScores} from './orders.js'
 import {makeToolshop,GOODS} from './toolshop.js'
 import {makeUses,PLACES,SETS} from './uses.js'
 import {makeVisitor} from './visitor.js'
@@ -71,7 +71,13 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  // while an order slip is open, it sits above every other card, and on a phone the hint card shrinks
  if(orders&&window.MutationObserver)new window.MutationObserver(()=>panel.classList.toggle('slip',!!panel.querySelector('.order:not(.slim)'))).observe(panel,{childList:true})
  const coin='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#c99645" stroke="#6b4519" stroke-width="2"/><rect x="9" y="9" width="6" height="6" fill="#fff3dc" stroke="#6b4519" stroke-width="1.6"/></svg>'
- function showPurse(){purse.hidden=!orders||!A.open;if(orders)purse.innerHTML=coin+'<span>엽전 '+orders.coins+'닢</span><small>'+titleOf(orders.points)+'</small>'}
+ function showPurse(){if(A.stage!=='ready'&&A.stage!=='prep')A.dexOpen=false;purse.hidden=!orders||!A.open;if(orders){const n=Object.keys(orders.dex()).length;purse.innerHTML=coin+'<span>엽전 '+orders.coins+'닢</span><small>'+titleOf(orders.points)+'</small>'+(A.stage==='ready'||A.stage==='prep'?'<button type="button" class="dexBtn" data-w="dex" aria-pressed="'+!!A.dexOpen+'">도감 '+n+'/'+DEX.length+'</button>':'')}}
+ // 그릇 도감: the purse carries a small button; the book opens where the order slip sits
+ purse.onclick=e=>{if(e.target.closest('[data-w="dex"]')&&!grab){A.dexOpen=!A.dexOpen;layout()}}
+ function dexCard(){
+  const got=orders.dex(),n=Object.keys(got).length
+  return '<div class="order dex"><b>그릇 도감 '+n+'/'+DEX.length+'</b><ul>'+DEX.map(d=>got[d.id]?'<li class="ok">'+d.name+'</li>':'<li class="far">'+d.name+' · '+d.hint+'</li>').join('')+'</ul>'+(n===DEX.length?'<p class="skill">도감을 모두 채웠어! 한양 으뜸 그릇집이야.</p>':'<p class="note">처음 만든 그릇이 구워지면 채워져요.</p>')+'<div class="pair">'+btn('dexClose','닫기','back')+'</div></div>'
+ }
  prep.onPlaced=wet=>{
   A.wet=wet;stack.length=redo.length=0;parentID=null;stored=null
   A.piece=blank();A.angle=0;restore({piece:A.piece,angle:0});grow=1
@@ -184,6 +190,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  // the customer's order slip: who asks, what for, the price in 엽전, and each thing asked for
  function orderCard(){
+  if(A.dexOpen)return dexCard()
   const o=orders.order,r=orders.result,mode=orders.mode
   const price=k=>'<span class="price">'+coin+k.pay[0]+'~'+k.pay[2]+'닢</span>'
   const starRow=n=>'<span class="starRow" aria-label="별 '+n+'개">'+'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i></span>'
@@ -198,7 +205,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(!o){
    const k=offering?orders.offer():null
    if(!k)return offering?'<div class="order"><b>손님이 없어요</b><p>주문을 모두 해냈어! 이제 마음껏 빚어 봐.</p></div>':'<div class="order slim">'+btn('order','손님 주문 보기','next')+'</div>'
-   const tag='<span class="lv">'+LEVELS[k.level].name+' 주문</span>'
+   const tag=k.regular?'<span class="lv reg">단골</span>':'<span class="lv">'+LEVELS[k.level].name+' 주문</span>'
    const locked=orders.locked(k)
    return '<div class="order"><b>'+k.who+tag+price(k)+'</b><p>'+k.say+'</p>'+asks(k,false)+payNote(k)+(locked?'<p class="no">솜씨 점수 '+LEVELS[k.level].at+'점이 되면 받을 수 있는 주문이에요. 지금 '+orders.points+'점</p>':'')+'<div class="pair">'+(locked?'':btn('take','주문 받기','next','fire'))+btn('skip','다른 손님','next')+'</div></div>'
   }
@@ -230,7 +237,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function endTrip(){
   const dir=trip.dir;trip=null
   if(dir==='out'){A.stage='load';layout();firing.enter('load');firing.hold?.(false);say('비탈 가마터에 왔어. 마을 도공들 그릇 사이에 내 그릇을 넣어.')}
-  else{A.stage='ready';A.spin=false;layout();say(fires[fireOf(A.piece)].say+' 물레를 돌려 보고 전시해 봐.')}
+  else{A.stage='ready';A.spin=false;const got=orders?orders.fillDex(A.piece,stored?.id):[];layout();say(got.length?'그릇 도감에 새 그릇을 채웠어: '+got.map(k=>DEX.find(d=>d.id===k).name).join(', ')+'!':fires[fireOf(A.piece)].say+' 물레를 돌려 보고 전시해 봐.')}
  }
  // 꺼내기 순간: the colour the child's own fire gave, big in the middle of the screen
  function revealCard(){
@@ -554,7 +561,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   feelTick(dt,t,calm)
   if(orders&&A.stage==='ready'){
    const r=orders.tick(dt,calm)
-   if(r==='paid'){const glad={fire:'불을 잘 맞췄구나!',logs:'불빛이 참 곱게 들었네!',art:'그림이 정말 곱네!',tool:'새 물감이 참 예뻐요!'};visitor?.happy([...orders.bonus.filter(b=>b.ok).map(b=>glad[b.key]),['','고마워요. 잘 쓸게요.','좋은 그릇이네요. 고마워요!','딱 제가 바라던 그릇이에요! 고마워요!'][orders.paidStars||1]].join(' '))}
+   if(r==='paid'){const glad={fire:'불을 잘 맞췄구나!',logs:'불빛이 참 곱게 들었네!',art:'그림이 정말 곱네!',tool:'새 물감이 참 예뻐요!'};visitor?.happy([...orders.bonus.filter(b=>b.ok).map(b=>glad[b.key]),['','고마워요. 잘 쓸게요.','좋은 그릇이네요. 고마워요!','딱 제가 바라던 그릇이에요! 또 올게요!'][orders.paidStars||1]].join(' '),orders.paidStars||1)}
    if(r==='done'){const n=orders.stars;layout();say(n===3?'별 3개! '+orders.order.who+'의 주문에 꼭 맞아!':n===2?'별 2개! 주문에 가까워. 손님이 좋아해.':'별 1개. 손님이 받아 줘. 다음엔 주문서의 모양을 더 닮게 빚어 봐.');buzzOn&&buzz(n===3?[20,40,20,40,30]:16);cue?.(n===3?'water':'wood',.7)}
    else if(r==='paid'){showPurse();layout();say('엽전 '+orders.paid+'닢을 받았어. 그릇은 선반 기록에 남아.')}
    else if(orders.mode==='check'&&orders.lines.length!==orderLines){orderLines=orders.lines.length;layout()}
@@ -722,6 +729,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  panel.onclick=e=>{
   const k=e.target.closest('button')?.dataset.w
   if(!k||grab)return
+  if(k==='dexClose'){A.dexOpen=false;layout();return}
   if(shop&&k==='shop'){beforeShop=A.stage;A.stage='shop';shop.select(null);layout();return}
   if(uses&&k==='visit'){const o=orders.paidTo&&orders.mode==='paid'?orders.paidTo:stored?orders.gave(stored.id):null;if(!o)return;usesFor=o.id;beforeShop='ready';A.stage='uses';layout();return}
   if(shop&&k==='leave'){A.stage=beforeShop==='shop'||beforeShop==='uses'?'ready':beforeShop;layout();return}

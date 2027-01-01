@@ -140,3 +140,10 @@
 #turner .reveal span{font-size:15px;color:#6b4519;font-weight:600}
 @keyframes revealIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{transform:translate(-50%,-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){#turner .reveal{animation:none}}
+
+/* 묶음③: 단골 tag, 도감 button on the purse, the 도감 card */
+#turner .order .lv.reg{background:#c4371c;color:#fff}
+.purse .dexBtn{pointer-events:auto;margin-left:6px;min-height:30px;padding:2px 10px;border-radius:14px;border:2px solid #c98b4a;background:#fff;color:#5a3412;font-weight:800;font-size:13px;cursor:pointer}
+.purse .dexBtn[aria-pressed="true"]{background:#f3e3c2}
+#turner .order.dex ul{columns:2;column-gap:14px}
+@media(max-height:430px){.purse .dexBtn{min-height:26px;font-size:12px;padding:1px 8px}}

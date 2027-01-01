@@ -43,7 +43,7 @@ const NEED={
 // stars from closeness: all met = 3, about half way or more = 2, otherwise 1 (never 0, never a fail)
 export function starsOf(scores){if(scores.every(x=>x>=.999))return 3;const a=scores.reduce((n,x)=>n+x,0)/scores.length;return a>=.5?2:1}
 // 주문 단계: 1 모양, 2 모양·크기, 3 모양·크기·색. Coins = stars x level, shown on the slip beforehand.
-export const LEVELS=[null,{name:'모양',at:0},{name:'모양·크기',at:3},{name:'모양·크기·색',at:8}]
+export const LEVELS=[null,{name:'모양',at:0},{name:'모양·크기',at:4},{name:'모양·크기·색',at:10}]
 export const ORDERS=[
  {id:'jumak',level:1,who:'주막 주인',say:'손님들 마실 물을 담을 항아리 하나 부탁해요.',needs:[['shape','jar']]},
  {id:'yakbang',level:1,who:'약방 의원',say:'약물을 담아 둘 병 하나 부탁해요.',needs:[['shape','bottle']]},
@@ -113,10 +113,33 @@ export function bonusOf(piece,o,owns,goods){
 }
 export const BONUS_NOTE='덤(별 2개부터): 좋은 때 장작 2번 1닢, 불 칸 가운데에 바늘을 멈추면 1닢, 붓질 '+ART_STROKES+'번 이상이면 1닢, 가게에서 산 재료를 쓰면 1닢'
 // harder orders and dearer goods open as the child's title grows (their own record only)
-export const UNLOCK_ORDERS=3,UNLOCK_GOODS=8
-export const TITLES=[[0,'새내기 도공'],[3,'도공'],[8,'솜씨 좋은 도공'],[15,'그릇집 장인'],[23,'한양 으뜸 장인']]
+// 칭호 승급: 도제 -> 도공 -> 명장. Each title opens the next step of orders (and the dearer goods).
+export const TITLES=[[0,'도제'],[4,'도공'],[10,'명장']]
+// 그릇 도감: the kinds of Joseon pot a child can make on this wheel; each fills the first time one is made
+export const DEX=[
+ {id:'bowl',name:'사발',hint:'낮고 입이 넓게'},
+ {id:'jar',name:'항아리',hint:'배가 불룩, 입은 알맞게'},
+ {id:'bottle',name:'병',hint:'키 크고 입은 좁게'},
+ {id:'moon',name:'달항아리',hint:'보름달처럼 둥글게'},
+ {id:'maebyeong',name:'매병',hint:'어깨는 넓고 아래는 날씬, 입은 작게'},
+ {id:'onggi',name:'옹기',hint:'아주 크게, 물 네 사발 넘게'}
+]
+// which kinds this pot counts as (a pot can fill more than one: a big jar is also an 옹기)
+export function kindsOf(piece){
+ const m=metrics(piece),out=[]
+ let top=0,rm=0;for(let i=0;i<=40;i++){const r=radius(piece.r,i/40);if(r>rm){rm=r;top=i/40}}
+ for(const k of ['bowl','jar','bottle'])if(SHAPES[k].test(m)>=.999)out.push(k)
+ const foot=radius(piece.r,.1)/rm
+ if(m.tall>=.8&&m.tall<=1.0&&m.mouth>=.42&&m.mouth<=.7&&top>=.35&&top<=.62&&foot<=.7)out.push('moon')
+ if(m.tall>=1.15&&m.mouth<=.4&&top>=.45&&foot<=.68)out.push('maebyeong')
+ if(m.vol>=4*SABAL&&m.mouth>=.4)out.push('onggi')
+ return out
+}
 export const titleOf=pts=>TITLES.filter(([n])=>pts>=n).pop()[1]
-const byId=Object.fromEntries(ORDERS.map(o=>[o.id,o]))
+// 단골: a customer who got a 3-star pot comes back once more (after two other orders) with a second
+// order of the same kind; the slip says so and pays one coin more. Finite: each comes back only once.
+export const REGULARS=ORDERS.map(o=>({...o,id:'again-'+o.id,of:o.id,regular:true,say:'지난번 그릇이 참 좋았어요! 하나 더 부탁해요. '+o.say,pay:o.pay.map(n=>n+1)}))
+const byId=Object.fromEntries([...ORDERS,...REGULARS].map(o=>[o.id,o]))
 
 // does this pot meet every line of an order (used by tests and the probe)
 export function fits(piece,id){const m=metrics(piece);return byId[id].needs.map(([k,n])=>NEED[k](n)[1](m)>=.999)}
@@ -148,9 +171,9 @@ function level(p,amount){
 function load(){
  try{
   const s=JSON.parse(localStorage.getItem(KEY))
-  if(s?.v===1&&typeof s.done==='object'&&Number.isSafeInteger(s.coins)&&s.coins>=0)return {v:1,active:byId[s.active]?s.active:null,done:s.done,coins:s.coins,seen:Number.isSafeInteger(s.seen)?s.seen:0,tools:Array.isArray(s.tools)?s.tools.filter(x=>typeof x==='string'):[]}
+  if(s?.v===1&&typeof s.done==='object'&&Number.isSafeInteger(s.coins)&&s.coins>=0)return {v:1,active:byId[s.active]?s.active:null,done:s.done,coins:s.coins,seen:Number.isSafeInteger(s.seen)?s.seen:0,tools:Array.isArray(s.tools)?s.tools.filter(x=>typeof x==='string'):[],dex:s.dex&&typeof s.dex==='object'?s.dex:{}}
  }catch{}
- return {v:1,active:null,done:{},coins:0,seen:0,tools:[]}
+ return {v:1,active:null,done:{},coins:0,seen:0,tools:[],dex:{}}
 }
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
 
@@ -186,8 +209,14 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
  const parts=[water,stream,jar,stopper,ladleBowl,ladleHandle,stick,band,cloth,ghost]
  const R={mode:'idle',steps:[],i:0,t:0,result:null,spill:0,give:null,coinT:-1,paid:0,order:null}
 
+ function regularDue(){
+  const order=Object.entries(st.done).sort((a,b)=>(a[1].at||0)-(b[1].at||0)).map(([id])=>id)
+  for(const id of order){const d=st.done[id];if(byId[id]?.regular||d.stars!==3||st.done['again-'+id])continue;if(order.length-1-order.indexOf(id)>=2)return byId['again-'+id]}
+  return null
+ }
  function offer(){
   // the next order not yet delivered, starting from the one the child last looked at
+  const back=regularDue();if(back)return back
   for(let k=0;k<ORDERS.length;k++){const o=ORDERS[(st.seen+k)%ORDERS.length];if(!st.done[o.id])return o}
   return null
  }
@@ -219,7 +248,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   get order(){return st.active?byId[st.active]:null},get extra(){return R.extra||0},
   // while the ruler is out, how tall the view must be (in pot units above the wheel) to show its red band
   get reach(){const x=R.mode==='check'&&R.steps[R.i];return x&&(x.k==='tall'||x.k==='low')?foot+(x.k==='tall'?1.25:.75)*2*R.m.rmax+.2:0},
-  get points(){return Object.entries(st.done).reduce((n,[id,d])=>n+(!byId[id]?0:Number.isSafeInteger(d?.stars)?d.stars:byId[id].needs.length)+(Number.isSafeInteger(d?.bonus)?d.bonus:0),0)},
+  get points(){return Object.entries(st.done).reduce((n,[id,d])=>n+(!byId[id]||d?.skipped?0:Number.isSafeInteger(d?.stars)?d.stars:byId[id].needs.length)+(Number.isSafeInteger(d?.bonus)?d.bonus:0),0)},
   get coins(){return purse.balance()},get bonus(){return R.bonus||[]},
   locked(o){return api.points<LEVELS[o.level].at},get stars(){return R.result?.stars||0},get pay(){return R.result?api.order?.pay[R.result.stars-1]||0:0},get lines(){return R.lines||[]},get paid(){return R.paid},get paidTo(){return R.order},get paidStars(){return R.paidStars||0},
   offer,
@@ -228,7 +257,10 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   owns(id){return st.tools.includes(id)},
   gave(workId){const e=Object.entries(st.done).find(([,d])=>d.work===workId);return e?byId[e[0]]:null},
   take(id){if(byId[id]&&!st.done[id]&&!api.locked(byId[id])){st.active=id;save(st)}R.result=null;R.mode='idle'},
-  skip(){st.seen=(ORDERS.indexOf(offer())+1)%ORDERS.length;save(st);R.result=null},
+  skip(){const o=offer();if(o?.regular){st.done[o.id]={skipped:true,at:Date.now(),stars:0};save(st);R.result=null;return}st.seen=(ORDERS.indexOf(o)+1)%ORDERS.length;save(st);R.result=null},
+  // 그릇 도감: fill the kinds this pot counts as; returns the ones filled just now
+  dex(){return {...st.dex}},
+  fillDex(piece,workId){const got=kindsOf(piece).filter(k=>!st.dex[k]);for(const k of got)st.dex[k]=workId||true;if(got.length)save(st);return got},
   drop(){st.active=null;save(st);R.result=null;R.mode='idle';hideRig()},
   // start the check on the pot now on the wheel
   check(piece){

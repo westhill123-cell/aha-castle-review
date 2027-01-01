@@ -33,13 +33,13 @@ export function makeVisitor({stand,host}){
  const folks={}
  let folk=null
  function person(id){
-  const key=LOOK[id]?id:'jumak'
+  const base=String(id).replace(/^again-/,''),key=LOOK[base]?base:'jumak'
   if(!folks[key]){const f=makeFolk({...LOOK[key],size:SIZE});f.mesh.name='손님 · '+key;f.mesh.visible=false;turn.add(f.mesh);folks[key]=f}
   return folks[key]
  }
  // the bubble beside the head is a page element, so the words stay sharp and readable
  const bubble=document.createElement('div');bubble.className='visitBubble';bubble.hidden=true;host.after(bubble)
- const S={want:null,id:null,mode:'gone',t:0,reach:0,bow:0,text:'',carry:false,served:null,quiet:false,aside:0,room:false,back:0}
+ const S={want:null,id:null,mode:'gone',t:0,reach:0,bow:0,stars:2,cheer:0,text:'',carry:false,served:null,quiet:false,aside:0,room:false,back:0}
  const hand=new T.Vector3(),tmp=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
  function dress(id){for(const f of Object.values(folks))f.mesh.visible=false;folk=person(id);folk.mesh.visible=true}
  function place(p,rot){root.position.copy(p);root.rotation.y=rot}
@@ -65,7 +65,9 @@ export function makeVisitor({stand,host}){
    arm.arm.rotation.set(-1.05*S.reach+swing,0,arm.side*(.08+.18*S.reach))
    arm.fore.rotation.set(-.55*S.reach,0,-arm.side*.25*S.reach)
   })
-  body.rotation.x=.38*S.bow
+  // a cheer (3 stars): the arms go up over the head while the pot is held high
+  if(S.cheer>0)arms.forEach(arm=>{arm.arm.rotation.x+=-1.5*S.cheer;arm.arm.rotation.z+=arm.side*.35*S.cheer})
+  body.rotation.x=.38*S.bow*(S.stars===1?.45:S.stars===3?.6:1)
   head.rotation.x=.18*S.bow-.08*S.reach
  }
  return {
@@ -101,7 +103,8 @@ export function makeVisitor({stand,host}){
    return stand.worldToLocal(out.copy(a).add(b).multiplyScalar(.5))
   },
   receive(){if(S.mode!=='gone'){S.mode='receive';S.t=0;S.carry=true}},
-  happy(t){S.mode='happy';S.t=0;S.text=t},
+  // 손님 반응 by stars: 3 = a little hop with both arms up, 2 = a deep bow, 1 = a small nod
+  happy(t,stars=2){S.mode='happy';S.t=0;S.text='★'.repeat(stars)+' '+t;S.stars=stars},
   leaveNow(){if(S.mode!=='gone'&&S.mode!=='leave'){S.mode='leave';S.t=0}},
   hide(){root.visible=false;bubble.hidden=true;S.mode='gone';S.id=null;S.carry=false},
   tick(dt,t,calm,cam,visible){
@@ -118,6 +121,8 @@ export function makeVisitor({stand,host}){
    else if(S.mode!=='gone'){S.aside+=((S.quiet?1:0)-S.aside)*Math.min(1,dt*4);S.back+=((S.room&&!S.carry?1:0)-S.back)*Math.min(1,dt*4);place(tmp.copy(SPOT).addScaledVector(ASIDE,S.aside).addScaledVector(BACK,S.back),-.45)}
    const reachTo=S.carry||S.mode==='receive'?1:0;S.reach+=(reachTo-S.reach)*Math.min(1,dt*6)
    const bowTo=S.mode==='happy'&&S.t>.4&&S.t<1.4?1:0;S.bow+=(bowTo-S.bow)*Math.min(1,dt*5)
+   const cheerTo=S.mode==='happy'&&S.stars===3&&S.t>.2&&S.t<1.5?1:0;S.cheer+=(cheerTo-S.cheer)*Math.min(1,dt*7)
+   if(folk)folk.mesh.position.y=S.mode==='happy'&&S.stars===3&&S.t<1.5&&!calm?.05*Math.abs(Math.sin(S.t*8)):0
    pose(t,walk,calm)
    // the bubble sits beside the head, on the side toward the wheel, below the buttons at the top
    // no bubble while walking in: it would sit over the face and the buttons; it shows once the customer stands
