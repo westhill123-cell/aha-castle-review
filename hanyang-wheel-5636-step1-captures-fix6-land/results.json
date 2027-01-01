@@ -1,0 +1,648 @@
+{
+ "origin": "127.0.0.1 (본판 폴더)",
+ "plan": "scenes-wheel-step1-land.json",
+ "startedAt": "2027-01-01T03:15:31.554Z",
+ "browser": "161.0.8219.4",
+ "views": [
+  {
+   "name": "phone-land",
+   "size": "915x412@2",
+   "webgl": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "shots": [
+    {
+     "scene": "01-prep",
+     "file": "01-prep-phone-land.png",
+     "expect": "흙 준비: 왼쪽 밝은 나무판·흰 천 위 갈색 흙덩이, 가운데 물레, 오른쪽 물그릇. 휴대폰 가로에서 위쪽 '그림 설명' 단추가 뒤 항아리에 걸리지 않음(벽 쪽에 있음)",
+     "msFromStart": 15418,
+     "msFromLastShot": 15418,
+     "auto": {
+      "mean": 109.3,
+      "spread": 46.8,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "02-knead-press",
+     "file": "02-knead-press-phone-land.png",
+     "expect": "흰 반투명 손 스티커(테두리 또렷, 소매·피부색 없음, 손바닥 모양)가 흙덩이 위에 있고 3D 흙덩이가 납작하게 눌림",
+     "msFromStart": 16104,
+     "msFromLastShot": 686,
+     "auto": {
+      "mean": 111.3,
+      "spread": 48.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "03-kneaded",
+     "file": "03-kneaded-phone-land.png",
+     "expect": "흙덩이 혹이 줄어 처음보다 매끈하고 둥긂. 안내 글이 '매끈해졌어!'로 바뀜",
+     "msFromStart": 19164,
+     "msFromLastShot": 3060,
+     "auto": {
+      "mean": 110.6,
+      "spread": 48.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "04-water-carry",
+     "file": "04-water-carry-phone-land.png",
+     "expect": "흰 손 스티커가 손가락을 아래로 하고 물그릇에서 흙 쪽으로 가는 중, 손가락 끝 바로 아래로 파란 물방울이 떨어짐(손등 위에 겹치지 않음)",
+     "msFromStart": 19913,
+     "msFromLastShot": 749,
+     "auto": {
+      "mean": 113.5,
+      "spread": 50,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "05-wet",
+     "file": "05-wet-phone-land.png",
+     "expect": "흙덩이 색이 처음보다 짙고 윤이 남. 안내 글 '흙이 촉촉해!'",
+     "msFromStart": 22052,
+     "msFromLastShot": 2139,
+     "auto": {
+      "mean": 109.2,
+      "spread": 47,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "06-carry",
+     "file": "06-carry-phone-land.png",
+     "expect": "흰 손 스티커 아래 3D 흙덩이가 들려 나무판과 물레 사이에 있음",
+     "msFromStart": 22907,
+     "msFromLastShot": 855,
+     "auto": {
+      "mean": 112.1,
+      "spread": 49.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "07-on-wheel",
+     "file": "07-on-wheel-phone-land.png",
+     "expect": "물레 위에 그릇 모양 흙이 앉아 돎. 화면이 물레 가까이로 바뀜. 빚기 단추(손바닥·물레·되돌리기·그림 그리기)가 잘리지 않음",
+     "msFromStart": 24659,
+     "msFromLastShot": 1752,
+     "auto": {
+      "mean": 115.9,
+      "spread": 53,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "08-ghost-hint",
+     "file": "08-ghost-hint-phone-land.png",
+     "expect": "더 흐린 흰 손 스티커(검지로 가리키는 모양)가 그릇 오른쪽 배를 가리키며 시범",
+     "msFromStart": 27163,
+     "msFromLastShot": 2504,
+     "auto": {
+      "mean": 116.9,
+      "spread": 53.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "09-push",
+     "file": "09-push-phone-land.png",
+     "expect": "흰 손바닥 스티커가 그릇 오른쪽 옆에 있고, 닿은 높이에 노란 띠, 근처에 흙 방울, 그 높이가 오목해짐",
+     "msFromStart": 28102,
+     "msFromLastShot": 939,
+     "auto": {
+      "mean": 117.5,
+      "spread": 53.4,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "10-limit",
+     "file": "10-limit-phone-land.png",
+     "expect": "왼쪽 허리가 많이 좁아진 그릇, 안내 글 '벽이 너무 얇아지면 무너져. 여기까지만!'",
+     "msFromStart": 30829,
+     "msFromLastShot": 2727,
+     "auto": {
+      "mean": 118,
+      "spread": 54.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "11-lip",
+     "file": "11-lip-phone-land.png",
+     "expect": "집는 모양 흰 손 스티커가 그릇 입술에 있고 그릇 키가 커짐. 그릇 꼭대기와 손이 위쪽 막대 아래",
+     "msFromStart": 32444,
+     "msFromLastShot": 1615,
+     "auto": {
+      "mean": 117.5,
+      "spread": 53.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "12a-glazing-hand",
+     "file": "12a-glazing-hand-phone-land.png",
+     "expect": "유약을 칠하는 동안 붓 쥔 흰 손 스티커가 그릇 앞 유약 경계에 있음",
+     "msFromStart": 36383,
+     "msFromLastShot": 3939,
+     "auto": {
+      "mean": 120.2,
+      "spread": 55.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "12-glazed",
+     "file": "12-glazed-phone-land.png",
+     "expect": "그림이 그려진 그릇에 물빛 유약 경계가 보임(기존 그리기·유약 화면 보존), 단추 '가마에 넣기'",
+     "msFromStart": 37778,
+     "msFromLastShot": 1395,
+     "auto": {
+      "mean": 120.5,
+      "spread": 55.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "13-kiln-load",
+     "file": "13-kiln-load-phone-land.png",
+     "expect": "큰 가마 단면(입구가 그릇보다 확실히 높고 넓음), 가마 꼭대기가 위쪽 막대에 안 가림. 그릇은 가마 왼쪽 벽 바깥 나무판 위(벽·기둥과 겹치지 않음), 나무판이 숯에 묻히지 않음, 안내 상자와 안 겹침",
+     "msFromStart": 40121,
+     "msFromLastShot": 2343,
+     "auto": {
+      "mean": 64.7,
+      "spread": 50.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "14-sliding-in",
+     "file": "14-sliding-in-phone-land.png",
+     "expect": "주먹 모양 흰 손 스티커(손가락 마디가 보임)가 그릇 옆에 붙어 그릇을 가마 안으로 미는 중",
+     "msFromStart": 40988,
+     "msFromLastShot": 867,
+     "auto": {
+      "mean": 64.7,
+      "spread": 51.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "15-heating-hint",
+     "file": "15-heating-hint-phone-land.png",
+     "expect": "그릇이 가마 입구 안 받침 위에 여유 있게 들어감. 온도 눈금. 흐린 가리키는 흰 손 스티커가 장작더미에서 불구멍 쪽으로 움직임",
+     "msFromStart": 46022,
+     "msFromLastShot": 5034,
+     "auto": {
+      "mean": 68.3,
+      "spread": 55.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "16-log-in-hand",
+     "file": "16-log-in-hand-phone-land.png",
+     "expect": "주먹 모양 흰 손 스티커가 가로로 누운 장작 가운데를 쥠, 장작 양끝이 스티커 양옆으로 길게 나옴",
+     "msFromStart": 46693,
+     "msFromLastShot": 671,
+     "auto": {
+      "mean": 68.3,
+      "spread": 55.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "17-fire",
+     "file": "17-fire-phone-land.png",
+     "expect": "가마 아래 장작이 타고 불빛이 밝음, 그릇이 붉게 달아오름, 안내 '곧 끝나! 끝날 때 바늘이 있는 칸으로 구워져.', 바늘이 가운데(맑은 불) 칸",
+     "msFromStart": 55352,
+     "msFromLastShot": 8659,
+     "auto": {
+      "mean": 74.2,
+      "spread": 55,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "18-unload",
+     "file": "18-unload-phone-land.png",
+     "expect": "불이 사그라든 큰 가마 안에 구운 그릇, 안내 '꺼내기', 온도 바늘이 맑은 불 칸에 그대로 멈춰 있음",
+     "msFromStart": 58257,
+     "msFromLastShot": 2905,
+     "auto": {
+      "mean": 67.6,
+      "spread": 55.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "19-taking-out",
+     "file": "19-taking-out-phone-land.png",
+     "expect": "주먹 모양 흰 손 스티커가 그릇 옆에 붙어 가마 밖 나무판 쪽으로 꺼내는 중",
+     "msFromStart": 59085,
+     "msFromLastShot": 828,
+     "auto": {
+      "mean": 69.3,
+      "spread": 56,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "20-ready",
+     "file": "20-ready-phone-land.png",
+     "expect": "물레 위 완성 그릇, 제목 옆 불 이름 표(맑은 불), 주인 말 '맑은 불로 구웠어. 유약이 고르게 녹아 맑고 매끈해.', '보관하고 전시' 단추",
+     "msFromStart": 61503,
+     "msFromLastShot": 2418,
+     "auto": {
+      "mean": 120.1,
+      "spread": 55.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "21-saved",
+     "file": "21-saved-phone-land.png",
+     "expect": "제목이 '1호 · 장터 전시 중', '거리에서 보기' 단추",
+     "msFromStart": 62847,
+     "msFromLastShot": 1344,
+     "auto": {
+      "mean": 121.6,
+      "spread": 56.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "22-street",
+     "file": "22-street-phone-land.png",
+     "expect": "장터 거리로 돌아옴, 그릇집 판매대에 방금 만든 그릇(맑은 불: 크림빛)이 놓임, 검거나 회갈색이 아님",
+     "msFromStart": 66992,
+     "msFromLastShot": 4145,
+     "auto": {
+      "mean": 94.2,
+      "spread": 39.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "23-revisit",
+     "file": "23-revisit-phone-land.png",
+     "expect": "다시 접속해도 같은 그릇(1호 · 장터 전시 중)과 같은 불 결과 글이 나옴",
+     "msFromStart": 77841,
+     "msFromLastShot": 10849,
+     "auto": {
+      "mean": 121.5,
+      "spread": 56.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    }
+   ],
+   "console": []
+  },
+  {
+   "name": "tablet-land",
+   "size": "1280x800@1.5",
+   "webgl": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "shots": [
+    {
+     "scene": "01-prep",
+     "file": "01-prep-tablet-land.png",
+     "expect": "흙 준비: 왼쪽 밝은 나무판·흰 천 위 갈색 흙덩이, 가운데 물레, 오른쪽 물그릇. 휴대폰 가로에서 위쪽 '그림 설명' 단추가 뒤 항아리에 걸리지 않음(벽 쪽에 있음)",
+     "msFromStart": 10530,
+     "msFromLastShot": 10530,
+     "auto": {
+      "mean": 106.6,
+      "spread": 43.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "02-knead-press",
+     "file": "02-knead-press-tablet-land.png",
+     "expect": "흰 반투명 손 스티커(테두리 또렷, 소매·피부색 없음, 손바닥 모양)가 흙덩이 위에 있고 3D 흙덩이가 납작하게 눌림",
+     "msFromStart": 11408,
+     "msFromLastShot": 878,
+     "auto": {
+      "mean": 109.4,
+      "spread": 46.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "03-kneaded",
+     "file": "03-kneaded-tablet-land.png",
+     "expect": "흙덩이 혹이 줄어 처음보다 매끈하고 둥긂. 안내 글이 '매끈해졌어!'로 바뀜",
+     "msFromStart": 14622,
+     "msFromLastShot": 3214,
+     "auto": {
+      "mean": 106.3,
+      "spread": 43.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "04-water-carry",
+     "file": "04-water-carry-tablet-land.png",
+     "expect": "흰 손 스티커가 손가락을 아래로 하고 물그릇에서 흙 쪽으로 가는 중, 손가락 끝 바로 아래로 파란 물방울이 떨어짐(손등 위에 겹치지 않음)",
+     "msFromStart": 15502,
+     "msFromLastShot": 880,
+     "auto": {
+      "mean": 110.4,
+      "spread": 46.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "05-wet",
+     "file": "05-wet-tablet-land.png",
+     "expect": "흙덩이 색이 처음보다 짙고 윤이 남. 안내 글 '흙이 촉촉해!'",
+     "msFromStart": 17752,
+     "msFromLastShot": 2250,
+     "auto": {
+      "mean": 105.2,
+      "spread": 42.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "06-carry",
+     "file": "06-carry-tablet-land.png",
+     "expect": "흰 손 스티커 아래 3D 흙덩이가 들려 나무판과 물레 사이에 있음",
+     "msFromStart": 18813,
+     "msFromLastShot": 1061,
+     "auto": {
+      "mean": 108.9,
+      "spread": 46.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "07-on-wheel",
+     "file": "07-on-wheel-tablet-land.png",
+     "expect": "물레 위에 그릇 모양 흙이 앉아 돎. 화면이 물레 가까이로 바뀜. 빚기 단추(손바닥·물레·되돌리기·그림 그리기)가 잘리지 않음",
+     "msFromStart": 20609,
+     "msFromLastShot": 1796,
+     "auto": {
+      "mean": 110.4,
+      "spread": 45.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "08-ghost-hint",
+     "file": "08-ghost-hint-tablet-land.png",
+     "expect": "더 흐린 흰 손 스티커(검지로 가리키는 모양)가 그릇 오른쪽 배를 가리키며 시범",
+     "msFromStart": 23216,
+     "msFromLastShot": 2607,
+     "auto": {
+      "mean": 112.1,
+      "spread": 45.8,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "09-push",
+     "file": "09-push-tablet-land.png",
+     "expect": "흰 손바닥 스티커가 그릇 오른쪽 옆에 있고, 닿은 높이에 노란 띠, 근처에 흙 방울, 그 높이가 오목해짐",
+     "msFromStart": 24212,
+     "msFromLastShot": 996,
+     "auto": {
+      "mean": 113.2,
+      "spread": 46.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "10-limit",
+     "file": "10-limit-tablet-land.png",
+     "expect": "왼쪽 허리가 많이 좁아진 그릇, 안내 글 '벽이 너무 얇아지면 무너져. 여기까지만!'",
+     "msFromStart": 27041,
+     "msFromLastShot": 2829,
+     "auto": {
+      "mean": 113.7,
+      "spread": 47.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "11-lip",
+     "file": "11-lip-tablet-land.png",
+     "expect": "집는 모양 흰 손 스티커가 그릇 입술에 있고 그릇 키가 커짐. 그릇 꼭대기와 손이 위쪽 막대 아래",
+     "msFromStart": 28788,
+     "msFromLastShot": 1747,
+     "auto": {
+      "mean": 112.5,
+      "spread": 46.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "12a-glazing-hand",
+     "file": "12a-glazing-hand-tablet-land.png",
+     "expect": "유약을 칠하는 동안 붓 쥔 흰 손 스티커가 그릇 앞 유약 경계에 있음",
+     "msFromStart": 32874,
+     "msFromLastShot": 4086,
+     "auto": {
+      "mean": 120.2,
+      "spread": 51.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "12-glazed",
+     "file": "12-glazed-tablet-land.png",
+     "expect": "그림이 그려진 그릇에 물빛 유약 경계가 보임(기존 그리기·유약 화면 보존), 단추 '가마에 넣기'",
+     "msFromStart": 34389,
+     "msFromLastShot": 1515,
+     "auto": {
+      "mean": 120.6,
+      "spread": 51.8,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "13-kiln-load",
+     "file": "13-kiln-load-tablet-land.png",
+     "expect": "큰 가마 단면(입구가 그릇보다 확실히 높고 넓음), 가마 꼭대기가 위쪽 막대에 안 가림. 그릇은 가마 왼쪽 벽 바깥 나무판 위(벽·기둥과 겹치지 않음), 나무판이 숯에 묻히지 않음, 안내 상자와 안 겹침",
+     "msFromStart": 36922,
+     "msFromLastShot": 2533,
+     "auto": {
+      "mean": 56.9,
+      "spread": 38.4,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "14-sliding-in",
+     "file": "14-sliding-in-tablet-land.png",
+     "expect": "주먹 모양 흰 손 스티커(손가락 마디가 보임)가 그릇 옆에 붙어 그릇을 가마 안으로 미는 중",
+     "msFromStart": 37988,
+     "msFromLastShot": 1066,
+     "auto": {
+      "mean": 56.9,
+      "spread": 39.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "15-heating-hint",
+     "file": "15-heating-hint-tablet-land.png",
+     "expect": "그릇이 가마 입구 안 받침 위에 여유 있게 들어감. 온도 눈금. 흐린 가리키는 흰 손 스티커가 장작더미에서 불구멍 쪽으로 움직임",
+     "msFromStart": 43126,
+     "msFromLastShot": 5138,
+     "auto": {
+      "mean": 57.6,
+      "spread": 40.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "16-log-in-hand",
+     "file": "16-log-in-hand-tablet-land.png",
+     "expect": "주먹 모양 흰 손 스티커가 가로로 누운 장작 가운데를 쥠, 장작 양끝이 스티커 양옆으로 길게 나옴",
+     "msFromStart": 43983,
+     "msFromLastShot": 857,
+     "auto": {
+      "mean": 57.6,
+      "spread": 40.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "17-fire",
+     "file": "17-fire-tablet-land.png",
+     "expect": "가마 아래 장작이 타고 불빛이 밝음, 그릇이 붉게 달아오름, 안내 '곧 끝나! 끝날 때 바늘이 있는 칸으로 구워져.', 바늘이 가운데(맑은 불) 칸",
+     "msFromStart": 52720,
+     "msFromLastShot": 8737,
+     "auto": {
+      "mean": 64,
+      "spread": 42.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "18-unload",
+     "file": "18-unload-tablet-land.png",
+     "expect": "불이 사그라든 큰 가마 안에 구운 그릇, 안내 '꺼내기', 온도 바늘이 맑은 불 칸에 그대로 멈춰 있음",
+     "msFromStart": 55289,
+     "msFromLastShot": 2569,
+     "auto": {
+      "mean": 57.8,
+      "spread": 42,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "19-taking-out",
+     "file": "19-taking-out-tablet-land.png",
+     "expect": "주먹 모양 흰 손 스티커가 그릇 옆에 붙어 가마 밖 나무판 쪽으로 꺼내는 중",
+     "msFromStart": 56331,
+     "msFromLastShot": 1042,
+     "auto": {
+      "mean": 59.1,
+      "spread": 43.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "20-ready",
+     "file": "20-ready-tablet-land.png",
+     "expect": "물레 위 완성 그릇, 제목 옆 불 이름 표(맑은 불), 주인 말 '맑은 불로 구웠어. 유약이 고르게 녹아 맑고 매끈해.', '보관하고 전시' 단추",
+     "msFromStart": 58912,
+     "msFromLastShot": 2581,
+     "auto": {
+      "mean": 121.4,
+      "spread": 52.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "21-saved",
+     "file": "21-saved-tablet-land.png",
+     "expect": "제목이 '1호 · 장터 전시 중', '거리에서 보기' 단추",
+     "msFromStart": 60429,
+     "msFromLastShot": 1517,
+     "auto": {
+      "mean": 121.8,
+      "spread": 52.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "22-street",
+     "file": "22-street-tablet-land.png",
+     "expect": "장터 거리로 돌아옴, 그릇집 판매대에 방금 만든 그릇(맑은 불: 크림빛)이 놓임, 검거나 회갈색이 아님",
+     "msFromStart": 64933,
+     "msFromLastShot": 4504,
+     "auto": {
+      "mean": 96.1,
+      "spread": 38.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "23-revisit",
+     "file": "23-revisit-tablet-land.png",
+     "expect": "다시 접속해도 같은 그릇(1호 · 장터 전시 중)과 같은 불 결과 글이 나옴",
+     "msFromStart": 75066,
+     "msFromLastShot": 10133,
+     "auto": {
+      "mean": 121.7,
+      "spread": 52.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    }
+   ],
+   "console": []
+  }
+ ]
+}
