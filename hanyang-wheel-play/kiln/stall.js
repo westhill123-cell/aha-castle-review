@@ -22,11 +22,12 @@ export function exhibit(scene){
  // two colours like the finished pot: the glazed part above the glaze line in the fire's colour, the bare
  // clay below it in the clay's own warm colour
  {const uv=geometry.attributes.uv,tint=geometry.attributes.color,line=piece.line??.18
-  const glaze=new T.Color([0xf3c9a0,0xfff7ea,0xbfe6d6][fire]),clay=new T.Color(0xd09066),c=new T.Color()
+  // the colours are set, not multiplied with the lathe's warm clay tone, so the glazed part reads cream like the finished pot
+  const glaze=new T.Color([0xf3d2b0,0xfffaf0,0xd4efe3][fire]),clay=new T.Color(0xe3bd98),c=new T.Color()
   if(uv&&tint)for(let i=0;i<tint.count;i++){
    // the low-detail pot keeps its height as .2+.72*h on the outside; .96 is the rim and inside, .15 the foot
    const u=uv.getY(i),h=u>.94?1:u<.19?0:(u-.2)/.72,k=Math.min(1,Math.max(0,(h-line+.012)/.024))
-   c.copy(clay).lerp(glaze,k);tint.setXYZ(i,tint.getX(i)*c.r,tint.getY(i)*c.g,tint.getZ(i)*c.b)
+   c.copy(clay).lerp(glaze,k);tint.setXYZ(i,c.r,c.g,c.b)
   }
   if(tint)tint.needsUpdate=true}
  const mat=new T.MeshStandardMaterial({map:image,vertexColors:true,roughness:[.92,.3,.18][fire],metalness:0,color:0xffffff})

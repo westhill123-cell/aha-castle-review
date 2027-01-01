@@ -353,7 +353,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(need)mode='tight'
   if(mode==='tight'&&!portrait){
    // with customers coming in (orders), the wheel sits a little left so the customer at the right stays in view
-   if(orders)cx=W*(W>=1100?.41:wideScreen?.45:.43)
+   if(orders)cx=W*(W>=1100?.37:wideScreen?.45:.43)
    // landscape: the tallest pot (2.57) with the pinching hand above its lip must stay below the
    // top bar (back, title and the picture-book button, about 64px). Lower the wheel first,
    // then step back if lowering alone is not enough.
@@ -518,6 +518,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   visitor.want(open?who:null)
   // while the ruler of a height check is up, the bubble steps aside so the red band shows
   visitor.quiet(!!orders.reach)
+  visitor.room(m==='give')
   if(who&&m!=='paying'&&m!=='paid')visitor.say(m==='give'?'제 주문대로네요! 이리 주세요.':who.ask)
   if(visitor.carrying&&open){
    // the pot rests in the customer's hands: its foot a little below them
