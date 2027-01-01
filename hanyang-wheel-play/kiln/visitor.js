@@ -21,7 +21,7 @@ const LOOK={
 }
 // in front of the back shelf, right of the wheel, so no jar on the shelf stands in front of the customer
 // in front of the shop counter (its top must not cut through the customer), right of the wheel, behind the water bowl
-const SPOT=new T.Vector3(.3,0,.56),DOOR=new T.Vector3(.3,0,2.9),ASIDE=new T.Vector3(.32,0,.3),BACK=new T.Vector3(.2,0,.42)
+const SPOT=new T.Vector3(.3,0,.56),DOOR=new T.Vector3(.3,0,2.9),ASIDE=new T.Vector3(.05,0,.44),BACK=new T.Vector3(.2,0,.42)
 const SIZE=.9
 
 export function makeVisitor({stand,host}){

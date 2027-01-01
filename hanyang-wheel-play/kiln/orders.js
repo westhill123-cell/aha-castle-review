@@ -126,7 +126,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
  // a brighter bronze with a little glow, so the coins stand out from the wooden wheel board
  const coinMat=new T.MeshStandardMaterial({color:0xf0c060,roughness:.28,metalness:.5,emissive:0x4a3000})
  // a dark red cloth where the coins land, so they stand out from the wooden board
- const cloth=new T.Mesh(new T.BoxGeometry(.36,.006,.38),new T.MeshStandardMaterial({color:0x7a2418,roughness:.9}));cloth.position.set(-.19,.796,-.22);cloth.visible=false;group.add(cloth)
+ const cloth=new T.Mesh(new T.BoxGeometry(.36,.006,.38),new T.MeshStandardMaterial({color:0x7a2418,roughness:.9}));cloth.position.set(-.3,.796,-.04);cloth.visible=false;group.add(cloth)
  const coins=[];for(let i=0;i<9;i++){const c=new T.Mesh(coinGeo,coinMat);c.visible=false;group.add(c);coins.push(c)}
  const parts=[water,stream,jar,stopper,ladleBowl,ladleHandle,stick,band,cloth]
  const R={mode:'idle',steps:[],i:0,t:0,result:null,spill:0,give:null,coinT:-1,paid:0,order:null}
@@ -242,7 +242,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
      c.visible=k>0
      // they land in a row on the front of the wheel board, lying flat, easy to count
      // rows of three on the left half of the wheel head, where the customer's pot never passes over them
-     const zEnd=-.32+(i%3)*.1,xEnd=[-.3,-.19,-.08][Math.floor(i/3)]
+     const zEnd=-.14+(i%3)*.1,xEnd=[-.41,-.3,-.19][Math.floor(i/3)]
      c.position.set(-.34+(xEnd+.34)*k,1.2+(.8-1.2)*k+Math.sin(Math.PI*k)*.2,.95+(zEnd-.95)*k)
      c.rotation.set(Math.PI/2*Math.min(1,k*1.4),0,k*2)
     }

@@ -216,7 +216,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function climbCard(phase){
   const steps=['그릇 넣기','입구 막기','불 지피기','장작 넣기','식히기','꺼내기'],at={load:0,seal:1,light:2,heating:3,night:4,unseal:5,unload:5,home:6,back:6}[phase]
   const road='<ol class="climbSteps">'+steps.map((w,i)=>'<li class="'+(i<at?'done':i===at?'now':'')+'">'+w+'</li>').join('')+'</ol>'
-  const legend='<p class="fireKey"><i style="background:#c42a12"></i>빨강 은은한 불 <i style="background:#ff7a18"></i>주황 맑은 불 <i style="background:#fff0b8"></i>노란 흰빛 센 불</p>'
+  const legend='<p class="fireKey"><span><i style="background:#c42a12"></i>빨강 은은한 불</span> <span><i style="background:#ff7a18"></i>주황 맑은 불</span> <span><i style="background:#fff0b8"></i>노란 흰빛 센 불</span></p>'
   const card=(title,words,extra='')=>road+'<div class="advice climb"><b>'+title+'</b><span class="say">'+words+'</span>'+extra+'</div>'
   if(phase==='load')return card('오름가마 · 그릇 넣기','산비탈을 따라 칸이 이어진 큰 가마야. 마을 도공들 그릇 앞 빈자리에 내 그릇을 끌어 놓아 봐.')+'<div class="lower">'+btn('unbake','유약으로','back')+'</div>'
   if(phase==='seal')return card('입구 막기','그릇을 다 넣으면 칸 입구를 흙벽돌로 막아. 왼쪽 흙벽돌을 눌러 봐. ('+(firing?.bands||0)+'/3)')
@@ -517,13 +517,19 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const m=orders.mode,who=m==='paying'||m==='paid'?orders.paidTo:orders.order||(offering?orders.offer():null)
   visitor.want(open?who:null)
   // while the ruler of a height check is up, the bubble steps aside so the red band shows
-  visitor.quiet(!!orders.reach)
+  // while the pot is being checked (water, ladle, ruler) the bubble and the customer step aside so the check shows
+  visitor.quiet(!!orders.reach||m==='check')
   visitor.room(m==='give')
+  // while handing over, the buttons on the right step away so the pot and the customer stay in view
+  panel.classList.toggle('giving',m==='give'&&open)
   if(who&&m!=='paying'&&m!=='paid')visitor.say(m==='give'?'제 주문대로네요! 이리 주세요.':who.ask)
   if(visitor.carrying&&open){
    // the pot rests in the customer's hands: its foot a little below them
    // held low in both arms, so the customer's face stays in view above the pot
-   const h=visitor.hands(v3b);body.position.lerp(h.setY(h.y-S*(foot+A.piece.height)*.78),Math.min(1,dt*7));body.visible=true
+   // the pot sits just in front of the hands (toward the way the customer faces), so the fingers touch its sides and never poke through
+   const h=visitor.hands(v3b),R=S*Math.max(...A.piece.r)
+   h.x-=.9*R*.62;h.z-=.43*R*.62
+   body.position.lerp(h.setY(h.y-S*(foot+A.piece.height)*.78),Math.min(1,dt*7));body.visible=true
   }
   if(visitor.tick(dt,t,calm,c,open)==='gone'){body.position.set(0,base,0);body.visible=A.stage!=='prep'}
  }

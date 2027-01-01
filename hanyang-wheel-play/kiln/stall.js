@@ -23,10 +23,13 @@ export function exhibit(scene){
  // clay below it in the clay's own warm colour
  {const uv=geometry.attributes.uv,tint=geometry.attributes.color,line=piece.line??.18
   // the colours are set, not multiplied with the lathe's warm clay tone, so the glazed part reads cream like the finished pot
-  const glaze=new T.Color([0xf3d2b0,0xfffaf0,0xd4efe3][fire]),clay=new T.Color(0xe3bd98),c=new T.Color()
+  const glaze=new T.Color([0xf6dcc0,0xffffff,0xe2f5ec][fire]),clay=new T.Color(0xf2e0cb),c=new T.Color()
   if(uv&&tint)for(let i=0;i<tint.count;i++){
    // the low-detail pot keeps its height as .2+.72*h on the outside; .96 is the rim and inside, .15 the foot
-   const u=uv.getY(i),h=u>.94?1:u<.19?0:(u-.2)/.72,k=Math.min(1,Math.max(0,(h-line+.012)/.024))
+   const u=uv.getY(i)
+   // the wooden bat under the pot (.048) keeps its own wood colour
+   if(u<.1)continue
+   const h=u>.94?1:u<.19?0:(u-.2)/.72,k=Math.min(1,Math.max(0,(h-line+.012)/.024))
    c.copy(clay).lerp(glaze,k);tint.setXYZ(i,c.r,c.g,c.b)
   }
   if(tint)tint.needsUpdate=true}
@@ -37,7 +40,7 @@ export function exhibit(scene){
  // colours so it looks as bright on the street as on the finished-pot screen
  pot.scale.setScalar(Math.min(.172,.2/Math.max(...piece.r)))
  // the street is lit more dimly than the pottery: lift this pot's own light so it shows as bright as on the finished-pot screen
- mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.27;\n#include <opaque_fragment>')}
+ mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.42;\n#include <opaque_fragment>')}
  pot.position.set(4.47,.748+.21*pot.scale.y,11.62)
  pot.rotation.y=angle+Math.atan2(1.91-pot.position.x,12.46-pot.position.z)
  pot.receiveShadow=true

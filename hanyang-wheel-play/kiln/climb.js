@@ -14,12 +14,12 @@ import {WINDOW,classify} from './firing.js'
 
 export const FLOOR=.737
 // the board with the child's pot stands left of the chamber door, in front of the kiln wall
-const OUT=new T.Vector3(-.62,.775,-1.1)
+const OUT=new T.Vector3(-.62,.775,-.92)
 const FACE=-.4,DOOR_W=.48,DOOR_H=.8,VAULT_W=.72,VAULT_H=.98,DEPTH=1.25
 // the chambers climb up and away to the left; the firebox is at the bottom, right of the child's chamber
 const CHAMBERS=[[0,0,0],[.95,.42,-1.22],[1.9,.84,-2.44]]
 const MOUTH=new T.Vector3(-.36,.6,1.05),STOKE=new T.Vector3(-.5,FLOOR+.25,.57),PEEP=new T.Vector3(-.535,FLOOR+.4,0)
-const PILE=new T.Vector3(-.5,.44,1.6),BRICKS=new T.Vector3(-.78,.44,-.6)
+const PILE=new T.Vector3(-.5,.44,1.42),BRICKS=new T.Vector3(-.78,.44,-.6)
 const up=new T.Vector3(0,1,0),away=new T.Vector3(1,0,0),DOWN=new T.Vector3(0,-1,0)
 // the fire's colour through the peep hole: dull red, red, orange, yellow-white, in the same bands as the needle
 const FIRE=[[0,0x5a1608],[.3,0xc42a12],[.5,0xff7a18],[.68,0xffa630],[.86,0xfff0b8]]
@@ -70,12 +70,14 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
   const m=new T.Mesh(new T.ConeGeometry(w,h,6,1),flat(c));m.position.set(6.6,2.75+h/2,z);m.rotation.y=.4;far.add(m)
  }
  const wallMat=flat(0xc9c0ad),tile=flat(0x3d3a3c)
- const cityWall=new T.Mesh(new T.BoxGeometry(.12,.26,13),wallMat);cityWall.position.set(5.85,2.93,0);far.add(cityWall)
- for(let z=-6.3;z<=6.3;z+=.36){const b=new T.Mesh(new T.BoxGeometry(.12,.08,.2),wallMat);b.position.set(5.84,3.1,z);far.add(b)}
- const gate=new T.Mesh(new T.BoxGeometry(.16,.3,.9),wallMat);gate.position.set(5.8,3.0,1.6);far.add(gate)
- const gateHole=new T.Mesh(new T.BoxGeometry(.05,.16,.22),tile);gateHole.position.set(5.71,2.93,1.6);far.add(gateHole)
- const tower=new T.Mesh(new T.BoxGeometry(.14,.16,.7),flat(0x9b3b2c));tower.position.set(5.8,3.23,1.6);far.add(tower)
- const roof=new T.Mesh(new T.CylinderGeometry(.02,.32,.58,4,1),tile);roof.rotation.set(0,Math.PI/4,0);roof.scale.set(1,.34,1.8);roof.position.set(5.8,3.36,1.6);far.add(roof)
+ // the wall runs along the ridge in front of the hill, low enough to show under the top of the screen
+ const WY=2.36
+ const cityWall=new T.Mesh(new T.BoxGeometry(.12,.3,13),wallMat);cityWall.position.set(5.85,WY,0);far.add(cityWall)
+ for(let z=-6.3;z<=6.3;z+=.36){const b=new T.Mesh(new T.BoxGeometry(.12,.09,.2),wallMat);b.position.set(5.84,WY+.19,z);far.add(b)}
+ const gate=new T.Mesh(new T.BoxGeometry(.16,.36,1),wallMat);gate.position.set(5.8,WY+.04,-.6);far.add(gate)
+ const gateHole=new T.Mesh(new T.BoxGeometry(.05,.2,.26),tile);gateHole.position.set(5.71,WY-.02,-.6);far.add(gateHole)
+ const tower=new T.Mesh(new T.BoxGeometry(.14,.2,.8),flat(0x9b3b2c));tower.position.set(5.8,WY+.32,-.6);far.add(tower)
+ const roof=new T.Mesh(new T.CylinderGeometry(.02,.36,.6,4,1),tile);roof.rotation.set(0,Math.PI/4,0);roof.scale.set(1,.36,1.9);roof.position.set(5.8,WY+.5,-.6);far.add(roof)
  const raw=new T.Color(0xd8d0c2)
  const chambers=CHAMBERS.map(([x,y,z],k)=>{
   const c=new T.Group();c.position.set(x,y,z);group.add(c)
@@ -106,7 +108,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
    const count=Math.max(1,Math.round(2*half/bw)),w=2*half/count
    for(let i=0;i<count;i++){
     const zz=-half+w*(i+.5)
-    const b=new T.Mesh(new T.BoxGeometry(.1,bh*.92,w*.92),brickMat[(row+i+k)%4])
+    const b=new T.Mesh(new T.BoxGeometry(.1,bh*.985,w*.985),brickMat[(row+i+k)%4])
     b.position.set(FACE-.06,FLOOR+h,zz);b.visible=false;c.add(b)
     bands[Math.min(2,Math.floor(h/(DOOR_H/3)))].push(b)
    }
