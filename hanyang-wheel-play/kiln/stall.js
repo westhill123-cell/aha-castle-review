@@ -25,7 +25,8 @@ export function exhibit(scene){
  // a little smaller than before so a tall pot stays below the potter's chin, and a soft glow of its own
  // colours so it looks as bright on the street as on the finished-pot screen
  pot.scale.setScalar(Math.min(.172,.2/Math.max(...piece.r)))
- mat.emissive.setHex(0x4a4640);mat.emissiveMap=image
+ // the street is lit more dimly than the pottery: lift this pot's own light so it shows as bright as on the finished-pot screen
+ mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.27;\n#include <opaque_fragment>')}
  pot.position.set(4.47,.748+.21*pot.scale.y,11.62)
  pot.rotation.y=angle+Math.atan2(1.91-pot.position.x,12.46-pot.position.z)
  pot.receiveShadow=true

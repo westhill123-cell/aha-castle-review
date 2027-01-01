@@ -219,7 +219,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
      const stopAt=top+.02,deep=base+S*(foot+p.height*Math.min(1,vIn)),y0=top+.25
      const y=e<.75?y0+(stopAt-y0)*e/.75:(fall?stopAt+(deep-stopAt)*(e-.75)/.25:stopAt)
      if(narrow){stopper.visible=true;stopper.scale.set(r,.06,r);stopper.position.set(0,y+.03,0)}
-     else{ladleBowl.visible=true;ladleBowl.scale.set(r,r*.32,r);ladleBowl.position.set(0,y+r*.32,0);ladleHandle.visible=true;ladleHandle.scale.set(1.3,1.2,1.3);ladleHandle.position.set(0,y+r*.32+.28,-r*.8);ladleHandle.rotation.set(-.45,0,0)}
+     else{ladleBowl.visible=true;ladleBowl.scale.set(r,r*.32,r);ladleBowl.position.set(0,y+r*.32,0);ladleHandle.visible=true;ladleHandle.scale.set(1.3,.85,1.3);ladleHandle.position.set(0,y+r*.32+.11,-r*.8-.18);ladleHandle.rotation.set(-1.05,0,0)}
      if(R.t>2.2)next()
     }else if(s.k==='tall'||s.k==='low'){
      const mark=base+S*(foot+(s.k==='tall'?1.25:.75)*2*m.rmax),z=S*m.rmax+.09,e=Math.min(1,R.t/.8)

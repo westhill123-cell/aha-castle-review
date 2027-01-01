@@ -36,9 +36,11 @@ export function makePot(options){
   let x=box.left+box.width*(1+v.x)/2,y=box.top+box.height*(1-v.y)/2
   // when the street shows its own '그릇집' name tag, the bubble sits just above it instead of over it
   const tag=document.querySelector('#sights .target[data-place="jar"]'),r=tag?.getBoundingClientRect()
-  if(r&&r.width>0&&getComputedStyle(tag).display!=='none'&&getComputedStyle(tag).visibility!=='hidden'){x=r.left+r.width/2;y=r.top-6}
+  const tagged=r&&r.width>0&&getComputedStyle(tag).display!=='none'&&getComputedStyle(tag).visibility!=='hidden'
   const inView=v.z>0&&v.z<1
   gate.bubble.hidden=!inView
+  // beside the tag, level with it, so the tag stays readable even when the bubble is pushed below the top buttons
+  if(tagged){const half=(gate.bubble.offsetWidth||170)/2;x=r.right+half+10;if(x+half>box.right-8)x=r.left-half-10;y=r.bottom+2}
   // close to the stall the potter's head is above the screen: keep the bubble inside, below the top buttons
   if(inView){const half=(gate.bubble.offsetWidth||170)/2;x=Math.min(box.right-half-8,Math.max(box.left+half+8,x));y=Math.max(box.top+(box.height<=430?112:118),Math.min(box.bottom-150,y))
    gate.bubble.style.left=x.toFixed(0)+'px';gate.bubble.style.top=y.toFixed(0)+'px'}

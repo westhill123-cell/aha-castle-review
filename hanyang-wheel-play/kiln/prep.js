@@ -90,7 +90,7 @@ export function makePrep({stand,hand,drops,cue,say,buzzOn=true}){
   if(caster.intersectObject(bowl,false)[0]||caster.intersectObject(water,false)[0]){
    L.mode='water';L.sx=px;L.sy=py
    const p=spots.bowl.clone().setY(.83)
-   hand.ghost(1);hand.show('press',tmp2.copy(p).setY(p.y+.24),DOWN,AWAY,.24)
+   hand.ghost(1);hand.show('press',tmp2.copy(p).setY(p.y+.24),DOWN,AWAY,.24,true)
    for(let i=0;i<5;i++)drops.spawn(tmp.copy(p),tmp2.set(0,.6,0),0x6ec3ee,.4)
    cue('water',.8);return true
   }
@@ -118,7 +118,7 @@ export function makePrep({stand,hand,drops,cue,say,buzzOn=true}){
   if(L.mode==='water'){
    const p=onPlane(caster,.95);if(!p)return
    // fingers down: the sticker's fingertips sit on the finger and the water drips from them
-   hand.ghost(1);hand.show('press',tmp.set(p.x,p.y+.24,p.z),DOWN,AWAY,.24)
+   hand.ghost(1);hand.show('press',tmp.set(p.x,p.y+.24,p.z),DOWN,AWAY,.24,true)
    // water drips just past the fingertips. The camera looks down over the back of the hand,
    // so a drop right under the fingers is hidden by them; past their tips it is in the open.
    const tip=tmp2.set(p.x,p.y-.03,p.z)

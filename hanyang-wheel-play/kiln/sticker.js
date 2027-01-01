@@ -25,7 +25,8 @@ export function makeSticker(){
  function screen(v,cam,out){v.project(cam);out.x=(v.x+1)/2*W;out.y=(1-v.y)/2*H;return out}
  const P={x:0,y:0},Q={x:0,y:0},R={x:0,y:0}
  return {
-  show(kind,at,main,second,size=.14){S.kind=kind;S.visible=true;S.at.copy(at);S.main.copy(main);S.second.copy(second);S.size=size},
+  // free=true keeps the direction as given, fingers down included (the hand that carries water)
+  show(kind,at,main,second,size=.14,free=false){S.kind=kind;S.visible=true;S.at.copy(at);S.main.copy(main);S.second.copy(second);S.size=size;S.free=free===true},
   hide(){S.visible=false;if(S.shown){S.shown.style.display='none';S.shown=null}},
   ghost(o){S.fade=o},
   get kind(){return S.kind},get visible(){return S.visible},
@@ -48,8 +49,10 @@ export function makeSticker(){
    // seen from the child's own eyes the hand comes from below: wrist toward the bottom of the
    // screen, fingers toward the far side. A direction that would point the fingers down is turned
    // round, and the tilt stays within about 45 degrees of upright
-   if(Math.abs(angle)>Math.PI/2)angle-=Math.sign(angle)*Math.PI
-   angle=Math.max(-.8,Math.min(.8,angle))
+   if(!S.free){
+    if(Math.abs(angle)>Math.PI/2)angle-=Math.sign(angle)*Math.PI
+    angle=Math.max(-.8,Math.min(.8,angle))
+   }
    screen(b.copy(S.second).applyMatrix3(q).normalize().multiplyScalar(.1).add(a),cam,Q)
    const sx=Q.x-P.x,sy=Q.y-P.y,flip=sx>.3*Math.hypot(sx,sy)?-1:1
    img.style.transform='translate('+(P.x-art.ax).toFixed(1)+'px,'+(P.y-art.ay).toFixed(1)+'px) rotate('+angle.toFixed(3)+'rad) scale('+(scale*flip).toFixed(3)+','+scale.toFixed(3)+')'

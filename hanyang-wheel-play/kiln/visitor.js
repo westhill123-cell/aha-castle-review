@@ -1,64 +1,78 @@
-// The customer who comes into the pottery (orders only): walks in and stands by the counter, asks in a
+// The customer who comes into the pottery (orders only): walks in and stands by the wheel, asks in a
 // speech bubble, takes the pot in both hands, looks at it pleased, bows, and walks out carrying it.
-// A small low-poly figure built here (the street's own figures are fixed in the street scene), with
-// a hat or hair that tells the customers apart. Stand space: +Z to the right of the wheel, -X toward
-// the viewer.
+// The customer is a townsperson built the same way as the market's residents (townsfolk.js), with the
+// clothes, hair and hat that tell the customers apart. Stand space: +Z to the right of the wheel,
+// -X toward the viewer.
 import * as T from '../lib/three.module.js'
+import {makeFolk} from './townsfolk.js'
 
+// each customer as a townsperson: market hats are 0 cap, 1 black gat, 2 straw hat, 3 white headband; -1 shaven head
 const LOOK={
- jumak:{robe:0x8a6d4b,top:0xe9dcc0,hat:'band'},
- yakbang:{robe:0x5b7f6a,top:0xe8e2d0,hat:'gat'},
- seodang:{robe:0xe8e2d0,top:0xf4efe4,hat:'gat'},
- tteok:{robe:0xd98aa0,top:0xf3e6c8,hat:'bun'},
- naru:{robe:0x6b5a3a,top:0xb99a6a,hat:'straw'},
- daegam:{robe:0x7a3b5e,top:0xf1e3cf,hat:'bun'},
- hwawon:{robe:0x3d5c8a,top:0xe8e2d0,hat:'gat'},
- seunim:{robe:0x8d8a80,top:0xa8a49a,hat:'bald'},
- janchi:{robe:0xe6d7b8,top:0xf4efe4,hat:'band'},
- suldo:{robe:0x6e4a2f,top:0xd8c6a4,hat:'band'}
+ jumak:{female:false,dress:0x625044,coat:0xe7c68a,hat:3,seed:5},
+ yakbang:{female:false,dress:0x254562,coat:0x5783a2,hat:1,seed:3},
+ seodang:{female:false,dress:0x304862,coat:0xe8e2d0,hat:1,seed:6},
+ tteok:{female:true,dress:0xd98aa0,coat:0xf3e6c8,seed:4},
+ naru:{female:false,dress:0x483830,coat:0xb26046,hat:2,seed:0},
+ daegam:{female:true,dress:0x7a3b5e,coat:0xf1e3cf,seed:2},
+ hwawon:{female:false,dress:0x47537b,coat:0x7cbbb5,hat:1,seed:2},
+ seunim:{female:false,dress:0x8d8a80,coat:0xa8a49a,hat:-1,seed:1},
+ janchi:{female:true,dress:0xb72e47,coat:0x8fd5be,seed:6},
+ suldo:{female:false,dress:0x6e4a2f,coat:0xd8c6a4,hat:3,seed:1}
 }
-const SPOT=new T.Vector3(1,0,.45),DOOR=new T.Vector3(1,0,2.7)
+// in front of the back shelf, right of the wheel, so no jar on the shelf stands in front of the customer
+const SPOT=new T.Vector3(.22,0,1.02),DOOR=new T.Vector3(.3,0,2.9)
+const SIZE=.9
 
 export function makeVisitor({stand,host}){
- const root=new T.Group();root.name='그릇집 · 손님';root.visible=false;root.scale.setScalar(.9);stand.add(root)
- const M=c=>new T.MeshStandardMaterial({color:c,roughness:.8})
- const skin=M(0xf0c9a0),dark=M(0x241c18)
- const robeMat=M(0x8a6d4b),topMat=M(0xe9dcc0)
- const body=new T.Group();root.add(body)
- const robe=new T.Mesh(new T.CylinderGeometry(.17,.3,.95,20),robeMat);robe.position.y=.5;body.add(robe)
- const torso=new T.Mesh(new T.CylinderGeometry(.13,.17,.38,18),topMat);torso.position.y=1.15;body.add(torso)
- const head=new T.Mesh(new T.SphereGeometry(.12,20,14),skin);head.position.y=1.46;body.add(head)
- for(const z of [-.045,.045]){const e=new T.Mesh(new T.SphereGeometry(.014,8,6),dark);e.position.set(-.108,1.48,z);body.add(e)}
- const smile=new T.Mesh(new T.TorusGeometry(.03,.006,6,12,Math.PI),dark);smile.rotation.set(0,Math.PI/2,Math.PI);smile.position.set(-.115,1.43,0);body.add(smile)
- // hats and hair, one shown per customer
- const hats={
-  gat:(()=>{const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.26,.26,.01,28),dark);b.position.y=1.56;g.add(b);const c=new T.Mesh(new T.CylinderGeometry(.08,.09,.14,20),dark);c.position.y=1.63;g.add(c);return g})(),
-  band:(()=>{const g=new T.Group();const h=new T.Mesh(new T.SphereGeometry(.125,20,10,0,Math.PI*2,0,Math.PI/2.2),dark);h.position.y=1.47;g.add(h);const b=new T.Mesh(new T.TorusGeometry(.122,.018,8,24),M(0xf6f1e4));b.rotation.x=Math.PI/2;b.position.y=1.52;g.add(b);return g})(),
-  bun:(()=>{const g=new T.Group();const h=new T.Mesh(new T.SphereGeometry(.127,20,10,0,Math.PI*2,0,Math.PI/2),dark);h.position.y=1.47;g.add(h);const k=new T.Mesh(new T.SphereGeometry(.06,12,10),dark);k.position.set(.1,1.44,0);g.add(k);return g})(),
-  straw:(()=>{const g=new T.Group();const c=new T.Mesh(new T.ConeGeometry(.3,.16,24),M(0xcfb27a));c.position.y=1.62;g.add(c);return g})(),
-  bald:new T.Group()
+ const root=new T.Group();root.name='그릇집 · 손님';root.visible=false;stand.add(root)
+ // the townsperson faces +Z in its own space; turn it so that, like before, it faces -X (the viewer)
+ const turn=new T.Group();turn.rotation.y=-Math.PI/2;root.add(turn)
+ const folks={}
+ let folk=null
+ function person(id){
+  const key=LOOK[id]?id:'jumak'
+  if(!folks[key]){const f=makeFolk({...LOOK[key],size:SIZE});f.mesh.name='손님 · '+key;f.mesh.visible=false;turn.add(f.mesh);folks[key]=f}
+  return folks[key]
  }
- for(const h of Object.values(hats)){h.visible=false;body.add(h)}
- // arms from the shoulders; they swing while walking and reach forward to take the pot
- const arms=[-1,1].map(s=>{const a=new T.Group();a.position.set(0,1.3,s*.17);const m=new T.Mesh(new T.CylinderGeometry(.035,.04,.4,10),topMat);m.position.y=-.2;a.add(m);const h=new T.Mesh(new T.SphereGeometry(.045,10,8),skin);h.position.y=-.42;a.add(h);body.add(a);return a})
- // the bubble above the head is a page element, so the words stay sharp and readable
+ // the bubble beside the head is a page element, so the words stay sharp and readable
  const bubble=document.createElement('div');bubble.className='visitBubble';bubble.hidden=true;host.after(bubble)
- const S={want:null,id:null,mode:'gone',t:0,reach:0,bow:0,text:'',carry:false,served:null}
- const hand=new T.Vector3(),tmp=new T.Vector3()
- function dress(id){
-  const L=LOOK[id]||LOOK.jumak;robeMat.color.setHex(L.robe);topMat.color.setHex(L.top)
-  for(const [k,h] of Object.entries(hats))h.visible=k===L.hat
+ const S={want:null,id:null,mode:'gone',t:0,reach:0,bow:0,text:'',carry:false,served:null,quiet:false}
+ const hand=new T.Vector3(),tmp=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
+ function dress(id){for(const f of Object.values(folks))f.mesh.visible=false;folk=person(id);folk.mesh.visible=true}
+ function place(p,rot){root.position.copy(p);root.rotation.y=rot}
+ function pose(t,walk,calm){
+  if(!folk)return
+  const {body,head,arms,legs,lower}=folk
+  const k=calm?0:walk,ph=t*7.5
+  // a walk: legs and arms swing in turn, the body bobs a little
+  legs.forEach((l,i)=>{const s=Math.sin(ph+(i?Math.PI:0));l.hip.rotation.x=-.42*k*s;l.knee.rotation.x=.55*k*Math.max(0,-s)})
+  lower.position.y=.633-(calm?0:.012*k*Math.abs(Math.sin(ph)))
+  // both arms reach forward to take and hold the pot; a bow of thanks bends the body
+  arms.forEach(arm=>{
+   const swing=.32*k*Math.sin(ph+(arm.side<0?Math.PI:0))*(1-S.reach)
+   arm.arm.rotation.set(-1.05*S.reach+swing,0,arm.side*(.08+.18*S.reach))
+   arm.fore.rotation.set(-.55*S.reach,0,-arm.side*.25*S.reach)
+  })
+  body.rotation.x=.38*S.bow
+  head.rotation.x=.18*S.bow-.08*S.reach
  }
- function place(p,faceRight){root.position.copy(p);root.rotation.y=faceRight?Math.PI/2:-.5}
  return {
   // who should be in the shop now (an order offered or taken), or null
   want(o){S.want=o?o.id:null;if(S.want!==S.served&&S.want)S.served=S.served===S.want?S.served:null},
   say(t){S.text=t||''},
+  // no bubble while something else needs the space, like the ruler of a height check
+  quiet(q){S.quiet=!!q},
   get here(){return S.mode==='wait'||S.mode==='receive'||S.mode==='happy'},
   get busy(){return S.mode==='arrive'||S.mode==='leave'},
   get carrying(){return S.carry},
-  // hands in front of the chest, where the pot is held (stand space)
-  hands(out=hand){body.updateWorldMatrix(true,false);return stand.worldToLocal(body.localToWorld(out.set(-.3,.92,0)))},
+  get who(){return S.id},
+  // between the two hands, in front of the chest, where the pot is held (stand space)
+  hands(out=hand){
+   if(!folk)return out.set(SPOT.x-.3,.9,SPOT.z)
+   root.updateWorldMatrix(true,true)
+   folk.arms[0].wrist.getWorldPosition(a);folk.arms[1].wrist.getWorldPosition(b)
+   return stand.worldToLocal(out.copy(a).add(b).multiplyScalar(.5))
+  },
   receive(){if(S.mode!=='gone'){S.mode='receive';S.t=0;S.carry=true}},
   happy(t){S.mode='happy';S.t=0;S.text=t},
   leaveNow(){if(S.mode!=='gone'&&S.mode!=='leave'){S.mode='leave';S.t=0}},
@@ -70,25 +84,28 @@ export function makeVisitor({stand,host}){
    if((S.mode==='arrive'||S.mode==='wait')&&(S.want!==S.id||!visible)){S.mode='leave';S.t=0}
    if(S.mode==='happy'&&S.t>2.6){S.mode='leave';S.t=0;S.served=S.id}
    let walk=0
-   if(S.mode==='arrive'){const k=Math.min(1,S.t/1.8);place(tmp.copy(DOOR).lerp(SPOT,1-(1-k)**2),false);root.rotation.y=k<.85?-Math.PI/2:-.5;walk=k<1?1:0;if(k>=1){S.mode='wait';S.t=0}}
-   else if(S.mode==='leave'){const k=Math.min(1,S.t/1.8);place(tmp.copy(SPOT).lerp(DOOR,k*k),true);walk=1;if(k>=1){root.visible=false;S.mode='gone';S.id=null;const had=S.carry;S.carry=false;if(had)S.dropped=true}}
-   else if(S.mode!=='gone')place(SPOT,false)
-   // walking bob and arm swing; reaching forward to take and hold the pot; a bow of thanks
-   const bob=calm?0:walk*.025*Math.abs(Math.sin(t*9))
-   body.position.y=bob
-   const reachTo=S.carry?1:S.mode==='receive'?1:0;S.reach+=(reachTo-S.reach)*Math.min(1,dt*6)
-   arms.forEach((a,i)=>{const swing=calm?0:walk*.4*Math.sin(t*9+(i?Math.PI:0));a.rotation.set(0,0,-S.reach*1.25+swing*(1-S.reach));a.rotation.x=(i?-1:1)*S.reach*.35})
+   // walking in faces the way it goes (toward -Z), then turns to the wheel and the viewer
+   if(S.mode==='arrive'){const k=Math.min(1,S.t/1.8);place(tmp.copy(DOOR).lerp(SPOT,1-(1-k)**2),k<.85?-Math.PI/2:-.45);walk=k<1?1:0;if(k>=1){S.mode='wait';S.t=0}}
+   else if(S.mode==='leave'){const k=Math.min(1,S.t/1.8);place(tmp.copy(SPOT).lerp(DOOR,k*k),Math.PI/2);walk=1;if(k>=1){root.visible=false;S.mode='gone';S.id=null;const had=S.carry;S.carry=false;if(had)S.dropped=true}}
+   else if(S.mode!=='gone')place(SPOT,-.45)
+   const reachTo=S.carry||S.mode==='receive'?1:0;S.reach+=(reachTo-S.reach)*Math.min(1,dt*6)
    const bowTo=S.mode==='happy'&&S.t>.4&&S.t<1.4?1:0;S.bow+=(bowTo-S.bow)*Math.min(1,dt*5)
-   body.rotation.z=S.bow*.32
-   // bubble over the head
-   const show=visible&&root.visible&&S.text&&S.mode!=='leave'&&!!cam
+   pose(t,walk,calm)
+   // the bubble sits beside the head, on the side toward the wheel, below the buttons at the top
+   const show=visible&&root.visible&&S.text&&!S.quiet&&S.mode!=='leave'&&!!cam&&!!folk
    bubble.hidden=!show
    if(show){
     if(bubble.textContent!==S.text)bubble.textContent=S.text
     root.updateWorldMatrix(true,true)
-    const w=body.localToWorld(tmp.set(0,1.78,0)).project(cam),box=host.getBoundingClientRect()
+    folk.head.getWorldPosition(a);const w=a.project(cam),box=host.getBoundingClientRect()
     const x=box.left+box.width*(1+w.x)/2,y=box.top+box.height*(1-w.y)/2
-    bubble.style.left=Math.max(box.left+90,Math.min(box.right-90,x)).toFixed(0)+'px';bubble.style.top=Math.max(box.top+64,y).toFixed(0)+'px'
+    const bw=bubble.offsetWidth||200,bh=bubble.offsetHeight||44,top=box.height<=430?70:82
+    // bottom centre of the bubble (it is drawn above and centred on this point)
+    let bx=x-bw/2-Math.max(26,box.width*.03),by=y+bh*.35
+    bx=Math.max(box.left+bw/2+8,Math.min(box.right-bw/2-8,bx))
+    by=Math.max(box.top+top+bh,Math.min(box.bottom-120,by))
+    bubble.style.left=bx.toFixed(0)+'px';bubble.style.top=by.toFixed(0)+'px'
+    bubble.dataset.x=bx.toFixed(0);bubble.dataset.y=by.toFixed(0)
    }
    const dropped=S.dropped;S.dropped=false
    return dropped?'gone':null
