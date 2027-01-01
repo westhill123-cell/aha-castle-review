@@ -88,8 +88,8 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz}){
  const water=new T.Mesh(new T.CylinderGeometry(1,1,.012,40),waterMat);group.add(water)
  const stream=new T.Mesh(new T.CylinderGeometry(.012,.016,1,10),waterMat);group.add(stream)
  // a brown water jar that tips over the pot
- const jarShape=[];for(let i=0;i<=16;i++){const t=i/16,y=.2*t,r=.065+.055*Math.sin(Math.PI*Math.min(1,t/.86))-(t>.86?.0:0);jarShape.push(new T.Vector2(t>.9?.06:r,y))}jarShape.push(new T.Vector2(0,.2))
- const jar=new T.Mesh(new T.LatheGeometry(jarShape,32),new T.MeshStandardMaterial({color:0x7a4326,roughness:.7}));group.add(jar)
+ const jarShape=[[0,0],[.055,0],[.085,.02],[.108,.05],[.118,.085],[.112,.12],[.092,.15],[.066,.172],[.056,.186],[.06,.198],[.07,.206],[.066,.212],[.05,.208],[0,.205]].map(([a,b])=>new T.Vector2(a,b))
+ const jar=new T.Mesh(new T.LatheGeometry(jarShape,36),new T.MeshStandardMaterial({color:0x9a5a34,roughness:.55}));group.add(jar)
  const wood=new T.MeshStandardMaterial({color:0xb98a50,roughness:.75})
  const stopper=new T.Mesh(new T.CylinderGeometry(1,.9,1,28),wood);group.add(stopper)
  const ladleBowl=new T.Mesh(new T.SphereGeometry(1,24,12,0,Math.PI*2,Math.PI/2,Math.PI/2),new T.MeshStandardMaterial({color:0x8d5a2b,roughness:.6,side:T.DoubleSide}));group.add(ladleBowl)
@@ -103,7 +103,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz}){
  // a brighter bronze with a little glow, so the coins stand out from the wooden wheel board
  const coinMat=new T.MeshStandardMaterial({color:0xf0c060,roughness:.28,metalness:.5,emissive:0x4a3000})
  // a dark red cloth where the coins land, so they stand out from the wooden board
- const cloth=new T.Mesh(new T.BoxGeometry(.2,.006,.72),new T.MeshStandardMaterial({color:0x7a2418,roughness:.9}));cloth.position.set(-.3,.796,.37);cloth.visible=false;group.add(cloth)
+ const cloth=new T.Mesh(new T.BoxGeometry(.24,.006,.38),new T.MeshStandardMaterial({color:0x7a2418,roughness:.9}));cloth.position.set(-.245,.796,.22);cloth.visible=false;group.add(cloth)
  const coins=[];for(let i=0;i<6;i++){const c=new T.Mesh(coinGeo,coinMat);c.visible=false;group.add(c);coins.push(c)}
  const parts=[water,stream,jar,stopper,ladleBowl,ladleHandle,stick,band,cloth]
  const R={mode:'idle',steps:[],i:0,t:0,result:null,spill:0,give:null,coinT:-1,paid:0,order:null}
@@ -180,7 +180,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz}){
      const want=level(p,s.n*SABAL),e=Math.min(1,R.t/1.8),v=.072+(Math.min(want,1)-.072)*e
      const ri=Math.max(.114,radius(p.r,v)-(.076+.024*(1-v)))
      water.visible=true;water.scale.set(S*ri,1,S*ri);water.position.set(0,base+S*(foot+p.height*v),0)
-     jar.visible=true;jar.position.set(-.05,top+.1,-.2);jar.rotation.set(1.9,0,0)
+     jar.visible=true;jar.position.set(-.05,top+.12,-.24);jar.rotation.set(1.25,0,0)
      stream.visible=R.t<2.1;const sy=top+.07,ey=water.position.y;stream.scale.set(1,Math.max(.01,sy-ey),1);stream.position.set(-.05,(sy+ey)/2,-.02)
      if(want>1&&e>=1&&!calm&&R.spill<1.2){R.spill+=dt;for(let k=0;k<2;k++){const a=Math.random()*Math.PI*2;drops.spawn(new T.Vector3(Math.sin(a)*rimR,top,Math.cos(a)*rimR),new T.Vector3(Math.sin(a)*.5,.2,Math.cos(a)*.5),0x6ec3ee,.15)}}
      if(R.t>2.6)next()
@@ -192,7 +192,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz}){
      const stopAt=top+.02,deep=base+S*(foot+p.height*Math.min(1,vIn)),y0=top+.25
      const y=e<.75?y0+(stopAt-y0)*e/.75:(fall?stopAt+(deep-stopAt)*(e-.75)/.25:stopAt)
      if(narrow){stopper.visible=true;stopper.scale.set(r,.06,r);stopper.position.set(0,y+.03,0)}
-     else{ladleBowl.visible=true;ladleBowl.scale.set(r,r*.6,r);ladleBowl.position.set(0,y+r*.6,0);ladleHandle.visible=true;ladleHandle.position.set(0,y+r*.6+.25,-r*.6);ladleHandle.rotation.set(-.35,0,0)}
+     else{ladleBowl.visible=true;ladleBowl.scale.set(r,r*.32,r);ladleBowl.position.set(0,y+r*.32,0);ladleHandle.visible=true;ladleHandle.scale.set(1.3,1.2,1.3);ladleHandle.position.set(0,y+r*.32+.28,-r*.8);ladleHandle.rotation.set(-.45,0,0)}
      if(R.t>2.2)next()
     }else if(s.k==='tall'||s.k==='low'){
      const mark=base+S*(foot+(s.k==='tall'?1.25:.75)*2*m.rmax),z=S*m.rmax+.09,e=Math.min(1,R.t/.8)
@@ -213,8 +213,9 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz}){
      const k=clamp((R.t-.35-i*.18)/.55,0,1),c=coins[i]
      c.visible=k>0
      // they land in a row on the front of the wheel board, lying flat, easy to count
-     const zEnd=.12+i*.1
-     c.position.set(-.34+.04*k,1.2+(.8-1.2)*k+Math.sin(Math.PI*k)*.2,.95+(zEnd-.95)*k)
+     // two rows of three, so six coins stay clear of the buttons at the lower right
+     const zEnd=.12+(i%3)*.1,xEnd=i<3?-.3:-.19
+     c.position.set(-.34+(xEnd+.34)*k,1.2+(.8-1.2)*k+Math.sin(Math.PI*k)*.2,.95+(zEnd-.95)*k)
      c.rotation.set(Math.PI/2*Math.min(1,k*1.4),0,k*2)
     }
     if(R.t>1.6+n*.18){R.mode='paid';body.position.z=0;body.visible=true;return 'paid'}

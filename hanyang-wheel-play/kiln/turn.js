@@ -172,7 +172,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(!kilned){firing?.leave();hearth?.(null);disc.visible=true;body.position.set(0,base,0)}
   else disc.visible=false
   body.visible=phase!=='prep'&&phase!=='shop'&&phase!=='uses';shadow.visible=phase!=='prep'
-  if(uses){if(phase==='uses'){uses.show(A.piece,usesFor);uses.group.traverse(m=>m.layers.enable(4));scene.traverse(m=>{if(m.isLight)m.layers.enable(4)})}else uses.hide()}
+  if(uses){if(phase==='uses'){uses.show(A.piece,usesFor,A.angle);uses.group.traverse(m=>m.layers.enable(4));scene.traverse(m=>{if(m.isLight)m.layers.enable(4)})}else uses.hide()}
   if(shop){if(phase==='shop'){shop.show(orders.state.tools);shop.group.traverse(m=>m.layers.enable(4));scene.traverse(m=>{if(m.isLight)m.layers.enable(4)})}else shop.hide()}
   feel.hide();feel.ghost(1);drops.clear();idle=0
   ink.u.press.value.z=0;ink.u.wobble.value.x=0;wob.amp=0
@@ -628,7 +628,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // stroke across the widest part of the pot, well inside its outline
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
    glaze:()=>gesture([front(.7),front(.35)],500),
-   uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.state.coins:0,order:()=>orders?.order?.id||'',
+   uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.state.coins:0,order:()=>orders?.order?.id||'',
    pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),

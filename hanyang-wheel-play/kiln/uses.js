@@ -88,7 +88,7 @@ export function makeUses({stand}){
  function surfaceY(set){return set==='river'?top-.095:top}
  return {group,PLACES,
   // show one sold pot where its customer uses it
-  show(piece,orderId){
+  show(piece,orderId,angle=0){
    clear();const place=PLACES[orderId]||PLACES.jumak;now=orderId
    for(const [k,g] of Object.entries(sets))g.visible=k===place.set
    // the child's pot, built as on the street stall: low-detail lathe, baked colours, its painting
@@ -100,7 +100,8 @@ export function makeUses({stand}){
    pot=new T.Mesh(geometry,new T.MeshStandardMaterial({map:image,vertexColors:true,roughness:[.92,.3,.18][fire],metalness:0,color:[0xf3c9a0,0xfff7ea,0xbfe6d6][fire]}))
    const bb=geometry.boundingBox,hgt=bb.max.y-bb.min.y,wid=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)
    const s=Math.min(.68/hgt,.62/wid);pot.scale.setScalar(s)
-   const y0=surfaceY(place.set);pot.position.set(.1,y0-bb.min.y*s,0);pot.rotation.y=-Math.PI/2
+   // the side the child chose to show faces the viewer, as on the street stall
+   const y0=surfaceY(place.set);pot.position.set(.1,y0-bb.min.y*s,0);pot.rotation.y=angle-Math.PI/2
    group.add(pot)
    // what it holds: water or soup near the rim, a mound of rice or cakes, a lid or stopper, a branch
    const [m,how]=fills[place.fill]();fill=m
