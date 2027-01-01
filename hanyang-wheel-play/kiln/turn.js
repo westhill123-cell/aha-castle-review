@@ -229,23 +229,30 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function tripAt(){const k=Math.min(1,trip.t/3.3);return trip.dir==='out'?k:1-k}
  function endTrip(){
   const dir=trip.dir;trip=null
-  if(dir==='out'){A.stage='load';layout();firing.enter('load');say('비탈 가마터에 왔어. 마을 도공들 그릇 앞 빈자리에 내 그릇을 끌어 놓아 봐.')}
+  if(dir==='out'){A.stage='load';layout();firing.enter('load');firing.hold?.(false);say('비탈 가마터에 왔어. 마을 도공들 그릇 사이에 내 그릇을 넣어.')}
   else{A.stage='ready';A.spin=false;layout();say(fires[fireOf(A.piece)].say+' 물레를 돌려 보고 전시해 봐.')}
  }
+ // 꺼내기 순간: the colour the child's own fire gave, big in the middle of the screen
+ function revealCard(){
+  const f=firing?.result??fireOf(A.piece),good=firing?.good||0
+  const name=['살구빛','흰빛','옥빛'][f],fire=['은은한','맑은','센'][f],sw=['#f3c9a0','#fbf6ea','#cfe8dc'][f]
+  return '<div class="reveal"><i style="background:'+sw+'"></i><b>'+name+'</b><span>'+fire+' 불로 구워졌어!'+(good?' 좋은 때 장작 '+good+'번':'')+'</span></div>'
+ }
  function climbCard(phase){
-  const steps=['그릇 넣기','입구 막기','불 지피기','장작 넣기','식히기','꺼내기'],at={load:0,seal:1,light:2,heating:3,night:4,unseal:5,unload:5,home:6,back:6}[phase]
-  const road='<ol class="climbSteps">'+steps.map((w,i)=>'<li class="'+(i<at?'done':i===at?'now':'')+'">'+w+'</li>').join('')+'</ol>'
+  // the child does three things by hand (장작 넣기, 불빛 보기, 꺼내기); the rest plays by itself, short
+  const steps=['그릇 넣기','입구 막기','불 지피기','장작 넣기 ✋','식히기','꺼내기 ✋'],at={load:0,seal:1,light:2,heating:3,night:4,unseal:5,unload:5,home:6,back:6}[phase]
+  const road='<ol class="climbSteps">'+steps.map((w,i)=>'<li class="'+(i<at?'done':i===at?'now':'')+(w.includes('✋')?' hand':'')+'">'+w+'</li>').join('')+'</ol>'
   const legend='<p class="fireKey"><span><i style="background:#c42a12"></i>빨강 은은한 불</span> <span><i style="background:#ff7a18"></i>주황 맑은 불</span> <span><i style="background:#fff0b8"></i>노란 흰빛 센 불</span></p>'
   const card=(title,words,extra='')=>road+'<div class="advice climb"><b>'+title+'</b><span class="say">'+words+'</span>'+extra+'</div>'
-  if(phase==='load')return card('오름가마 · 그릇 넣기','산비탈을 따라 칸이 이어진 큰 가마야. 마을 도공들 그릇 앞 빈자리에 내 그릇을 끌어 놓아 봐.')+'<div class="lower">'+btn('unbake','유약으로','back')+'</div>'
-  if(phase==='seal')return card('입구 막기','그릇을 다 넣으면 칸 입구를 흙벽돌로 막아. 왼쪽 흙벽돌을 눌러 봐. ('+(firing?.bands||0)+'/3)')
-  if(phase==='light')return card('불 지피기','맨 아래 아궁이에 불을 붙여 약한 불로 천천히 데워. 오른쪽 아래 아궁이를 눌러 봐.')
-  if(phase==='heating')return card('장작 넣기 · 시간을 줄인 모습','오른쪽 장작을 끌어 가마 옆 불구멍(작은 네모 구멍)에 넣어 봐.',gauge+'<progress max="'+WINDOW+'" value="0"></progress>'+legend)
+  if(phase==='load')return card('오름가마 · 그릇 넣기','산비탈을 따라 칸이 이어진 큰 가마야. 마을 도공들 그릇 사이에 내 그릇을 넣어.')
+  if(phase==='seal')return card('입구 막기','칸 입구를 흙벽돌로 막아. ('+(firing?.bands||0)+'/3)')
+  if(phase==='light')return card('불 지피기','맨 아래 아궁이에 불을 붙였어.')
+  if(phase==='heating')return card('장작 넣기 · 불빛 보기','장작을 끌어 가마 옆 불구멍에 넣어 봐. 불구멍이 노랗게 환해질 때 넣으면 좋아! 끝날 때 불빛 색이 그릇 빛깔이 돼.',gauge+'<progress max="'+WINDOW+'" value="0"></progress>'+legend)
   if(phase==='night')return card('식히기','하룻밤이 지나도록 가마가 천천히 식어.')
-  if(phase==='home')return card('다 구웠어!','그릇을 안고 성안 그릇집으로 돌아가자.',gauge)+'<div class="lower">'+btn('goHome','그릇집으로 돌아가기','next','fire')+'</div>'
+  if(phase==='home')return card('다 구웠어!','그릇을 안고 성안 그릇집으로 돌아가자.',gauge)+revealCard()+'<div class="lower">'+btn('goHome','그릇집으로 돌아가기','next','fire')+'</div>'
   if(phase==='travel'||phase==='back')return trip?tripCard():''
-  if(phase==='unseal')return card('입구 헐기','다 식었어. 입구 흙벽돌을 눌러 헐어 봐.',gauge)
-  return card('꺼내기','그릇을 끌어 가마 밖 나무판으로 꺼내 봐.',gauge)
+  if(phase==='unseal')return card('꺼내기','다 식었어. 입구 흙벽돌을 눌러 헐고 내 그릇을 꺼내 봐!',gauge)
+  return card('꺼내기','내 그릇이 나왔어!',gauge)+revealCard()
  }
  function scenery(){
   const phase=A.stage,kilned=kilnStage(phase)
@@ -362,7 +369,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   up(true);stand.visible=A.open=false;panel.hidden=true;panel.replaceChildren();cam=null
   if(orders){orders.reset();purse.hidden=true;visitor?.hide();body.position.set(0,base,0)}
  }
- let serving=false
+ let serving=false,homeT=0
  function frame(c,mode){
   // tight: the wheel close up. wide: board, wheel and bowl. kiln: the kiln mouth with its board and logs.
   const portrait=H>W*1.04,wideScreen=W>=810
@@ -509,22 +516,25 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
     markBand()
     const band=climbing?(firing.temp<.42?'불구멍 불빛이 빨개. 은은한 불이야. 장작을 더 넣으면 세져.':firing.temp<.76?'불빛이 주황빛이야! 맑은 불이야.':'불빛이 노랗게 하얘! 센 불이야.'):firing.temp<.42?'불이 은은해. 장작을 더 넣으면 세져.':firing.temp<.76?'맑은 불이야! 유약이 녹기 시작했어.':'센 불이야! 그릇이 붉게 달아올랐어.'
     // the result is the band the needle is in when the time bar ends, so say so near the end
-    const words=!firing.started?(climbing?'오른쪽 장작을 끌어 가마 옆 불구멍(작은 네모 구멍)에 넣어 봐.':'오른쪽 장작을 끌어 가마 아래 불구멍에 넣어 봐.'):firing.clock>WINDOW?fires[firing.result].name+'로 구워졌어. 가마가 식는 중이야.':WINDOW-firing.clock<3?'곧 끝나! 끝날 때 바늘이 있는 칸으로 구워져.':band
+    const words=climbing&&firing.cheer?'좋아! 불빛이 노랗게 환할 때 딱 맞춰 넣었어. ('+firing.good+'번)':climbing&&firing.flaring&&firing.clock<WINDOW-1?'지금! 불구멍이 노랗게 환해. 장작을 넣어 봐.':!firing.started?(climbing?'장작을 끌어 가마 옆 불구멍(작은 네모 구멍)에 넣어 봐. 불구멍이 노랗게 환해질 때 넣으면 좋아!':'오른쪽 장작을 끌어 가마 아래 불구멍에 넣어 봐.'):firing.clock>WINDOW?fires[firing.result].name+'로 구워졌어. 가마가 식는 중이야.':WINDOW-firing.clock<3?'곧 끝나! 끝날 때 바늘이 있는 칸으로 구워져.':band
     const sayNode=panel.querySelector('.say');if(sayNode&&sayNode.textContent!==words)sayNode.textContent=words
    }else if(A.stage==='unload'||A.stage==='unseal'||A.stage==='home'){
     const i=panel.querySelector('.gauge i');if(i)i.style.setProperty('--t',Math.min(1,firing.needle).toFixed(3))
     markBand()
    }
    const NEXT={loaded:'seal',sealed:'light',lit:'heating',morning:'unseal',opened:'unload'}
-   if(climbing&&A.stage==='seal'){const s=panel.querySelector('.say'),w='그릇을 다 넣으면 칸 입구를 흙벽돌로 막아. 왼쪽 흙벽돌을 눌러 봐. ('+firing.bands+'/3)';if(s&&s.textContent!==w)s.textContent=w}
+   if(climbing&&A.stage==='seal'){const s=panel.querySelector('.say'),w='칸 입구를 흙벽돌로 막아. ('+firing.bands+'/3)';if(s&&s.textContent!==w)s.textContent=w}
    if(climbing&&NEXT[ev]){A.stage=NEXT[ev];layout();firing.enter(A.stage);buzzOn&&buzz(20)}
    else if(climbing&&ev==='unloaded'){A.stage='home';layout();firing.enter('home');say('다 구웠어! 그릇을 안고 성안 그릇집으로 돌아가자.')}
    else if(ev==='loaded'){A.stage='heating';firing.enter('heating');layout();buzzOn&&buzz(20)}
-   else if(ev==='cooled'){A.piece.fire=firing.result;A.piece.temp=+Math.min(1.5,Math.max(0,firing.needle)).toFixed(3);A.stage=climbing?'night':'unload';firing.enter(A.stage);layout()}
+   else if(ev==='cooled'){A.piece.fire=firing.result;A.piece.goodLogs=firing.good||0;A.piece.temp=+Math.min(1.5,Math.max(0,firing.needle)).toFixed(3);A.stage=climbing?'night':'unload';firing.enter(A.stage);layout()}
    else if(ev==='unloaded'){A.stage='ready';A.spin=false;layout();say(fires[fireOf(A.piece)].say+' 물레를 돌려 보고 전시해 봐.')}
   }
   if(A.stage==='prep')prep.tick(dt,calm)
   if(orders)goalTick(dt)
+  // 꺼내기: the pot turns in the light while it comes out; then the walk home starts by itself
+  if(climbing&&A.stage==='unload'){A.angle=angleWrap(A.angle+dt*2.2);rotate()}
+  if(climbing&&A.stage==='home'&&!grab){homeT+=dt;if(homeT>3.2){homeT=0;A.stage='back';trip={dir:'back',t:0};layout();firing.enter('back')}}else homeT=0
   const shopping=A.stage==='shop'||A.stage==='uses'
   if(A.stage==='shop')shop.tick(dt,t)
   const reach=orders?.reach||0
@@ -544,7 +554,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   feelTick(dt,t,calm)
   if(orders&&A.stage==='ready'){
    const r=orders.tick(dt,calm)
-   if(r==='paid'){const glad={fire:'불을 잘 맞췄구나!',art:'그림이 정말 곱네!',tool:'새 물감이 참 예뻐요!'};visitor?.happy([...orders.bonus.filter(b=>b.ok).map(b=>glad[b.key]),['','고마워요. 잘 쓸게요.','좋은 그릇이네요. 고마워요!','딱 제가 바라던 그릇이에요! 고마워요!'][orders.paidStars||1]].join(' '))}
+   if(r==='paid'){const glad={fire:'불을 잘 맞췄구나!',logs:'불빛이 참 곱게 들었네!',art:'그림이 정말 곱네!',tool:'새 물감이 참 예뻐요!'};visitor?.happy([...orders.bonus.filter(b=>b.ok).map(b=>glad[b.key]),['','고마워요. 잘 쓸게요.','좋은 그릇이네요. 고마워요!','딱 제가 바라던 그릇이에요! 고마워요!'][orders.paidStars||1]].join(' '))}
    if(r==='done'){const n=orders.stars;layout();say(n===3?'별 3개! '+orders.order.who+'의 주문에 꼭 맞아!':n===2?'별 2개! 주문에 가까워. 손님이 좋아해.':'별 1개. 손님이 받아 줘. 다음엔 주문서의 모양을 더 닮게 빚어 봐.');buzzOn&&buzz(n===3?[20,40,20,40,30]:16);cue?.(n===3?'water':'wood',.7)}
    else if(r==='paid'){showPurse();layout();say('엽전 '+orders.paid+'닢을 받았어. 그릇은 선반 기록에 남아.')}
    else if(orders.mode==='check'&&orders.lines.length!==orderLines){orderLines=orders.lines.length;layout()}
@@ -742,7 +752,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
      scene.traverse(m=>{if(m.isLight)m.layers.enable(4)})
      hearth=()=>{};climbing=true
     }
-    firing.enter('load');A.stage='travel';A.spin=false;trip={dir:'out',t:0};layout();return
+    firing.enter('load');firing.hold?.(true);A.stage='travel';A.spin=false;trip={dir:'out',t:0};layout();return
    }
    if(!hearth){
     hearth=kiln(T,chamber)
@@ -850,7 +860,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),
-   log:()=>gesture(['logs','firebox'],420),
+   log:()=>gesture(['logs','firebox'],420),flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
    unload:()=>gesture(['pot','outside'],700),
    seal:()=>A.stage==='seal'&&gesture(['bricks','bricks'],120),
    light:()=>A.stage==='light'&&gesture(['mouth','mouth'],120),

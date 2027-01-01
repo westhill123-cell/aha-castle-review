@@ -101,6 +101,9 @@ export function bonusOf(piece,o,owns,goods){
   const n=fireNeed[1],t=piece.temp,ok=Number.isFinite(t)&&Math.abs(t-FIRE_MIDDLE[n])<=FIRE_NEAR
   out.push({key:'fire',ok,text:ok?'불을 잘 맞췄구나! 바늘이 '+FIRE_NAME[n]+' 불 칸 한가운데에 멈췄어. 덤 1닢':'바늘이 '+FIRE_NAME[n]+' 불 칸 가운데에서 조금 비켜 멈췄어. (가운데 근처면 덤)'})
  }
+ // 장작 타이밍: logs put in while the stoke hole flared yellow-white (the kiln counts them)
+ const good=piece.goodLogs||0
+ out.push({key:'logs',ok:good>=2,text:good>=2?'장작을 좋은 때에 '+good+'번 넣었구나! 덤 1닢':'좋은 때 장작 '+good+'번. (2번부터 덤)'})
  const strokes=piece.marks?.length||0,art=strokes>=ART_STROKES
  out.push({key:'art',ok:art,text:art?'그림을 정성껏 그렸구나! 붓질 '+strokes+'번. 덤 1닢':'붓질 '+strokes+'번. ('+ART_STROKES+'번부터 덤)'})
  // things bought in the shop, used on this pot: the customer is even more pleased
@@ -108,7 +111,7 @@ export function bonusOf(piece,o,owns,goods){
  if(used.length)out.push({key:'tool',ok:true,text:'가게에서 산 '+used[0].name+'(으)로 꾸민 그릇이라 손님이 더 기뻐해. 덤 1닢'})
  return out
 }
-export const BONUS_NOTE='덤(별 2개부터): 불 칸 가운데에 바늘을 멈추면 1닢, 붓질 '+ART_STROKES+'번 이상이면 1닢, 가게에서 산 재료를 쓰면 1닢'
+export const BONUS_NOTE='덤(별 2개부터): 좋은 때 장작 2번 1닢, 불 칸 가운데에 바늘을 멈추면 1닢, 붓질 '+ART_STROKES+'번 이상이면 1닢, 가게에서 산 재료를 쓰면 1닢'
 // harder orders and dearer goods open as the child's title grows (their own record only)
 export const UNLOCK_ORDERS=3,UNLOCK_GOODS=8
 export const TITLES=[[0,'새내기 도공'],[3,'도공'],[8,'솜씨 좋은 도공'],[15,'그릇집 장인'],[23,'한양 으뜸 장인']]

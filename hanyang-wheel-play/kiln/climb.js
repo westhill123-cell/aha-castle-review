@@ -152,7 +152,11 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
  const F={stage:null,mode:null,potAt:new T.Vector3(),off:[0,0],temp:0,clock:0,started:false,lit:false,sum:0,n:0,cool:0,result:1,idle:0,anim:null,end:0,peak:0,bands:0,night:0,logs:[],stubT:0}
  const ray=new T.Raycaster(),plane=new T.Plane(),hit=new T.Vector3(),local=new T.Vector3()
  const tmp=new T.Vector3(),tmp2=new T.Vector3(),col=new T.Color(),DARK=new T.Color(0x1a0d08),EMBER=new T.Color(0x140a08)
+ const flare=new T.Color()
+ // the light that pours out of the opened chamber behind the pot (꺼내기)
+ const burst=new T.Mesh(new T.CircleGeometry(.5,40),new T.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}))
  const base=wheel
+ burst.rotation.y=-Math.PI/2;burst.position.set(.3,base+.25,0);burst.visible=false;burst.renderOrder=3;group.add(burst)
  function onFace(caster){
   plane.setFromNormalAndCoplanarPoint(away,stand.localToWorld(hit.set(-.55,0,0)))
   if(!caster.ray.intersectPlane(plane,hit))return null
@@ -164,26 +168,25 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
   brickPile.forEach((b,i)=>b.visible=i<6-2*n)}
  function firedLook(f){for(const c of chambers)for(const p of c.pots){p.m.color.copy(raw).lerp(p.glaze,f);p.m.roughness=.9-.55*f}}
  function enter(stage){
-  group.visible=true;F.stage=stage;F.mode=null;F.anim=null;hand.hide();held.visible=false;veil.hidden=true
-  if(stage==='load'){Object.assign(F,{temp:0,clock:0,started:false,lit:false,sum:0,n:0,cool:0,idle:0,peak:0,end:0,bands:0,night:0,logs:[]});setPot(OUT);showBands(0);firedLook(0)}
+  group.visible=true;F.stage=stage;F.mode=null;F.anim=null;hand.hide();held.visible=false;veil.hidden=true;F.autoT=0;burst.visible=false
+  if(stage==='load'){Object.assign(F,{temp:0,clock:0,started:false,lit:false,sum:0,n:0,cool:0,idle:0,peak:0,end:0,bands:0,night:0,logs:[],good:0,beat:0,autoT:0});setPot(OUT);showBands(0);firedLook(0)}
   else if(stage==='seal'||stage==='light'||stage==='heating'){setPot(tmp.set(0,base,0));F.idle=0;if(stage==='seal'){F.bands=0;showBands(0)}}
   else if(stage==='night'){F.night=0;veil.hidden=false;veil.classList.remove('go');void veil.offsetWidth;veil.classList.add('go')}
   else if(stage==='unseal'){showBands(3);firedLook(1);F.idle=0}
-  else if(stage==='unload'){showBands(0);firedLook(1);setPot(tmp.set(0,base,0))}
+  // 꺼내기: the fired pot comes out into the light by itself, turning, then goes to the board outside
+  else if(stage==='unload'){showBands(0);firedLook(1);setPot(tmp.set(0,base,0));F.anim={kind:'reveal',t:0}}
   // fired and out: the pot stays on the board outside while the child gets ready to walk home
   else if(stage==='home'||stage==='back'){showBands(0);firedLook(1);setPot(OUT)}
  }
  function leave(){group.visible=false;hand.hide();F.mode=null;F.anim=null;held.visible=false;veil.hidden=true;body.position.set(0,wheel,0)}
  function tap(caster){
   if(F.anim)return false
-  if((F.stage==='load'||F.stage==='unload')&&caster.intersectObject(body,false)[0]){
+  if(false&&(F.stage==='load'||F.stage==='unload')&&caster.intersectObject(body,false)[0]){
    const p=onFace(caster);if(!p)return false
    F.mode='pot';F.off=[F.potAt.y-p.y,F.potAt.z-p.z];cue('wood',.4);return true
   }
-  if(F.stage==='seal'&&F.bands<3&&caster.intersectObjects([brickReach,doorReach,...brickPile],false)[0]){F.mode='brick';return true}
-  if(F.stage==='light'&&!F.lit&&caster.intersectObjects([mouthReach,mound],false)[0]){F.mode='light';return true}
   if(F.stage==='unseal'&&caster.intersectObjects([doorReach],false)[0]){F.mode='open';return true}
-  if(F.stage==='heating'&&F.clock<WINDOW&&caster.intersectObjects(pile,false)[0]){F.mode='log';held.visible=true;cue('wood',.7);return true}
+  if(F.stage==='heating'&&F.clock<WINDOW&&caster.intersectObjects(pile,false)[0]){F.mode='log';F.pickFlare=flaring();held.visible=true;cue('wood',.7);return true}
   return false
  }
  function move(caster){
@@ -204,8 +207,16 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
    hand.ghost(1);hand.show('grip',tmp2.set(-.63,p.y,p.z),up,away,.17)
   }
  }
+ // 장작 타이밍: the stoke hole flares yellow-white for a moment every 1.6 s; a log that goes in
+ // during the flare is a good one ("좋아!"), two or more good logs give a 덤 coin. A log at any other
+ // time still burns as before; nothing is lost.
+ const BEAT=1.7,FLARE=.75
+ const flaring=()=>F.started&&F.clock<WINDOW&&(F.beat%BEAT)>BEAT-FLARE
  function feed(){
+  // a log picked up or put in while the hole flares counts (a child's drag takes about a second)
+  const good=flaring()||F.pickFlare
   const b={life:3.2,age:0};F.logs.push(b)
+  if(good&&F.started){F.good++;F.goodT=0;say('좋아! 불빛이 노랗게 환할 때 딱 맞춰 넣었어. ('+F.good+'번)');for(let i=0;i<10;i++)drops.spawn(tmp.set(FACE-.06,STOKE.y+.05,STOKE.z),tmp2.set(-.3-Math.random()*.3,1.1,(Math.random()-.5)*.6),0xfff0b8,.4)}
   if(!F.started){F.started=true;F.clock=0}
   F.idle=0;cue('wood',.5);buzzOn&&buzz(18);F.stubT=.7
   for(let i=0;i<8;i++)drops.spawn(tmp.set(FACE-.06,STOKE.y,STOKE.z),tmp2.set(-.2-Math.random()*.3,.9,(Math.random()-.5)*.4),0xffb43a,.35)
@@ -239,8 +250,24 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
  }
  function tick(dt,t,calm){
   let out=null
+  // the steps the child does not do by hand play by themselves, short: 그릇 넣기, 입구 막기, 불 지피기
+  if(!F.anim&&!F.mode&&!F.hold){
+   F.autoT+=dt
+   if(F.stage==='load'&&F.autoT>.6)F.anim={kind:'in',t:0,from:F.potAt.clone()}
+   else if(F.stage==='seal'&&F.bands<3&&F.autoT>.3){F.anim={kind:'brick',t:0};F.autoT=0;cue('wood',.45)}
+   else if(F.stage==='light'&&!F.lit&&F.autoT>.45){F.lit=true;F.temp=Math.max(F.temp,.1);cue('wood',.6);buzzOn&&buzz(16);F.anim={kind:'lit',t:0}
+    for(let i=0;i<10;i++)drops.spawn(tmp.set(MOUTH.x-.05,.55,MOUTH.z),tmp2.set(-.3,1,(Math.random()-.5)*.5),0xffa032,.3)}
+  }
   if(F.anim){
    const A=F.anim;A.t+=dt
+   if(A.kind==='reveal'){
+    // light pours out of the opened chamber and the pot turns in it, big and bright, for a moment
+    const k=Math.min(1,A.t/2)
+    burst.visible=true;burst.material.opacity=.85*Math.sin(Math.PI*Math.min(1,k*1.15));burst.scale.setScalar(.5+1.3*k)
+    setPot(tmp.set(-.12*Math.sin(Math.PI*k),base+.07*Math.sin(Math.PI*k),0))
+    if(!calm&&Math.random()<dt*14)drops.spawn(tmp.set(-.1,base+.2+Math.random()*.2,(Math.random()-.5)*.3),tmp2.set(-.2,.5,(Math.random()-.5)*.4),0xfff4c8,.25)
+    if(k>=1){burst.visible=false;F.anim={kind:'out',t:0,from:F.potAt.clone()}}
+   }else
    if(A.kind==='brick'){
     // a brick from the pile flies to the door, then the whole band is in place
     const k=Math.min(1,A.t/.32),e=k*k*(3-2*k)
@@ -274,7 +301,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
     if(F.idle>3.2&&!F.mode){const s=(t*.9)%1,e=s*s*(3-2*s);hand.ghost(.62);hand.show('point',tmp.set(-.62,.95+.04*Math.sin(Math.PI*s),PILE.z+(STOKE.z-PILE.z)*e),tmp2.set(-.1,.2,-1),DOWN,.22,false)}
    }
    if(!calm&&F.temp>.35&&Math.random()<F.temp*dt*10)drops.spawn(tmp.set(MOUTH.x-.05,.6,MOUTH.z),tmp2.set(-.1,.9+F.temp,0),0xffc058,.25)
-  }else if(F.stage==='seal'||F.stage==='light'||F.stage==='unseal'){
+  }else if(F.stage==='unseal'){
    F.idle+=dt
    if(F.idle>2.4&&!F.mode&&!F.anim){
     const s=(t*.9)%1;hand.ghost(.62)
@@ -288,6 +315,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
   const on=heat>.02
   mouthGlow.material.color.copy(on?col:EMBER)
   stokeGlow.material.color.copy(on&&F.stage==='heating'?col:DARK)
+  if(F.stage==='heating'){F.beat+=dt;F.goodT=(F.goodT??9)+dt;if(flaring()){fireColour(1,flare);stokeGlow.material.color.copy(flare);stokeGlow.scale.setScalar(1.35)}else stokeGlow.scale.setScalar(1)}
   for(const c of chambers){c.peep.material.color.copy(on&&F.stage==='heating'?col:DARK);c.inner.emissive.copy(col);c.inner.emissiveIntensity=F.stage==='heating'?heat*1.2:0}
   bark.emissiveIntensity=0
   if(F.stubT>0){F.stubT-=dt;stub.visible=F.stubT>0;stub.material.emissiveIntensity=1.5*(1-F.stubT/.7);stub.position.x=FACE-.08+(.7-F.stubT)*.15}else stub.visible=false
@@ -296,7 +324,8 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
  }
  return {group,enter,leave,tap,move,up:upEnd,tick,
   get temp(){return F.temp},get needle(){return F.clock>WINDOW?F.end:F.temp},get clock(){return F.clock},get started(){return F.started},get result(){return F.result},
-  get busy(){return !!F.mode||!!F.anim},get bands(){return F.bands},get lit(){return F.lit},
+  hold(on){F.hold=!!on;F.autoT=0},
+  get busy(){return !!F.mode||!!F.anim},get good(){return F.good||0},get cheer(){return (F.goodT??9)<1.5},get flaring(){return flaring()},get bands(){return F.bands},get lit(){return F.lit},
   colour:()=>'#'+fireColour(Math.min(1,F.stage==='heating'?F.temp:0)).getHexString(),
   stopHint(){F.idle=0;if(!F.mode)hand.hide()},
   target(name){
