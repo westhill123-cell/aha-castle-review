@@ -189,7 +189,11 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   // the two buttons side by side, so a long slip still fits above the hint card on a phone
   let end='<div class="pair">'+btn('check','주문에 맞춰 보기','next','fire')+btn('drop','주문 그만두기','back')+'</div>'
   // before the pot is made, the slip only reminds what to make
-  if(A.stage!=='ready')end='<p class="note">그릇을 빚고 구운 다음, 완성 화면에서 주문에 맞춰 봐요.</p>'+btn('drop','주문 그만두기','back')
+  if(A.stage!=='ready'){
+   // while making the pot the slip folds to a small tab at the top left, so it never gets in the way of the hands
+   if(!A.slipOpen)return '<div class="order fold">'+btn('slipOpen','주문서 · '+o.who,'next')+'</div>'
+   end='<p class="note">그릇을 빚고 구운 다음, 완성 화면에서 주문에 맞춰 봐요.</p><div class="pair">'+btn('slipFold','접기','back')+btn('drop','주문 그만두기','back')+'</div>'
+  }
   if(mode==='check')end='<p class="wait">맞춰 보는 중…</p>'
   else if(mode==='give')end='<ul class="bonus">'+orders.bonus.map(b=>'<li class="'+(b.ok?'ok':'')+'">'+b.text+'</li>').join('')+'</ul><p class="go">모두 맞아! 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.</p>'
   else if(r&&!r.pass)end='<p class="no">아직 조금 달라요. 본떠 빚기로 고쳐서 다시 가져와요.</p><div class="pair">'+btn('check','다시 맞춰 보기','next')+btn('drop','그만두기','back')+'</div>'
@@ -343,6 +347,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   up(true);stand.visible=A.open=false;panel.hidden=true;panel.replaceChildren();cam=null
   if(orders){orders.reset();purse.hidden=true;visitor?.hide();body.position.set(0,base,0)}
  }
+ let serving=false
  function frame(c,mode){
   // tight: the wheel close up. wide: board, wheel and bowl. kiln: the kiln mouth with its board and logs.
   const portrait=H>W*1.04,wideScreen=W>=810
@@ -351,6 +356,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   let pixels=Math.min((H-(portrait?279:117))/.838,W*(portrait?.88:.58)/.96)
   const need=mode.startsWith('tight:')?+mode.slice(6):0
   if(need)mode='tight'
+  // serve: the finished pot and the customer who came for it, both whole on screen
+  const serve=serving&&mode==='tight'
   if(mode==='tight'&&!portrait){
    // with customers coming in (orders), the wheel sits a little left so the customer at the right stays in view
    if(orders)cx=W*(W>=1100?.37:wideScreen?.45:.43)
@@ -376,11 +383,28 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    cx=W*.56;const card=Math.min(W*.23,236)+Math.min(Math.max(W*.021,10),30)+8
    pixels=Math.min(pixels,(cx-card)/1.38)
   }}
-  scale=pixels
-  const d=H/(2*Math.tan(Math.PI*14/180)*pixels)
-  c.userData.loom={site:'jar'};c.position.set(x-d*Math.cos(pitch),y+d*Math.sin(pitch),z)
-  c.fov=28;c.lookAt(x,y,z);c.setViewOffset(W,H,W/2-cx,H/2-cy,W,H)
-  c.updateProjectionMatrix();c.updateMatrixWorld()
+  const place=()=>{
+   scale=pixels
+   const d=H/(2*Math.tan(Math.PI*14/180)*pixels)
+   c.userData.loom={site:'jar'};c.position.set(x-d*Math.cos(pitch),y+d*Math.sin(pitch),z)
+   c.fov=28;c.lookAt(x,y,z);c.setViewOffset(W,H,W/2-cx,H/2-cy,W,H)
+   c.updateProjectionMatrix();c.updateMatrixWorld()
+  }
+  place()
+  if(serve&&!portrait&&visitor){
+   // from the pot's left side to the customer's far shoulder must fit between the hint card at the
+   // left and the right edge: shrink about the wheel, then slide right to clear the card
+   const card=Math.min(W*.23,236)+Math.min(Math.max(W*.021,10),30)+8,edge=W-16
+   const sx=p=>{stand.updateMatrixWorld(true);const w=stand.localToWorld(p.clone()).project(c);return (w.x+1)/2*W}
+   for(let i=0;i<3;i++){
+    const l=sx(new T.Vector3(0,base+.2,-.36)),r=sx(new T.Vector3(0,base+.6,visitor.spot.z+visitor.reach+.3))
+    if(l>=card-1&&r<=edge+1)break
+    const k=Math.min(1,(edge-card)/(r-l));pixels*=k
+    const l2=cx+(l-cx)*k;cx+=Math.max(0,card-l2);const r2=cx+(r-cx)*k;if(r2>edge)cx-=r2-edge
+    place()
+   }
+   unit=pixels*S
+  }
  }
  // Where the child's hand touches the turning wall, in stand space.
  function contact(t,side,out=v3){
@@ -490,7 +514,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const reach=orders?.reach||0
   const view=A.stage==='prep'?'wide':kilned?(climbing?'climb':'kiln'):shopping?'shop':reach?'tight:'+reach.toFixed(2):'tight'
   c.layers.set(kilned||shopping?4:0);c.userData.kilnLight=kilned?ink.u.heat.value:0
-  const now=W+'x'+H+'-'+view
+  serving=!!(orders&&A.stage==='ready'&&visitor?.who)
+  const now=W+'x'+H+'-'+view+(serving?'-serve':'')
   if(key!==now){
    if(grab)up(true)
    key=now
@@ -589,6 +614,13 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const edge=Math.abs(px-cx)<unit*(radius(p.r,t)+.15)&&py<cy+unit*1.26&&py>cy-unit*(p.height-1.1+.26)
   const h=hit?.v??t
   const kind=A.stage==='ready'?'turn':A.stage==='glass'?(hit||edge?'glaze':'turn'):A.stage==='paint'?(hit?'brush':'turn'):hit||edge?(h>.80?'lip':'side'):'turn'
+  // the clay changes shape only while the wheel turns: on a still wheel a touch leaves it as it is, says so,
+  // and makes the 물레 button blink
+  if(A.stage==='shape'&&!A.spin&&(kind==='lip'||kind==='side')){
+   grab={kind:'still'};say('물레를 먼저 돌려요. 돌아가는 흙만 모양이 바뀌어.')
+   const b=panel.querySelector('[data-w="spin"]');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
+   return
+  }
   grab={px,py,h,kind,side:px>=cx?1:-1,start:snapshot(),spin:A.spin}
   if(kind==='glaze'){
    A.piece.line=clamp(h,.015,.93);ink.u.boundary.value=A.piece.line;guide(A.piece.line)
@@ -599,7 +631,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  function move(u,v){
   const g=grab;if(!g)return
-  if(g.kind==='center')return
+  if(g.kind==='center'||g.kind==='still')return
   if(g.kind==='prep'){g.u=u;g.v=v;prep.move(aim(u,v),u*W,v*H,scale);return}
   if(g.kind==='kiln'){g.u=u;g.v=v;firing.move(aim(u,v));return}
   if(g.kind==='give'){orders.giveMove((u*W-g.px)*S/unit);return}
@@ -638,7 +670,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  function up(cancel=false){
   const g=grab;grab=null;ink.u.guide.value=0
-  if(!g)return
+  if(!g||g.kind==='still')return
   if(g.kind==='center'){if(!cancel){centre.n=Math.min(3,centre.n+1);buzzOn&&buzz(14);cue?.('rub',.5);layout()}return}
   if(g.kind==='prep'){prep.up(aim(g.u,g.v),cancel);return}
   if(g.kind==='kiln'){firing.up(aim(g.u,g.v),cancel);return}
@@ -678,7 +710,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // draw the panel first, then the words, so the new line is not wiped by the redraw
    let words=''
    if(k==='order'){if(orders.mode==='paid')orders.reset();offering=true}
-   else if(k==='take'){orders.take(orders.offer()?.id);offering=false;words=A.stage==='ready'?'주문을 받았어. 그릇이 주문에 맞는지 맞춰 봐.':'주문을 받았어. 주문서를 보며 그릇을 빚어 봐.'}
+   else if(k==='take'){orders.take(orders.offer()?.id);offering=false;A.slipOpen=false;words=A.stage==='ready'?'주문을 받았어. 그릇이 주문에 맞는지 맞춰 봐.':'주문을 받았어. 주문서를 보며 그릇을 빚어 봐.'}
    else if(k==='skip')orders.skip()
    else if(k==='drop'){orders.drop();offering=false}
    else if(k==='check'){A.spin=false;orderLines=0;orders.check(A.piece);words='손님 물건으로 맞춰 보는 중이야. 잘 봐!'}
@@ -710,6 +742,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    A.stage='load';A.spin=false;layout();firing.enter('load');return
   }
   if(k==='skipTrip'){if(trip)endTrip();return}
+  if(k==='slipOpen'||k==='slipFold'){A.slipOpen=k==='slipOpen';layout();return}
   if(k==='goHome'){if(A.stage==='home'){A.stage='back';trip={dir:'back',t:0};layout();firing.enter('back')}return}
   if(k==='unbake'){A.stage='glass';layout();return}
   if(k==='hang'){exhibit();return}
@@ -720,10 +753,11 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    if(stored)parentID=stored.id
    stored=null
    if(k==='fresh'){A.goal=null;parentID=null;stack.length=redo.length=0;restore({piece:blank(),angle:0});A.stage='prep';A.spin=true;layout();return}
-   A.stage='shape';A.spin=false;layout();return
+   // back to shaping: the wheel turns, so the clay can be shaped at once
+   A.stage='shape';A.spin=true;layout();return
   }
   if(k==='paint'||k==='back'){
-   A.stage=k==='paint'?'paint':'shape';A.spin=false;layout();return
+   A.stage=k==='paint'?'paint':'shape';A.spin=A.stage==='shape';layout();return
   }
   if(k.startsWith('ink')){A.ink=+k.slice(3);A.pen='brush';
    const hue=inks[A.ink][0],tail=(hue.charCodeAt(hue.length-1)-0xac00)%28
@@ -764,6 +798,25 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   const wall=(t,side,inset=0)=>contact(t,side,new T.Vector3()).multiply(new T.Vector3(1,1,1-inset))
   const front=(t,dz=0)=>{const p=A.piece;return new T.Vector3(-S*radius(p.r,t)*.98,base+S*(foot+p.height*t),dz)}
+  // screen points (0..1 of the play area) of what the child is meant to touch in this step, and screen boxes of the pot and
+  // the customer's face, for the automatic touch and overlap checks in a real browser
+  function box2(obj,pad=0){const b=new T.Box3().setFromObject(obj);if(b.isEmpty())return null;const c=[];for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])c.push(new T.Vector3(x,y,z).project(cam));const xs=c.map(q=>(q.x+1)/2),ys=c.map(q=>(1-q.y)/2);return {u0:Math.min(...xs)-pad,v0:Math.min(...ys)-pad,u1:Math.max(...xs)+pad,v1:Math.max(...ys)+pad}}
+  function qaTargets(){
+   if(!cam)return null
+   const st=A.stage,t=[],add=(name,p)=>{if(p){const q=at(p.clone?p.clone():p);t.push({name,u:q.u,v:q.v})}}
+   if(st==='prep'){add('흙덩이',prep.target('lump'));add('물그릇',prep.target('bowl'))}
+   else if(st==='center')add('흙덩이',lump.position)
+   else if(st==='shape'){add('그릇 왼쪽',wall(.45,-1));add('그릇 오른쪽',wall(.45,1));add('그릇 입',wall(1,1,.04))}
+   else if(st==='paint'||st==='glass')add('그릇 앞',front(.5))
+   else if(kilnStage(st)&&firing){const names={load:['pot'],seal:['bricks'],light:['mouth'],heating:['logs','firebox'],unseal:['door'],unload:['pot']}[st]||[];for(const n of names)add(n==='pot'?'내 그릇':n==='bricks'?'흙벽돌':n==='mouth'?'아궁이':n==='logs'?'장작':n==='firebox'?'불구멍':'입구',firing.target(n))}
+   else if(st==='ready')add('그릇',new T.Vector3(0,base+.25,0))
+   else if(st==='shop'&&shop)for(const g of GOODS){const p=shop.target(g.id);if(p)add(g.name,p)}
+   const rects={}
+   if(body.visible)rects.pot=box2(body)
+   const f=visitor&&visitor.who?visitor.face?.():null
+   if(f)rects.face=f
+   return {stage:st,targets:t,rects}
+  }
   window.__wheel={
    stage:()=>A.stage,fire:()=>fireOf(A.piece),marks:()=>A.piece.marks.length,temp:()=>firing?firing.temp:0,clock:()=>firing?firing.clock:0,kneads:()=>prep.kneads,wet:()=>prep.wet,
    busy:()=>!!grab||prep.busy||!!firing?.busy,
@@ -787,7 +840,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    light:()=>A.stage==='light'&&gesture(['mouth','mouth'],120),
    open:()=>A.stage==='unseal'&&gesture(['door','door'],120),
    colour:()=>firing?.colour?.()||'',
-   skipTrip:()=>{if(!trip)return false;endTrip();return true}
+   skipTrip:()=>{if(!trip)return false;endTrip();return true},
+   // the automatic checks read these: the customer's path, and screen points of what the child touches now
+   visitor:()=>visitor,stand:()=>stand,pot:()=>({body,S,base,foot,r:Math.max(...A.piece.r),h:A.piece.height}),
+   targets:()=>qaTargets()
   }
  }
  window.addEventListener('resize',cancel)

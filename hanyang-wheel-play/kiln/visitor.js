@@ -20,8 +20,10 @@ const LOOK={
  suldo:{female:false,dress:0x6e4a2f,coat:0xd8c6a4,hat:3,seed:1}
 }
 // in front of the back shelf, right of the wheel, so no jar on the shelf stands in front of the customer
-// in front of the shop counter (its top must not cut through the customer), right of the wheel, behind the water bowl
-const SPOT=new T.Vector3(.3,0,.56),DOOR=new T.Vector3(.3,0,2.9),ASIDE=new T.Vector3(.05,0,.44),BACK=new T.Vector3(.2,0,.42)
+// open floor only (checked by the automatic collision check against the market stall, its people and the
+// things round the wheel): right of the water bowl, in front of the stall counter
+// customers come in from the street side (toward the viewer, right), round the water bowl, through open floor only
+const SPOT=new T.Vector3(0,0,1.08),DOOR=new T.Vector3(-1.6,0,2.1),WAY=new T.Vector3(-.6,0,1.6),ASIDE=new T.Vector3(0,0,.12),BACK=new T.Vector3(-.08,0,.24)  // ASIDE and BACK are steps from SPOT
 const SIZE=.9
 
 export function makeVisitor({stand,host}){
@@ -41,6 +43,15 @@ export function makeVisitor({stand,host}){
  const hand=new T.Vector3(),tmp=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
  function dress(id){for(const f of Object.values(folks))f.mesh.visible=false;folk=person(id);folk.mesh.visible=true}
  function place(p,rot){root.position.copy(p);root.rotation.y=rot}
+ // a walk along door -> bend -> spot (or back), facing the way it goes
+ const PATH=[DOOR,WAY,SPOT],L1=DOOR.distanceTo(WAY),L2=WAY.distanceTo(SPOT)
+ function walkAt(k,back){
+  const d=(back?1-k:k)*(L1+L2),seg=d<L1?0:1,f=seg?(d-L1)/L2:d/L1
+  const a=PATH[seg],b=PATH[seg+1]
+  tmp.copy(a).lerp(b,f)
+  let dx=b.x-a.x,dz=b.z-a.z;if(back){dx=-dx;dz=-dz}
+  place(tmp,Math.atan2(dz,-dx))
+ }
  function pose(t,walk,calm){
   if(!folk)return
   const {body,head,arms,legs,lower}=folk
@@ -65,10 +76,23 @@ export function makeVisitor({stand,host}){
   quiet(q){S.quiet=!!q},
   // make room while the pot is handed over: step back a little so the pot never passes through the customer
   room(r){S.room=!!r},
+  spot:SPOT,reach:Math.max(ASIDE.z,BACK.z),
   get here(){return S.mode==='wait'||S.mode==='receive'||S.mode==='happy'},
   get busy(){return S.mode==='arrive'||S.mode==='leave'},
   get carrying(){return S.carry},
   get who(){return S.id},
+  // for the automatic check: every place the customer stands or walks through (stand space), the
+  // customer's own radius and height, and the customer's body while the check poses it
+  path(){
+   const out=[]
+   for(let i=0;i<=40;i++){walkAt(i/40,false);out.push({p:root.position.clone(),rot:root.rotation.y,what:'걸어 들어옴 '+i+'/40'})}
+   out.push({p:SPOT.clone(),rot:-.45,what:'서서 기다림'},{p:SPOT.clone().add(ASIDE),rot:-.45,what:'맞춰 볼 때 비켜섬'},{p:SPOT.clone().add(BACK),rot:-.45,what:'건넬 때 물러섬'})
+   return out
+  },
+  size:{r:.2*SIZE/.9,h:1.6*SIZE/.9},
+  // the face's box on screen (0..1 of the play area), while the customer is in the shop
+  face(cam){cam=cam||S.cam;if(!folk||!root.visible||!cam)return null;folk.head.getWorldPosition(a);const r=.2*SIZE,c=[];for(const dx of [-r,r])for(const dy of [-r*.8,r*1.1])for(const dz of [-r,r])c.push(b.copy(a).add(tmp.set(dx,dy,dz)).project(cam).clone());const xs=c.map(q=>(q.x+1)/2),ys=c.map(q=>(1-q.y)/2);return {u0:Math.min(...xs),v0:Math.min(...ys),u1:Math.max(...xs),v1:Math.max(...ys)}},
+  pose(p,rot){root.visible=true;place(p,rot);root.updateWorldMatrix(true,true);return root},
   // between the two hands, in front of the chest, where the pot is held (stand space)
   hands(out=hand){
    if(!folk)return out.set(SPOT.x-.3,.9,SPOT.z)
@@ -81,15 +105,15 @@ export function makeVisitor({stand,host}){
   leaveNow(){if(S.mode!=='gone'&&S.mode!=='leave'){S.mode='leave';S.t=0}},
   hide(){root.visible=false;bubble.hidden=true;S.mode='gone';S.id=null;S.carry=false},
   tick(dt,t,calm,cam,visible){
-   S.t+=dt
+   S.t+=dt;S.cam=cam
    // come and go: a different customer first walks out, then the next one walks in
    if(S.mode==='gone'&&S.want&&visible&&S.want!==S.served){S.id=S.want;dress(S.id);S.mode='arrive';S.t=0;S.text='';root.visible=true}
    if((S.mode==='arrive'||S.mode==='wait')&&(S.want!==S.id||!visible)){S.mode='leave';S.t=0}
    if(S.mode==='happy'&&S.t>2.6){S.mode='leave';S.t=0;S.served=S.id}
    let walk=0
    // walking in faces the way it goes (toward -Z), then turns to the wheel and the viewer
-   if(S.mode==='arrive'){const k=Math.min(1,S.t/1.8);place(tmp.copy(DOOR).lerp(SPOT,1-(1-k)**2),k<.85?-Math.PI/2:-.45);walk=k<1?1:0;if(k>=1){S.mode='wait';S.t=0}}
-   else if(S.mode==='leave'){const k=Math.min(1,S.t/1.8);place(tmp.copy(SPOT).lerp(DOOR,k*k),Math.PI/2);walk=1;if(k>=1){root.visible=false;S.mode='gone';S.id=null;const had=S.carry;S.carry=false;if(had)S.dropped=true}}
+   if(S.mode==='arrive'){const k=Math.min(1,S.t/2.2);walkAt(1-(1-k)**2,false);if(k>.92)root.rotation.y=-.45;walk=k<1?1:0;if(k>=1){S.mode='wait';S.t=0}}
+   else if(S.mode==='leave'){const k=Math.min(1,S.t/2.2);walkAt(k*k,true);walk=1;if(k>=1){root.visible=false;S.mode='gone';S.id=null;const had=S.carry;S.carry=false;if(had)S.dropped=true}}
    // during a height check the customer steps back and aside, out from behind the ruler
    else if(S.mode!=='gone'){S.aside+=((S.quiet?1:0)-S.aside)*Math.min(1,dt*4);S.back+=((S.room&&!S.carry?1:0)-S.back)*Math.min(1,dt*4);place(tmp.copy(SPOT).addScaledVector(ASIDE,S.aside).addScaledVector(BACK,S.back),-.45)}
    const reachTo=S.carry||S.mode==='receive'?1:0;S.reach+=(reachTo-S.reach)*Math.min(1,dt*6)

@@ -109,3 +109,14 @@
 
 #turner.giving .kit{visibility:hidden}
 #turner .fireKey span{white-space:nowrap}
+
+/* the order slip lets touches through everywhere but on its buttons, so it never catches a finger meant for the clay or the wheel */
+#turner .order{pointer-events:none}
+#turner .order button{pointer-events:auto}
+#turner .order.fold{width:auto;padding:4px;background:transparent;border:0;box-shadow:none}
+#turner .order.fold button{min-height:38px;font-size:14px;padding:6px 12px}
+
+/* 물레 button blinks when the child touches a still wheel: the clay changes shape only while it turns */
+#turner button.pulse{animation:spinPulse .45s ease-in-out 4}
+@keyframes spinPulse{50%{transform:scale(1.12);box-shadow:0 0 0 4px #ffb43a}}
+@media (prefers-reduced-motion:reduce){#turner button.pulse{animation:none;box-shadow:0 0 0 4px #ffb43a}}
