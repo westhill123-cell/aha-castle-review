@@ -1,0 +1,830 @@
+{
+ "origin": "127.0.0.1 (본판 폴더)",
+ "plan": "scenes-wheel-orders-land.json",
+ "startedAt": "2027-01-01T22:31:18.899Z",
+ "browser": "161.0.8219.4",
+ "views": [
+  {
+   "name": "phone-land",
+   "size": "915x412@2",
+   "webgl": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "shots": [
+    {
+     "scene": "o00-choice",
+     "file": "o00-choice-phone-land.png",
+     "expect": "흙 준비 화면 왼쪽 위에 '무엇을 만들까?' 고르기 상자: '전시할 그릇 만들기', '손님 주문 받기' 단추. 주문을 켜지 않은 1단계에는 없음",
+     "msFromStart": 14739,
+     "msFromLastShot": 14739,
+     "auto": {
+      "mean": 117.4,
+      "spread": 51.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o00b-customer",
+     "file": "o00b-customer-phone-land.png",
+     "expect": "손님(주막 주인: 갈색 옷, 흰 머리띠, 작은 사람 모형)이 화면 앞 오른쪽 빈 바닥에서 걸어 들어와 장터 가판대 앞에 서 있고(가판대·물그릇을 뚫지 않음), 말풍선 '손님들 마실 물을 담을 항아리 하나 부탁해요.', 왼쪽 위 주문서(주막 주인, '모양 주문' 태그, 1~3닢, '항아리 모양', '별 1개 1닢 · 2개 2닢 · 3개 3닢. 어떻게 빚어도 받아 줘요…', '주문 받기'·'다른 손님'). 서로 가리지 않음. 지갑에 칭호 '도제'(휴대폰에서는 칭호 글씨가 숨을 수 있음)",
+     "msFromStart": 17900,
+     "msFromLastShot": 3161,
+     "auto": {
+      "mean": 125.6,
+      "spread": 57.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o00c-order-taken",
+     "file": "o00c-order-taken-phone-land.png",
+     "expect": "주문서가 왼쪽 위 작은 단추 '주문서 · 주막 주인' 하나로 접힘(손가락을 막지 않음), 안내 '주문을 받았어…'. 손님은 그대로 기다림",
+     "msFromStart": 18949,
+     "msFromLastShot": 1049,
+     "auto": {
+      "mean": 117.4,
+      "spread": 52.4,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o02-goal-line",
+     "file": "o02-goal-line-phone-land.png",
+     "expect": "빚기 화면: 물레 위 그릇 양옆에 주문한 항아리 모양을 따라 금색(또는 이미 가까우면 초록) 점선 목표선이 보임. 점선이 그릇·손·단추에 가려 안 보이지 않음",
+     "msFromStart": 29505,
+     "msFromLastShot": 10556,
+     "auto": {
+      "mean": 117.2,
+      "spread": 53.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o03-goal-near",
+     "file": "o03-goal-near-phone-land.png",
+     "expect": "넓힌 뒤: 점선 목표선이 그대로 보이고, 주문 모양에 가까우면 초록 점선과 안내 '딱 좋아! 주문한 모양과 크기야.'(멀면 금색 점선 그대로). 어느 쪽이든 판정 기준은 점선이 보이는 것",
+     "msFromStart": 32649,
+     "msFromLastShot": 3144,
+     "auto": {
+      "mean": 119.4,
+      "spread": 55.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08-trip",
+     "file": "o08-trip-phone-land.png",
+     "expect": "성 밖 가마터로 가는 길: 화면 가운데 '가마는 한양 성안이 아니라 성 밖 산비탈 가마터에 있었어.', 그릇집 → 성문 → 가마터 그림 길 위 주황 동그라미(걷는 나), 글 '성문을 지나 성 밖으로', '건너뛰기' 단추",
+     "msFromStart": 40197,
+     "msFromLastShot": 7548,
+     "auto": {
+      "mean": 87.6,
+      "spread": 70.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08a-climb-load",
+     "file": "o08a-climb-load-phone-land.png",
+     "expect": "오름가마: 산비탈을 따라 왼쪽 위로 이어진 벽돌 칸 3개, 열린 칸마다 마을 도공들의 흰 날그릇. 내 그릇이 저절로 앞 칸 안으로 들어가는 중(또는 들어감). 오른쪽 위 순서 6칸 중 '장작 넣기 ✋'·'꺼내기 ✋' 두 칸은 굵은 글씨, 지금 칸 '그릇 넣기' 빨갛게. 안내 '오름가마 · 그릇 넣기'(누르라는 말 없음)",
+     "msFromStart": 43049,
+     "msFromLastShot": 2852,
+     "auto": {
+      "mean": 104,
+      "spread": 50.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08c-sealed-lit",
+     "file": "o08c-sealed-lit-phone-land.png",
+     "expect": "그릇 넣기·입구 막기·불 지피기가 저절로 끝나 세 칸 입구가 흙벽돌로 막히고 아궁이가 빨갛게 빛남. 안내 '장작 넣기 · 불빛 보기', '…불구멍이 노랗게 환해질 때 넣으면 좋아!…', 바늘 칸 게이지와 색 안내. 순서 '장작 넣기 ✋' 빨갛게",
+     "msFromStart": 47137,
+     "msFromLastShot": 4088,
+     "auto": {
+      "mean": 103.8,
+      "spread": 56.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08e-good-log",
+     "file": "o08e-good-log-phone-land.png",
+     "expect": "좋은 때 장작: 가마 옆 작은 네모 불구멍이 노란 흰빛으로 크게 환하고 금빛 불티, 안내 '좋아! 불빛이 노랗게 환할 때 딱 맞춰 넣었어. (1번 또는 2번)'. 아궁이·벽돌 문 둥근 불구멍도 불빛 색",
+     "msFromStart": 53100,
+     "msFromLastShot": 5963,
+     "auto": {
+      "mean": 103.2,
+      "spread": 53.8,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08f-fire-colour",
+     "file": "o08f-fire-colour-phone-land.png",
+     "expect": "끝나기 직전: 불빛 색(주황~노란 흰빛)이 아궁이·불구멍·칸 안에 보이고, 게이지 바늘이 맑은 불 또는 센 불 칸 근처. 색 안내 '빨강 은은한 불 · 주황 맑은 불 · 노란 흰빛 센 불'",
+     "msFromStart": 56640,
+     "msFromLastShot": 3540,
+     "auto": {
+      "mean": 102.8,
+      "spread": 52.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08g-night",
+     "file": "o08g-night-phone-land.png",
+     "expect": "화면 전체가 남색으로 어두워지고 가운데 '하룻밤이 지났어 / 가마가 천천히 식었어'",
+     "msFromStart": 59174,
+     "msFromLastShot": 2534,
+     "auto": {
+      "mean": 50.9,
+      "spread": 21.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08h-unseal",
+     "file": "o08h-unseal-phone-land.png",
+     "expect": "꺼내기: 문이 흙벽돌로 막혀 있고 안내 '꺼내기' '다 식었어. 입구 흙벽돌을 눌러 헐고 내 그릇을 꺼내 봐!', 흰 누르는 손이 문을 가리킴. 순서 '꺼내기 ✋' 빨갛게",
+     "msFromStart": 60799,
+     "msFromLastShot": 1625,
+     "auto": {
+      "mean": 95.6,
+      "spread": 49.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08i-reveal",
+     "file": "o08i-reveal-phone-land.png",
+     "expect": "꺼내기 순간: 벽돌이 무너진 칸에서 밝은 빛이 쏟아지고 내 그릇이 그 빛 속에서 돌며 살짝 떠오름. 화면 가운데 큰 글 상자: 빛깔 동그라미와 '흰빛'(또는 살구빛·옥빛), '맑은 불로 구워졌어! 좋은 때 장작 N번'. 글 상자가 그릇을 다 가리지 않음",
+     "msFromStart": 62592,
+     "msFromLastShot": 1793,
+     "auto": {
+      "mean": 108.4,
+      "spread": 59.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08j-home",
+     "file": "o08j-home-phone-land.png",
+     "expect": "다 구웠어: 그릇이 가마 밖 나무판 위, 가운데 빛깔 글 상자가 남아 있고, 안내 '그릇을 안고 성안 그릇집으로 돌아가자.', '그릇집으로 돌아가기' 단추(누르지 않아도 3초 뒤 저절로 돌아감)",
+     "msFromStart": 64502,
+     "msFromLastShot": 1910,
+     "auto": {
+      "mean": 117.2,
+      "spread": 62,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o01-ready-purse",
+     "file": "o01-ready-purse-phone-land.png",
+     "expect": "완성 그릇, 오른쪽 가판대 앞에 주막 주인이 기다리고 말풍선. 화면이 조금 물러나 그릇과 손님이 한 화면에 다 들어옴. 왼쪽 위 받은 주문서('주문에 맞춰 보기'·'주문 그만두기'), 지갑 '엽전 0닢'. 서로 가리지 않음. 안내 '그릇 도감에 새 그릇을 채웠어: 항아리, 옹기!'(넓게 빚어 크면 옹기도), 지갑 옆 '도감 2/6' 단추",
+     "msFromStart": 72115,
+     "msFromLastShot": 7613,
+     "auto": {
+      "mean": 132,
+      "spread": 61.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o01b-dex",
+     "file": "o01b-dex-phone-land.png",
+     "expect": "그릇 도감: 주문서 자리에 '그릇 도감 2/6', 두 줄로 사발·항아리·병·달항아리·매병·옹기. 항아리·옹기는 초록(채움), 나머지는 연갈색 동그라미와 만드는 법 한 줄(예: '달항아리 · 보름달처럼 둥글게'), '닫기' 단추. 지갑의 '도감 2/6' 단추가 눌린 색",
+     "msFromStart": 73059,
+     "msFromLastShot": 944,
+     "auto": {
+      "mean": 146.3,
+      "spread": 66.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o04-shape-check",
+     "file": "o04-shape-check-phone-land.png",
+     "expect": "맞춰 보기: 그릇 양옆에 주문한 항아리 모양 점선이 겹쳐 보임(맞으면 초록, 다르면 금색). 주문서 줄이 차례로 채워짐",
+     "msFromStart": 75001,
+     "msFromLastShot": 1942,
+     "auto": {
+      "mean": 131.3,
+      "spread": 61.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o05-order-pass",
+     "file": "o05-order-pass-phone-land.png",
+     "expect": "주문서에 별 줄 '★★★ 별 3개 · 엽전 3닢'(별이 적으면 빈 별은 연한 색), 줄 '주문한 항아리 모양이야!'(또는 가까우면 반달 표시의 주황 글), '주문에 꼭 맞아! 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.' 실패·빨간 글 없음",
+     "msFromStart": 75851,
+     "msFromLastShot": 850,
+     "auto": {
+      "mean": 135.2,
+      "spread": 62.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o06-handing-over",
+     "file": "o06-handing-over-phone-land.png",
+     "expect": "흰 쥐는 손 스티커가 그릇을 오른쪽 손님 쪽으로 미는 중, 손님이 한 걸음 물러나 기다림(그릇이 손님 몸을 뚫지 않음). 오른쪽 단추 묶음은 숨음",
+     "msFromStart": 76688,
+     "msFromLastShot": 837,
+     "auto": {
+      "mean": 136,
+      "spread": 64.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o07-paid-coins",
+     "file": "o07-paid-coins-phone-land.png",
+     "expect": "별 3개 손님 반응: 손님이 그릇을 받아 들고 두 팔을 들며 살짝 뛰어오름(또는 그 직후), 말풍선 '★★★ … 딱 제가 바라던 그릇이에요! 또 올게요!', 물레 판 앞 붉은 천 위 금빛 엽전이 화면 안에 보임, 지갑 엽전 수와 칭호 '도공', 주문서 별 줄·'고마워요! 엽전 N닢 받아요.'·'솜씨 점수 N점 · 새 칭호 도공!'·'새 주문이 열렸어: 모양·크기 주문!'",
+     "msFromStart": 79795,
+     "msFromLastShot": 3107,
+     "auto": {
+      "mean": 146.9,
+      "spread": 65.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08-next-order",
+     "file": "o08-next-order-phone-land.png",
+     "expect": "주막 주인이 그릇을 안고 빈 바닥으로 나간 뒤, 다음 손님 '떡집 아주머니'(분홍 치마, 쪽머리)가 들어오는 중/서 있음, 주문서 '모양·크기 주문' 태그, 2~6닢, '사발 모양'·'물 두 사발이 담길 것'",
+     "msFromStart": 86535,
+     "msFromLastShot": 6740,
+     "auto": {
+      "mean": 142.7,
+      "spread": 64.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o09-water-pouring",
+     "file": "o09-water-pouring-phone-land.png",
+     "expect": "떡집 주문 맞춰 보기: 그릇 양옆 사발 모양 점선(금색) 뒤, 갈색 물동이가 기울고 물줄기와 파란 물이 보임",
+     "msFromStart": 90019,
+     "msFromLastShot": 3484,
+     "auto": {
+      "mean": 133.4,
+      "spread": 60,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o10-not-yet",
+     "file": "o10-not-yet-phone-land.png",
+     "expect": "주문서: 별 줄(별 1~2개, 빈 별 연한 색)과 엽전 수, 줄마다 주황 반달 '…가까워' 또는 연갈색 동그라미 '…꽤 달라. 그래도 손님이 받아 줘.', '손님이 기꺼이 받아 줘. 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.' 빨간 글·벌점 없음",
+     "msFromStart": 91849,
+     "msFromLastShot": 1830,
+     "auto": {
+      "mean": 139.3,
+      "spread": 65.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o10b-hard-ruler",
+     "file": "o10b-hard-ruler-phone-land.png",
+     "expect": "나루 뱃사공 주문(병 모양·키가 클 것): 그릇 오른쪽에 잣대가 올라와 빨간 띠가 화면 안에 보임",
+     "msFromStart": 96574,
+     "msFromLastShot": 4725,
+     "auto": {
+      "mean": 134.4,
+      "spread": 61.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o10c-hard-not-yet",
+     "file": "o10c-hard-not-yet-phone-land.png",
+     "expect": "주문서: 별 줄과 엽전 수, '병 모양…' 줄과 '빨간 띠…' 줄(주황 또는 연갈색), 건네기 안내. 지갑 그대로. 휴대폰에서 주문서가 아래 안내 상자보다 위에 보이고 단추가 가리지 않음",
+     "msFromStart": 97887,
+     "msFromLastShot": 1313,
+     "auto": {
+      "mean": 139.2,
+      "spread": 62.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o10a-hard-order",
+     "file": "o10a-hard-order-phone-land.png",
+     "expect": "3단계 주문서 '도화서 화원': '모양·크기·색 주문' 태그, 3~9닢, 줄 3개(병 모양·키가 클 것·옥빛(센 불)으로 구울 것), 별 안내 줄, '솜씨 점수 10점이 되면 받을 수 있는 주문이에요. 지금 N점', '주문 받기' 없이 '다른 손님'만",
+     "msFromStart": 99940,
+     "msFromLastShot": 2053,
+     "auto": {
+      "mean": 143.1,
+      "spread": 66.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o11-toolshop",
+     "file": "o11-toolshop-phone-land.png",
+     "expect": "이웃 도구 가게: 판매대에 물건 7개가 서로 파고들지 않고 한 줄로 놓이고, 각 물건 앞 접시에 값만큼 엽전, 지갑 '엽전 3닢'. 안내 상자가 값 접시를 가리지 않음. 뒤 선반 항아리 7개는 굽·몸통·어깨·목·입이 있는 조선 항아리(흰 달항아리·갈색 옹기·흰 병·청자 매병)로, 알처럼 보이지 않음",
+     "msFromStart": 101434,
+     "msFromLastShot": 1494,
+     "auto": {
+      "mean": 108.7,
+      "spread": 51.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o12-pick-gold",
+     "file": "o12-pick-gold-phone-land.png",
+     "expect": "금빛 물감 단지가 살짝 떠오르고 주문서 자리에 '금빛 물감 2닢', '엽전 2닢 내고 사기' 단추",
+     "msFromStart": 102194,
+     "msFromLastShot": 760,
+     "auto": {
+      "mean": 113.9,
+      "spread": 54.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o13-bought",
+     "file": "o13-bought-phone-land.png",
+     "expect": "금빛 물감이 판매대에서 사라짐, 지갑 '엽전 1닢', 안내 '금빛 물감을 샀어!'",
+     "msFromStart": 103390,
+     "msFromLastShot": 1196,
+     "auto": {
+      "mean": 108.5,
+      "spread": 51.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o14-not-enough",
+     "file": "o14-not-enough-phone-land.png",
+     "expect": "아주 굵은 붓 3닢: '엽전이 2닢 더 있어야 해. 손님 주문을 해내면 모을 수 있어.' 사기 단추 없음(빚 없음)",
+     "msFromStart": 104014,
+     "msFromLastShot": 624,
+     "auto": {
+      "mean": 112.7,
+      "spread": 53.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o15-new-colour",
+     "file": "o15-new-colour-phone-land.png",
+     "expect": "그림 그리기 화면의 붓 색에 금빛이 새로 있음",
+     "msFromStart": 106599,
+     "msFromLastShot": 2585,
+     "auto": {
+      "mean": 133.8,
+      "spread": 62.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    }
+   ],
+   "console": []
+  },
+  {
+   "name": "tablet-land",
+   "size": "1280x800@1.5",
+   "webgl": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "shots": [
+    {
+     "scene": "o00-choice",
+     "file": "o00-choice-tablet-land.png",
+     "expect": "흙 준비 화면 왼쪽 위에 '무엇을 만들까?' 고르기 상자: '전시할 그릇 만들기', '손님 주문 받기' 단추. 주문을 켜지 않은 1단계에는 없음",
+     "msFromStart": 14965,
+     "msFromLastShot": 14965,
+     "auto": {
+      "mean": 111.2,
+      "spread": 47.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o00b-customer",
+     "file": "o00b-customer-tablet-land.png",
+     "expect": "손님(주막 주인: 갈색 옷, 흰 머리띠, 작은 사람 모형)이 화면 앞 오른쪽 빈 바닥에서 걸어 들어와 장터 가판대 앞에 서 있고(가판대·물그릇을 뚫지 않음), 말풍선 '손님들 마실 물을 담을 항아리 하나 부탁해요.', 왼쪽 위 주문서(주막 주인, '모양 주문' 태그, 1~3닢, '항아리 모양', '별 1개 1닢 · 2개 2닢 · 3개 3닢. 어떻게 빚어도 받아 줘요…', '주문 받기'·'다른 손님'). 서로 가리지 않음. 지갑에 칭호 '도제'(휴대폰에서는 칭호 글씨가 숨을 수 있음)",
+     "msFromStart": 18239,
+     "msFromLastShot": 3274,
+     "auto": {
+      "mean": 117.3,
+      "spread": 52.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o00c-order-taken",
+     "file": "o00c-order-taken-tablet-land.png",
+     "expect": "주문서가 왼쪽 위 작은 단추 '주문서 · 주막 주인' 하나로 접힘(손가락을 막지 않음), 안내 '주문을 받았어…'. 손님은 그대로 기다림",
+     "msFromStart": 19439,
+     "msFromLastShot": 1200,
+     "auto": {
+      "mean": 112.5,
+      "spread": 48.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o02-goal-line",
+     "file": "o02-goal-line-tablet-land.png",
+     "expect": "빚기 화면: 물레 위 그릇 양옆에 주문한 항아리 모양을 따라 금색(또는 이미 가까우면 초록) 점선 목표선이 보임. 점선이 그릇·손·단추에 가려 안 보이지 않음",
+     "msFromStart": 30115,
+     "msFromLastShot": 10676,
+     "auto": {
+      "mean": 113.7,
+      "spread": 45.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o03-goal-near",
+     "file": "o03-goal-near-tablet-land.png",
+     "expect": "넓힌 뒤: 점선 목표선이 그대로 보이고, 주문 모양에 가까우면 초록 점선과 안내 '딱 좋아! 주문한 모양과 크기야.'(멀면 금색 점선 그대로). 어느 쪽이든 판정 기준은 점선이 보이는 것",
+     "msFromStart": 33443,
+     "msFromLastShot": 3328,
+     "auto": {
+      "mean": 113.6,
+      "spread": 44.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08-trip",
+     "file": "o08-trip-tablet-land.png",
+     "expect": "성 밖 가마터로 가는 길: 화면 가운데 '가마는 한양 성안이 아니라 성 밖 산비탈 가마터에 있었어.', 그릇집 → 성문 → 가마터 그림 길 위 주황 동그라미(걷는 나), 글 '성문을 지나 성 밖으로', '건너뛰기' 단추",
+     "msFromStart": 41013,
+     "msFromLastShot": 7570,
+     "auto": {
+      "mean": 59.3,
+      "spread": 50,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08a-climb-load",
+     "file": "o08a-climb-load-tablet-land.png",
+     "expect": "오름가마: 산비탈을 따라 왼쪽 위로 이어진 벽돌 칸 3개, 열린 칸마다 마을 도공들의 흰 날그릇. 내 그릇이 저절로 앞 칸 안으로 들어가는 중(또는 들어감). 오른쪽 위 순서 6칸 중 '장작 넣기 ✋'·'꺼내기 ✋' 두 칸은 굵은 글씨, 지금 칸 '그릇 넣기' 빨갛게. 안내 '오름가마 · 그릇 넣기'(누르라는 말 없음)",
+     "msFromStart": 43927,
+     "msFromLastShot": 2914,
+     "auto": {
+      "mean": 98.5,
+      "spread": 43.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08c-sealed-lit",
+     "file": "o08c-sealed-lit-tablet-land.png",
+     "expect": "그릇 넣기·입구 막기·불 지피기가 저절로 끝나 세 칸 입구가 흙벽돌로 막히고 아궁이가 빨갛게 빛남. 안내 '장작 넣기 · 불빛 보기', '…불구멍이 노랗게 환해질 때 넣으면 좋아!…', 바늘 칸 게이지와 색 안내. 순서 '장작 넣기 ✋' 빨갛게",
+     "msFromStart": 47962,
+     "msFromLastShot": 4035,
+     "auto": {
+      "mean": 93.3,
+      "spread": 45.3,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08e-good-log",
+     "file": "o08e-good-log-tablet-land.png",
+     "expect": "좋은 때 장작: 가마 옆 작은 네모 불구멍이 노란 흰빛으로 크게 환하고 금빛 불티, 안내 '좋아! 불빛이 노랗게 환할 때 딱 맞춰 넣었어. (1번 또는 2번)'. 아궁이·벽돌 문 둥근 불구멍도 불빛 색",
+     "msFromStart": 53954,
+     "msFromLastShot": 5992,
+     "auto": {
+      "mean": 94,
+      "spread": 43.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08f-fire-colour",
+     "file": "o08f-fire-colour-tablet-land.png",
+     "expect": "끝나기 직전: 불빛 색(주황~노란 흰빛)이 아궁이·불구멍·칸 안에 보이고, 게이지 바늘이 맑은 불 또는 센 불 칸 근처. 색 안내 '빨강 은은한 불 · 주황 맑은 불 · 노란 흰빛 센 불'",
+     "msFromStart": 57528,
+     "msFromLastShot": 3574,
+     "auto": {
+      "mean": 93.5,
+      "spread": 42.4,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08g-night",
+     "file": "o08g-night-tablet-land.png",
+     "expect": "화면 전체가 남색으로 어두워지고 가운데 '하룻밤이 지났어 / 가마가 천천히 식었어'",
+     "msFromStart": 59682,
+     "msFromLastShot": 2154,
+     "auto": {
+      "mean": 48.5,
+      "spread": 18.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08h-unseal",
+     "file": "o08h-unseal-tablet-land.png",
+     "expect": "꺼내기: 문이 흙벽돌로 막혀 있고 안내 '꺼내기' '다 식었어. 입구 흙벽돌을 눌러 헐고 내 그릇을 꺼내 봐!', 흰 누르는 손이 문을 가리킴. 순서 '꺼내기 ✋' 빨갛게",
+     "msFromStart": 61895,
+     "msFromLastShot": 2213,
+     "auto": {
+      "mean": 89.5,
+      "spread": 42.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08i-reveal",
+     "file": "o08i-reveal-tablet-land.png",
+     "expect": "꺼내기 순간: 벽돌이 무너진 칸에서 밝은 빛이 쏟아지고 내 그릇이 그 빛 속에서 돌며 살짝 떠오름. 화면 가운데 큰 글 상자: 빛깔 동그라미와 '흰빛'(또는 살구빛·옥빛), '맑은 불로 구워졌어! 좋은 때 장작 N번'. 글 상자가 그릇을 다 가리지 않음",
+     "msFromStart": 63743,
+     "msFromLastShot": 1848,
+     "auto": {
+      "mean": 96.9,
+      "spread": 49.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08j-home",
+     "file": "o08j-home-tablet-land.png",
+     "expect": "다 구웠어: 그릇이 가마 밖 나무판 위, 가운데 빛깔 글 상자가 남아 있고, 안내 '그릇을 안고 성안 그릇집으로 돌아가자.', '그릇집으로 돌아가기' 단추(누르지 않아도 3초 뒤 저절로 돌아감)",
+     "msFromStart": 65710,
+     "msFromLastShot": 1967,
+     "auto": {
+      "mean": 101.5,
+      "spread": 52.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o01-ready-purse",
+     "file": "o01-ready-purse-tablet-land.png",
+     "expect": "완성 그릇, 오른쪽 가판대 앞에 주막 주인이 기다리고 말풍선. 화면이 조금 물러나 그릇과 손님이 한 화면에 다 들어옴. 왼쪽 위 받은 주문서('주문에 맞춰 보기'·'주문 그만두기'), 지갑 '엽전 0닢'. 서로 가리지 않음. 안내 '그릇 도감에 새 그릇을 채웠어: 항아리, 옹기!'(넓게 빚어 크면 옹기도), 지갑 옆 '도감 2/6' 단추",
+     "msFromStart": 73410,
+     "msFromLastShot": 7700,
+     "auto": {
+      "mean": 121.7,
+      "spread": 56.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o01b-dex",
+     "file": "o01b-dex-tablet-land.png",
+     "expect": "그릇 도감: 주문서 자리에 '그릇 도감 2/6', 두 줄로 사발·항아리·병·달항아리·매병·옹기. 항아리·옹기는 초록(채움), 나머지는 연갈색 동그라미와 만드는 법 한 줄(예: '달항아리 · 보름달처럼 둥글게'), '닫기' 단추. 지갑의 '도감 2/6' 단추가 눌린 색",
+     "msFromStart": 74528,
+     "msFromLastShot": 1118,
+     "auto": {
+      "mean": 131.6,
+      "spread": 60.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o04-shape-check",
+     "file": "o04-shape-check-tablet-land.png",
+     "expect": "맞춰 보기: 그릇 양옆에 주문한 항아리 모양 점선이 겹쳐 보임(맞으면 초록, 다르면 금색). 주문서 줄이 차례로 채워짐",
+     "msFromStart": 76494,
+     "msFromLastShot": 1966,
+     "auto": {
+      "mean": 123.4,
+      "spread": 56.9,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o05-order-pass",
+     "file": "o05-order-pass-tablet-land.png",
+     "expect": "주문서에 별 줄 '★★★ 별 3개 · 엽전 3닢'(별이 적으면 빈 별은 연한 색), 줄 '주문한 항아리 모양이야!'(또는 가까우면 반달 표시의 주황 글), '주문에 꼭 맞아! 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.' 실패·빨간 글 없음",
+     "msFromStart": 77393,
+     "msFromLastShot": 899,
+     "auto": {
+      "mean": 127,
+      "spread": 58.2,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o06-handing-over",
+     "file": "o06-handing-over-tablet-land.png",
+     "expect": "흰 쥐는 손 스티커가 그릇을 오른쪽 손님 쪽으로 미는 중, 손님이 한 걸음 물러나 기다림(그릇이 손님 몸을 뚫지 않음). 오른쪽 단추 묶음은 숨음",
+     "msFromStart": 78335,
+     "msFromLastShot": 942,
+     "auto": {
+      "mean": 127.4,
+      "spread": 59.4,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o07-paid-coins",
+     "file": "o07-paid-coins-tablet-land.png",
+     "expect": "별 3개 손님 반응: 손님이 그릇을 받아 들고 두 팔을 들며 살짝 뛰어오름(또는 그 직후), 말풍선 '★★★ … 딱 제가 바라던 그릇이에요! 또 올게요!', 물레 판 앞 붉은 천 위 금빛 엽전이 화면 안에 보임, 지갑 엽전 수와 칭호 '도공', 주문서 별 줄·'고마워요! 엽전 N닢 받아요.'·'솜씨 점수 N점 · 새 칭호 도공!'·'새 주문이 열렸어: 모양·크기 주문!'",
+     "msFromStart": 81517,
+     "msFromLastShot": 3182,
+     "auto": {
+      "mean": 133.5,
+      "spread": 62.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o08-next-order",
+     "file": "o08-next-order-tablet-land.png",
+     "expect": "주막 주인이 그릇을 안고 빈 바닥으로 나간 뒤, 다음 손님 '떡집 아주머니'(분홍 치마, 쪽머리)가 들어오는 중/서 있음, 주문서 '모양·크기 주문' 태그, 2~6닢, '사발 모양'·'물 두 사발이 담길 것'",
+     "msFromStart": 88390,
+     "msFromLastShot": 6873,
+     "auto": {
+      "mean": 129.5,
+      "spread": 59.6,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o09-water-pouring",
+     "file": "o09-water-pouring-tablet-land.png",
+     "expect": "떡집 주문 맞춰 보기: 그릇 양옆 사발 모양 점선(금색) 뒤, 갈색 물동이가 기울고 물줄기와 파란 물이 보임",
+     "msFromStart": 92007,
+     "msFromLastShot": 3617,
+     "auto": {
+      "mean": 122,
+      "spread": 53.8,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o10-not-yet",
+     "file": "o10-not-yet-tablet-land.png",
+     "expect": "주문서: 별 줄(별 1~2개, 빈 별 연한 색)과 엽전 수, 줄마다 주황 반달 '…가까워' 또는 연갈색 동그라미 '…꽤 달라. 그래도 손님이 받아 줘.', '손님이 기꺼이 받아 줘. 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.' 빨간 글·벌점 없음",
+     "msFromStart": 93837,
+     "msFromLastShot": 1830,
+     "auto": {
+      "mean": 129.4,
+      "spread": 60.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o10b-hard-ruler",
+     "file": "o10b-hard-ruler-tablet-land.png",
+     "expect": "나루 뱃사공 주문(병 모양·키가 클 것): 그릇 오른쪽에 잣대가 올라와 빨간 띠가 화면 안에 보임",
+     "msFromStart": 98698,
+     "msFromLastShot": 4861,
+     "auto": {
+      "mean": 125.5,
+      "spread": 57,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o10c-hard-not-yet",
+     "file": "o10c-hard-not-yet-tablet-land.png",
+     "expect": "주문서: 별 줄과 엽전 수, '병 모양…' 줄과 '빨간 띠…' 줄(주황 또는 연갈색), 건네기 안내. 지갑 그대로. 휴대폰에서 주문서가 아래 안내 상자보다 위에 보이고 단추가 가리지 않음",
+     "msFromStart": 100004,
+     "msFromLastShot": 1306,
+     "auto": {
+      "mean": 127.8,
+      "spread": 58.4,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o10a-hard-order",
+     "file": "o10a-hard-order-tablet-land.png",
+     "expect": "3단계 주문서 '도화서 화원': '모양·크기·색 주문' 태그, 3~9닢, 줄 3개(병 모양·키가 클 것·옥빛(센 불)으로 구울 것), 별 안내 줄, '솜씨 점수 10점이 되면 받을 수 있는 주문이에요. 지금 N점', '주문 받기' 없이 '다른 손님'만",
+     "msFromStart": 102230,
+     "msFromLastShot": 2226,
+     "auto": {
+      "mean": 126.3,
+      "spread": 58.8,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o11-toolshop",
+     "file": "o11-toolshop-tablet-land.png",
+     "expect": "이웃 도구 가게: 판매대에 물건 7개가 서로 파고들지 않고 한 줄로 놓이고, 각 물건 앞 접시에 값만큼 엽전, 지갑 '엽전 3닢'. 안내 상자가 값 접시를 가리지 않음. 뒤 선반 항아리 7개는 굽·몸통·어깨·목·입이 있는 조선 항아리(흰 달항아리·갈색 옹기·흰 병·청자 매병)로, 알처럼 보이지 않음",
+     "msFromStart": 103809,
+     "msFromLastShot": 1579,
+     "auto": {
+      "mean": 99.6,
+      "spread": 43.1,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o12-pick-gold",
+     "file": "o12-pick-gold-tablet-land.png",
+     "expect": "금빛 물감 단지가 살짝 떠오르고 주문서 자리에 '금빛 물감 2닢', '엽전 2닢 내고 사기' 단추",
+     "msFromStart": 104565,
+     "msFromLastShot": 756,
+     "auto": {
+      "mean": 102.9,
+      "spread": 45.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o13-bought",
+     "file": "o13-bought-tablet-land.png",
+     "expect": "금빛 물감이 판매대에서 사라짐, 지갑 '엽전 1닢', 안내 '금빛 물감을 샀어!'",
+     "msFromStart": 105761,
+     "msFromLastShot": 1196,
+     "auto": {
+      "mean": 99.3,
+      "spread": 42.7,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o14-not-enough",
+     "file": "o14-not-enough-tablet-land.png",
+     "expect": "아주 굵은 붓 3닢: '엽전이 2닢 더 있어야 해. 손님 주문을 해내면 모을 수 있어.' 사기 단추 없음(빚 없음)",
+     "msFromStart": 106404,
+     "msFromLastShot": 643,
+     "auto": {
+      "mean": 103.2,
+      "spread": 46,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    },
+    {
+     "scene": "o15-new-colour",
+     "file": "o15-new-colour-tablet-land.png",
+     "expect": "그림 그리기 화면의 붓 색에 금빛이 새로 있음",
+     "msFromStart": 109190,
+     "msFromLastShot": 2786,
+     "auto": {
+      "mean": 128.3,
+      "spread": 57.5,
+      "darkShare": 0,
+      "looksBlank": false
+     }
+    }
+   ],
+   "console": []
+  }
+ ]
+}
