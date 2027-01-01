@@ -26,16 +26,18 @@ export function makeFiring({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true
  const wood=new T.MeshStandardMaterial({color:0xa65a2e,roughness:.8})
  const bark=new T.MeshStandardMaterial({color:0x6b3b22,roughness:.95,emissive:new T.Color(0xff5a14),emissiveIntensity:0})
  const peel=new T.Mesh(new T.BoxGeometry(.34,.05,.34),wood);peel.position.copy(OUT).setY(.75);group.add(peel)
- const logGeo=new T.CylinderGeometry(.036,.04,.25,10)
+ const logGeo=new T.CylinderGeometry(.045,.05,.25,10)
+ // the pile and the log in the hand are big, thick logs, easy to see and to touch
+ const bigLog=new T.CylinderGeometry(.06,.067,.42,12)
  const pile=[]
- for(const [y,z] of [[0,-.08],[0,0],[0,.08],[.068,-.04],[.068,.04]]){
-  const m=new T.Mesh(logGeo,bark);m.rotation.z=Math.PI/2;m.position.set(PILE.x,PILE.y+.04+y,PILE.z+z);group.add(m);pile.push(m)
+ for(const [y,z] of [[0,-.135],[0,0],[0,.135],[.115,-.068],[.115,.068]]){
+  const m=new T.Mesh(bigLog,bark);m.rotation.z=Math.PI/2;m.position.set(PILE.x,PILE.y+.066+y,PILE.z+z);group.add(m);pile.push(m)
  }
  // a finger-sized touch area around the pile, never drawn
- const reach=new T.Mesh(new T.BoxGeometry(.3,.26,.34),new T.MeshBasicMaterial({visible:false}));reach.position.set(PILE.x,PILE.y+.1,PILE.z);group.add(reach);pile.push(reach)
+ const reach=new T.Mesh(new T.BoxGeometry(.46,.4,.5),new T.MeshBasicMaterial({visible:false}));reach.position.set(PILE.x,PILE.y+.14,PILE.z);group.add(reach);pile.push(reach)
  // the log in the fist is a long one, so it shows well past the fist at both ends
- const held=new T.Mesh(new T.CylinderGeometry(.036,.042,.62,10),bark);held.visible=false;group.add(held)
- // it lies across the screen; the fist sticker sits on its middle, fingers up
+ const held=new T.Mesh(new T.CylinderGeometry(.06,.067,.8,12),bark);held.visible=false;group.add(held)
+ // it lies across the screen; the fist holds it from below near its right end, so the log shows
  held.rotation.x=Math.PI/2
  const burning=slots.map(z=>{
   const mat=bark.clone(),m=new T.Mesh(logGeo,mat)
@@ -94,7 +96,7 @@ export function makeFiring({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true
    p.y=clamp(p.y,.7,1.2);p.z=clamp(p.z,-.85,.85);F.logY=p.y
    // the log lies across the screen with both ends well out of the fist sticker
    held.position.set(-.45,Math.max(p.y,.95),p.z)
-   hand.ghost(1);hand.show('grip',held.position,up,away,.2)
+   hand.ghost(1);hand.show('grip',tmp2.copy(held.position).add(tmp.set(-.03,-.06,.29)),up,away,.17)
   }
  }
  function feed(){

@@ -68,3 +68,14 @@
 #turner .gauge[data-band] .marks{margin-top:6px}
 #turner .gauge[data-band='0'] .hit{display:block;left:0;width:42%}#turner .gauge[data-band='1'] .hit{display:block;left:42%;width:34%}#turner .gauge[data-band='2'] .hit{display:block;left:76%;width:24%}
 #turner .gauge[data-band='0'] .marks span:nth-child(1),#turner .gauge[data-band='1'] .marks span:nth-child(2),#turner .gauge[data-band='2'] .marks span:nth-child(3){font-weight:800;color:#7a2f12;background:#fff1c9;border-radius:7px;padding:0 4px}
+
+/* 덤 rules on the slip, the 덤 earned, and an open slip kept on top of the other cards */
+#turner .order .note{font-size:12px;color:#7a5a2a;background:#fbefd6;border-radius:8px;padding:3px 7px}
+#turner .order ul.bonus{margin:0;padding-left:18px;color:#6b4519}#turner .order ul.bonus li.ok{color:#a06a00;font-weight:800}
+#turner .order{z-index:7}
+@media(max-height:430px){#turner.slip .advice>b,#turner.slip .advice .pair,#turner.slip .advice .fireTag{display:none}#turner.slip .advice{padding:7px 10px;max-width:min(30vw,260px);font-size:13px}#turner .order .note{font-size:11px;padding:2px 6px}}
+
+/* the customer's speech bubble (orders only) */
+.visitBubble{position:fixed;z-index:6;transform:translate(-50%,-100%);max-width:230px;padding:7px 12px;border-radius:16px;background:#fffdf6;color:#4a2410;border:2px solid #d9a35e;font-weight:700;font-size:14px;line-height:1.35;box-shadow:0 4px 10px #0004;pointer-events:none}
+.visitBubble:after{content:'';position:absolute;left:calc(50% - 7px);top:100%;border:7px solid transparent;border-top-color:#fffdf6}
+@media(max-height:430px){.visitBubble{font-size:12.5px;max-width:190px;padding:5px 10px}}

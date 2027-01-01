@@ -54,7 +54,8 @@ export function push(original,t,by,spread){
 export const counts=p=>p.marks.reduce((n,m)=>n+m.xy.length/2,0)
 // fire: the kiln heat the child chose (0 gentle, 1 clear, 2 strong). Older works have none and read as 1.
 export const fireOf=p=>[0,1,2].includes(p?.fire)?p.fire:1
-export function copy(p){return {height:p.height,r:p.r.slice(),slip:p.slip,line:finite(p.line,.015,.93)?p.line:.18,marks:p.marks.slice(),fire:fireOf(p)}}
+// temp: where the kiln needle stopped (orders only use it for the fire 덤); older works have none
+export function copy(p){const c={height:p.height,r:p.r.slice(),slip:p.slip,line:finite(p.line,.015,.93)?p.line:.18,marks:p.marks.slice(),fire:fireOf(p)};if(finite(p.temp,0,1.5))c.temp=p.temp;return c}
 export function clean(p){
  if(!p||!finite(p.height,HMIN,HMAX)||!Array.isArray(p.r)||p.r.length!==N+1||
   !p.r.every(x=>finite(x,.20,1.39))||!Number.isInteger(p.slip)||!slip[p.slip]||

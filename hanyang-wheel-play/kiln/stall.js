@@ -22,7 +22,10 @@ export function exhibit(scene){
  const mat=new T.MeshStandardMaterial({map:image,vertexColors:true,roughness:[.92,.3,.18][fire],metalness:0,color:[0xf3c9a0,0xfff7ea,0xbfe6d6][fire]})
  const pot=new T.Mesh(geometry,mat)
  pot.name='그릇집 · 내 도자기 '+no+'호'
- pot.scale.setScalar(Math.min(.197,.224/Math.max(...piece.r)))
+ // a little smaller than before so a tall pot stays below the potter's chin, and a soft glow of its own
+ // colours so it looks as bright on the street as on the finished-pot screen
+ pot.scale.setScalar(Math.min(.172,.2/Math.max(...piece.r)))
+ mat.emissive.setHex(0x4a4640);mat.emissiveMap=image
  pot.position.set(4.47,.748+.21*pot.scale.y,11.62)
  pot.rotation.y=angle+Math.atan2(1.91-pot.position.x,12.46-pot.position.z)
  pot.receiveShadow=true

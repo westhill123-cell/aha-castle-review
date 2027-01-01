@@ -43,7 +43,13 @@ export function makeSticker(){
    screen(r.set(1,0,0).applyQuaternion(cam.quaternion).multiplyScalar(.1).add(a),cam,R)
    const px=Math.hypot(R.x-P.x,R.y-P.y)/.1,art=ART[S.kind]
    // the brush picture is drawn as a right hand writing: keep it upright, the brush tip on the spot
-   const scale=px*S.size/art.ppu,angle=S.kind==='brush'?0:Math.atan2(Q.x-P.x,-(Q.y-P.y))
+   const scale=px*S.size/art.ppu
+   let angle=S.kind==='brush'?0:Math.atan2(Q.x-P.x,-(Q.y-P.y))
+   // seen from the child's own eyes the hand comes from below: wrist toward the bottom of the
+   // screen, fingers toward the far side. A direction that would point the fingers down is turned
+   // round, and the tilt stays within about 45 degrees of upright
+   if(Math.abs(angle)>Math.PI/2)angle-=Math.sign(angle)*Math.PI
+   angle=Math.max(-.8,Math.min(.8,angle))
    screen(b.copy(S.second).applyMatrix3(q).normalize().multiplyScalar(.1).add(a),cam,Q)
    const sx=Q.x-P.x,sy=Q.y-P.y,flip=sx>.3*Math.hypot(sx,sy)?-1:1
    img.style.transform='translate('+(P.x-art.ax).toFixed(1)+'px,'+(P.y-art.ay).toFixed(1)+'px) rotate('+angle.toFixed(3)+'rad) scale('+(scale*flip).toFixed(3)+','+scale.toFixed(3)+')'

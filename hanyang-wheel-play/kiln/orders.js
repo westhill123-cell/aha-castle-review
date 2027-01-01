@@ -6,6 +6,7 @@
 import * as T from '../lib/three.module.js'
 import {radius,clamp,fireOf} from './clay.js'
 import {foot} from './form.js'
+import {purse} from '../purse.js'
 
 const KEY='han.wheel.market.v1.orders',SWITCH='han.wheel.market.v1.orders.on'
 export function ordersOn(){
@@ -41,9 +42,29 @@ export const ORDERS=[
  {id:'seunim',who:'절 스님',say:'공양 때 밥을 담을 바리가 필요해요.',needs:[['low'],['wide'],['fire',0]],pull:'키는 낮게, 입은 넓게'},
  {id:'janchi',who:'잔칫집 숙수',say:'잔칫날 국을 듬뿍 담을 큰 그릇이 필요해요.',needs:[['cap',4],['wide'],['art']]},
  {id:'suldo',who:'술도가 주인',say:'식초를 익힐 큰 병을 단단하게 구워 주세요.',needs:[['cap',4],['narrow'],['fire',2]],pull:'크게, 그래도 입은 좁게'}
-].map(o=>({...o,price:2*o.needs.length,stars:o.needs.length+(o.pull?1:0),lines:o.needs.map(([k,n])=>NEED[k](n)[0])}))
+].map(o=>({...o,ask:o.say.split(/(?<=[.!?요])\s/)[0],price:2*o.needs.length,stars:o.needs.length+(o.pull?1:0),lines:o.needs.map(([k,n])=>NEED[k](n)[0])}))
 // 솜씨 점수: one point for each thing a delivered order asked for. It only grows, and the child
 // compares with their own record; no ranking, nothing lost.
+// 덤: extra coins for care, set by fixed, measurable rules written on the order slip beforehand.
+// Only when the order itself is met, once per order (the order is paid once), no chance involved.
+export const ART_STROKES=5,FIRE_MIDDLE=[.21,.59,.88],FIRE_NEAR=.07
+const FIRE_NAME=['은은한','맑은','센']
+export function bonusOf(piece,o,owns,goods){
+ const out=[],fireNeed=o.needs.find(([k])=>k==='fire')
+ if(fireNeed){
+  const n=fireNeed[1],t=piece.temp,ok=Number.isFinite(t)&&Math.abs(t-FIRE_MIDDLE[n])<=FIRE_NEAR
+  out.push({key:'fire',ok,text:ok?'불을 잘 맞췄구나! 바늘이 '+FIRE_NAME[n]+' 불 칸 한가운데에 멈췄어. 덤 1닢':'바늘이 '+FIRE_NAME[n]+' 불 칸 가운데에서 조금 비켜 멈췄어. (가운데 근처면 덤)'})
+ }
+ const strokes=piece.marks?.length||0,art=strokes>=ART_STROKES
+ out.push({key:'art',ok:art,text:art?'그림을 정성껏 그렸구나! 붓질 '+strokes+'번. 덤 1닢':'붓질 '+strokes+'번. ('+ART_STROKES+'번부터 덤)'})
+ // things bought in the shop, used on this pot: the customer is even more pleased
+ const used=(goods||[]).filter(g=>owns(g.id)&&(g.unlock[0]==='ink'?piece.marks?.some(m=>m.ink===g.unlock[1]):g.unlock[0]==='slip'?piece.slip===g.unlock[1]:piece.marks?.some(m=>m.size===.15)))
+ if(used.length)out.push({key:'tool',ok:true,text:'가게에서 산 '+used[0].name+'(으)로 꾸민 그릇이라 손님이 더 기뻐해. 덤 1닢'})
+ return out
+}
+export const BONUS_NOTE='덤: 주문한 불 칸 가운데에 바늘을 멈추면 1닢, 붓질 '+ART_STROKES+'번 이상이면 1닢, 가게에서 산 재료를 쓰면 1닢'
+// harder orders and dearer goods open as the child's title grows (their own record only)
+export const UNLOCK_ORDERS=3,UNLOCK_GOODS=8
 export const TITLES=[[0,'새내기 도공'],[3,'도공'],[8,'솜씨 좋은 도공'],[15,'그릇집 장인'],[23,'한양 으뜸 장인']]
 export const titleOf=pts=>TITLES.filter(([n])=>pts>=n).pop()[1]
 const byId=Object.fromEntries(ORDERS.map(o=>[o.id,o]))
@@ -81,8 +102,10 @@ function load(){
 }
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
 
-export function makeOrders({stand,body,S,base,drops,cue,buzz}){
+export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false}){
  const st=load()
+ // coins kept here before the shared 한양맵 purse existed move into it once
+ if(st.coins>0){purse.adopt('pottery',st.coins,'pottery-legacy');st.coins=0;save(st)}
  const group=new T.Group();group.name='그릇집 · 주문 맞춰 보기';group.visible=false;stand.add(group)
  const waterMat=new T.MeshStandardMaterial({color:0x6fb6d6,roughness:.15,transparent:true,opacity:.86})
  const water=new T.Mesh(new T.CylinderGeometry(1,1,.012,40),waterMat);group.add(water)
@@ -103,8 +126,8 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz}){
  // a brighter bronze with a little glow, so the coins stand out from the wooden wheel board
  const coinMat=new T.MeshStandardMaterial({color:0xf0c060,roughness:.28,metalness:.5,emissive:0x4a3000})
  // a dark red cloth where the coins land, so they stand out from the wooden board
- const cloth=new T.Mesh(new T.BoxGeometry(.24,.006,.38),new T.MeshStandardMaterial({color:0x7a2418,roughness:.9}));cloth.position.set(-.245,.796,.22);cloth.visible=false;group.add(cloth)
- const coins=[];for(let i=0;i<6;i++){const c=new T.Mesh(coinGeo,coinMat);c.visible=false;group.add(c);coins.push(c)}
+ const cloth=new T.Mesh(new T.BoxGeometry(.36,.006,.38),new T.MeshStandardMaterial({color:0x7a2418,roughness:.9}));cloth.position.set(-.19,.796,.22);cloth.visible=false;group.add(cloth)
+ const coins=[];for(let i=0;i<9;i++){const c=new T.Mesh(coinGeo,coinMat);c.visible=false;group.add(c);coins.push(c)}
  const parts=[water,stream,jar,stopper,ladleBowl,ladleHandle,stick,band,cloth]
  const R={mode:'idle',steps:[],i:0,t:0,result:null,spill:0,give:null,coinT:-1,paid:0,order:null}
 
@@ -136,22 +159,24 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz}){
  }
  const api={
   get state(){return st},get mode(){return R.mode},get result(){return R.result},get busy(){return R.mode==='check'||R.mode==='paying'},
-  get order(){return st.active?byId[st.active]:null},
+  get order(){return st.active?byId[st.active]:null},get extra(){return R.extra||0},
   // while the ruler is out, how tall the view must be (in pot units above the wheel) to show its red band
   get reach(){const x=R.mode==='check'&&R.steps[R.i];return x&&(x.k==='tall'||x.k==='low')?foot+(x.k==='tall'?1.25:.75)*2*R.m.rmax+.2:0},
-  get points(){return Object.keys(st.done).reduce((n,id)=>n+(byId[id]?.needs.length||0),0)},get lines(){return R.lines||[]},get paid(){return R.paid},get paidTo(){return R.order},
+  get points(){return Object.entries(st.done).reduce((n,[id,d])=>n+(byId[id]?.needs.length||0)+(Number.isSafeInteger(d?.bonus)?d.bonus:0),0)},
+  get coins(){return purse.balance()},get bonus(){return R.bonus||[]},
+  locked(o){return (o.stars>=4&&api.points<UNLOCK_ORDERS)},get lines(){return R.lines||[]},get paid(){return R.paid},get paidTo(){return R.order},
   offer,
   // spend: only when there are enough coins and the thing is not owned yet; never below zero
-  buy(id,price){if(st.tools.includes(id)||st.coins<price)return false;st.coins-=price;st.tools.push(id);save(st);return true},
+  buy(id,price,name){if(st.tools.includes(id)||!purse.spend('pottery',name||id,price))return false;st.tools.push(id);save(st);return true},
   owns(id){return st.tools.includes(id)},
   gave(workId){const e=Object.entries(st.done).find(([,d])=>d.work===workId);return e?byId[e[0]]:null},
-  take(id){if(byId[id]&&!st.done[id]){st.active=id;save(st)}R.result=null;R.mode='idle'},
+  take(id){if(byId[id]&&!st.done[id]&&!api.locked(byId[id])){st.active=id;save(st)}R.result=null;R.mode='idle'},
   skip(){st.seen=(ORDERS.indexOf(offer())+1)%ORDERS.length;save(st);R.result=null},
   drop(){st.active=null;save(st);R.result=null;R.mode='idle';hideRig()},
   // start the check on the pot now on the wheel
   check(piece){
    const o=api.order;if(!o)return false
-   R.piece=piece;R.m=metrics(piece);R.steps=plan(piece,o);R.i=0;R.t=0;R.spill=0;R.result=null;R.mode='check';R.lines=[]
+   R.piece=piece;R.m=metrics(piece);R.steps=plan(piece,o);R.i=0;R.t=0;R.spill=0;R.result=null;R.mode='check';R.lines=[];R.bonus=null
    group.visible=true;return true
   },
   // hand the pot to the customer: drag it to the right
@@ -162,16 +187,18 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz}){
    const far=!cancel&&workId&&R.give.z>.55;R.give=null
    if(!far){body.position.z=0;return 'back'}
    const o=api.order
-   st.done[o.id]={work:workId,at:Date.now()};st.coins+=o.price;st.active=null;save(st)
-   R.mode='paying';R.t=0;R.paid=o.price;R.order=o
-   group.visible=true;cloth.visible=true;for(let i=0;i<coins.length;i++)coins[i].visible=i<Math.min(coins.length,o.price)
+   const extra=(R.bonus||[]).filter(b=>b.ok).length,total=o.price+extra
+   if(!purse.earn('pottery',o.who+' 주문'+(extra?' (덤 '+extra+'닢)':''),total,'pottery-order-'+o.id))return 'back'
+   st.done[o.id]={work:workId,at:Date.now(),bonus:extra};st.active=null;save(st)
+   R.mode='paying';R.t=0;R.paid=total;R.extra=extra;R.order=o
+   group.visible=true;cloth.visible=true;for(let i=0;i<coins.length;i++)coins[i].visible=i<Math.min(coins.length,total)
    cue?.('wood',.8);buzz?.(20)
    return 'sold'
   },
   reset(){R.mode='idle';R.result=null;R.give=null;hideRig();body.position.z=0;body.visible=true},
   tick(dt,calm){
    if(R.mode==='check'){
-    const s=R.steps[R.i];if(!s){R.mode=R.steps.every(x=>x.pass)?'give':'idle';R.result={pass:R.steps.every(x=>x.pass),lines:R.lines.slice()};hideRig();return 'done'}
+    const s=R.steps[R.i];if(!s){const pass=R.steps.every(x=>x.pass);R.bonus=pass?bonusOf(R.piece,api.order,id=>st.tools.includes(id),goods):null;R.mode=pass?'give':'idle';R.result={pass,lines:R.lines.slice()};hideRig();return 'done'}
     R.t+=dt;const p=R.piece,m=R.m,top=base+S*(foot+p.height),rimR=S*radius(p.r,1)
     for(const x of parts)x.visible=false
     if(s.k==='cap'){
@@ -207,18 +234,19 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz}){
    if(R.mode==='paying'){
     R.t+=dt
     // the pot goes out to the right; the customer's coins arc onto the counter beside the wheel
-    body.position.z=Math.min(2.2,body.position.z+dt*2.4);if(body.position.z>1.6)body.visible=false
+    // with a customer in the shop the pot goes into their hands (turn.js moves it); otherwise out to the right
+    if(!handoff){body.position.z=Math.min(2.2,body.position.z+dt*2.4);if(body.position.z>1.6)body.visible=false}
     const n=Math.min(coins.length,R.paid)
     for(let i=0;i<n;i++){
      const k=clamp((R.t-.35-i*.18)/.55,0,1),c=coins[i]
      c.visible=k>0
      // they land in a row on the front of the wheel board, lying flat, easy to count
-     // two rows of three, so six coins stay clear of the buttons at the lower right
-     const zEnd=.12+(i%3)*.1,xEnd=i<3?-.3:-.19
+     // rows of three, so up to nine coins stay clear of the buttons at the lower right
+     const zEnd=.12+(i%3)*.1,xEnd=[-.3,-.19,-.08][Math.floor(i/3)]
      c.position.set(-.34+(xEnd+.34)*k,1.2+(.8-1.2)*k+Math.sin(Math.PI*k)*.2,.95+(zEnd-.95)*k)
      c.rotation.set(Math.PI/2*Math.min(1,k*1.4),0,k*2)
     }
-    if(R.t>1.6+n*.18){R.mode='paid';body.position.z=0;body.visible=true;return 'paid'}
+    if(R.t>1.6+n*.18){R.mode='paid';if(!handoff){body.position.z=0;body.visible=true};return 'paid'}
     return null
    }
    return null
