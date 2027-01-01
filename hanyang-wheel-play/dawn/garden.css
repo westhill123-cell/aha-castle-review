@@ -1,0 +1,174 @@
+@import url('./scales.css');
+/* Common tap dock for the garden. Buttons keep their natural text extent.
+   The model can also be manipulated directly without using the dock. */
+#gardenUI{--seed:clamp(54px,8.5vh,79px);position:absolute;inset:0;pointer-events:none;color:#fff7df}
+#gardenUI button{pointer-events:auto;touch-action:manipulation}
+#gardenUI svg{flex:none;pointer-events:none}
+#gardenUI .gardenDock{
+ position:absolute;left:50%;bottom:calc(var(--bottom) + 5px);transform:translateX(-50%);
+ width:max-content;max-width:98%;display:flex;flex-direction:column;align-items:center;gap:10px
+}
+#leafHint{
+ margin:auto;border-radius:23px;padding:9px 21px;
+ background:linear-gradient(#1a3b37ed,#102d2df7);border:1.3px solid #fdde9d99;
+ box-shadow:0 3px 19px #35181347;font-weight:735;font-size:clamp(17px,1.43vw,23px);
+ line-height:1.31;letter-spacing:-.2px;text-shadow:0 1px 2px #411a1a76;text-align:center
+}
+#greens,.budChoices,.seedBox,#gardenUI .navy,#gardenUI .honey{
+ display:flex;align-items:center;justify-content:center;gap:10px
+}
+#gardenUI .navy,#gardenUI .honey{
+ min-height:50px;border-radius:44px;font-size:clamp(16px,1.36vw,21px);
+ padding:8px 20px;font-weight:825;white-space:nowrap;line-height:1.21;gap:5px
+}
+#gardenUI .honey{
+ color:#472715;background:linear-gradient(180deg,#ffefad 10%,#ffc15a 94%);
+ box-shadow:inset 0 0 0 2px #fff0b2,0 4px #984b1c,0 6px 16px #3f151263
+}
+#gardenUI .honey svg:first-child{margin-left:-7px}
+#gardenUI #pluck{min-height:calc(var(--seed) * .915);font-size:clamp(18px,1.48vw,23px)}
+
+/* A physical-looking rim sits over a live magnified render of the garden. */
+
+#gardenUI #findWing{
+ position:absolute;transform:translate(-50%,-50%);padding:0;
+ background:transparent;box-shadow:none;border:none;border-radius:50%;touch-action:none
+}
+#gardenUI #findWing:focus-visible{box-shadow:0 0 0 2px #ebad43,0 0 0 6px #fdf7c3}
+#gardenUI #findWing i{
+ position:absolute;left:-5%;top:2%;width:24%;height:24%;
+ background:#fff1a3;clip-path:polygon(50% 0,64% 35%,100% 50%,65% 63%,50% 100%,35% 63%,0 50%,35% 35%);
+ animation:wingLight 2.9s ease-in-out infinite;pointer-events:none
+}
+#gardenUI #findWing i:nth-child(2){left:93%;top:29%;width:19%;height:19%;animation-delay:.74s}
+#gardenUI #findWing i:last-child{left:27%;top:81%;width:17%;height:17%;animation-delay:1.18s}
+@keyframes wingLight{0%,17%,56%,100%{opacity:0;scale:.33}36%{opacity:1;scale:1.16}}
+@media(prefers-reduced-motion:reduce){#gardenUI #findWing i{animation:none}}
+#gardenUI #tinySign{
+ position:absolute;top:calc(var(--top) + 59px);left:50%;
+ border-radius:33px;transform:translateX(-50%);display:flex;gap:11px;
+ font-size:clamp(17px,1.62vw,23px);font-weight:850;line-height:1.3;
+ color:#fff3d0;background:#1b432de8;padding:7px 17px;
+ align-items:center;white-space:nowrap;box-shadow:0 3px 16px #22341557,inset 0 0 0 1.3px #fff0b378
+}
+#gardenUI #tinySign small{font-size:clamp(13px,1.19vw,18px);color:#fce988}
+#gardenUI #leafClock .seedBox{background:#163928e8}
+#gardenUI #leafClock .seed{font-size:clamp(13px,1.07vw,16px)}
+#gardenUI #leafClock .seed svg{width:67%;height:67%;left:16.5%;top:3%}
+#gardenUI #turnSun{font-size:clamp(16px,1.31vw,22px)}
+@media(max-width:530px){
+ #gardenUI #tinySign{top:calc(var(--top) + 68px);font-size:16px;padding:6px 13px}
+ #gardenUI #leafClock{gap:6px;--seed:clamp(46px,13.21vw,62px)}
+ #gardenUI #leafClock .seed{font-size:clamp(12px,3.22vw,15px)}
+ #gardenUI #leafClock .seedBox{gap:3px;padding:5px 4px}
+ #gardenUI #leafClock .navy,#gardenUI #leafClock .honey{font-size:14px;gap:3px;min-height:49px;padding:6px 10px}
+ #gardenUI #leafClock #turnSun span{max-width:3.13em;white-space:normal;line-height:1.17}
+ #gardenUI #turnSun svg,#gardenUI #bedReturn svg{display:none}
+}
+@media(max-width:359px){
+ #gardenUI #leafClock{--seed:44px;gap:3px}
+ #gardenUI #leafClock .seedBox{gap:2px}
+ #gardenUI #leafClock .navy,#gardenUI #leafClock .honey{padding:5px 6px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ /* The book and the counting controls occupy a single row on low screens. */
+ body[data-mode=garden] #readHead #zone:is([data-garden=leaf],[data-garden=scale]){display:none}
+ body[data-mode=garden] #readHead.available:has(#zone:is([data-garden=leaf],[data-garden=scale])){left:auto;right:calc(50% + 48px);transform:none}
+ #gardenUI #tinySign{top:calc(var(--top) + 6px);left:calc(50% + 44px);font-size:14px;gap:3px;padding:7px 12px}
+ #gardenUI #tinySign small{display:none}
+ #gardenUI #leafClock{gap:6px}
+ #gardenUI #leafClock .seed{font-size:12px}
+ #gardenUI #leafClock .seedBox{gap:2px}
+ #gardenUI #turnSun svg,#gardenUI #bedReturn svg{display:none}
+ #gardenUI #leafClock .navy,#gardenUI #leafClock .honey{font-size:14px;gap:3px;min-height:45px;padding:6px 12px}
+}
+@media(max-width:559px) and (orientation:landscape){
+ body[data-mode=garden] #readHead.available:has(#zone:is([data-garden=leaf],[data-garden=scale])){right:calc(50% + 80px)}
+ body[data-mode=garden] #readHead.available:has(#zone:is([data-garden=leaf],[data-garden=scale])) #readOpen{width:45px}
+ body[data-mode=garden] #readHead.available:has(#zone:is([data-garden=leaf],[data-garden=scale])) #readOpen span{display:none}
+ body[data-mode=garden] #gardenUI :is(#tinySign,#armButtons){left:calc(50% + 10px)}
+}
+
+#gardenUI .glassHandle{
+ position:absolute;width:var(--diam);height:var(--diam);transform:translate(-50%,-50%);pointer-events:none;isolation:isolate
+}
+.glassHandle canvas{
+ position:absolute;top:50%;left:50%;width:194%;height:194%;transform:translate(-50%,-50%);pointer-events:none
+}
+#gardenUI #lensVeg[aria-pressed=true]{
+ background:linear-gradient(180deg,#baefd3 10%,#53c69e 94%);
+ color:#153b2b;box-shadow:inset 0 0 0 2px #d8fbbb,0 4px #38795c,0 6px 16px #32120763
+}
+@media(max-width:430px){
+ #gardenUI #backToField svg,#gardenUI #flipVeg svg{display:none}
+ #gardenUI #justPicked{gap:6px}
+ #gardenUI #justPicked button{padding-inline:12px}
+ #gardenUI #justPicked #lensVeg svg{width:29px;height:29px}
+}
+@media(max-width:350px){
+ #gardenUI #justPicked button{font-size:14px;padding-inline:10px}
+ #gardenUI #justPicked #lensVeg svg{display:none}
+}
+
+#gardenUI .seedBox{
+ gap:4px;border-radius:57px;padding:5px;box-shadow:0 5px 26px #2f190a46,inset 0 0 0 1px #ffdd9b78;
+ background:linear-gradient(#493023df,#40211ef0)
+}
+#gardenUI .seed{
+ position:relative;display:grid;width:var(--seed);height:var(--seed);
+ background:#ffe9b7;color:#522321;border-radius:50%;line-height:1.04;font-weight:850;
+ justify-items:center;align-content:center;box-shadow:inset 0 0 0 1.5px #ffefcc;
+ font-size:clamp(13px,1.83vh,16px)
+}
+#gardenUI .seed svg{display:block;position:absolute;width:76%;height:72%;top:0;left:12%}
+#gardenUI .seed span{position:absolute;bottom:10.5%;text-shadow:0 1px #ffefca}
+#gardenUI .seed[aria-pressed=true]{
+ background:#fffce6;box-shadow:inset 0 0 0 3px #f7ae23,0 0 0 2.4px #fff3b1;
+ transform:translateY(-4px)
+}
+#gardenUI .seed.gathered:after{
+ content:"";position:absolute;top:-2px;right:-2px;
+ width:24%;height:24%;border:1.5px solid #fff9d1;border-radius:100%;
+ background:#18745c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12L10 17L19 7' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E") center/contain
+}
+#sowCue{
+ position:absolute;width:var(--span);height:var(--span);transform:translate(-50%,-50%);
+ display:grid;place-items:center
+}
+#sowCue i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2.75px #fff2aa,0 0 9px 2.5px #fdad24df,inset 0 0 8px #fff6b5;animation:fieldWave 1.85s ease-in-out infinite}
+#sowCue span{
+ display:flex;align-items:center;justify-content:center;
+ position:absolute;left:calc(50% + var(--lean)*82%);
+ transform:translateX(-50%);filter:drop-shadow(0 2px 3px #35232259)
+}
+#sowCue .plumeArrow{width:clamp(29px,4.99vh,51px);height:auto;animation:showLift 1.85s ease-in-out infinite}
+#sowCue.pullDown span{transform:translateX(-50%) rotate(180deg)}
+@keyframes showLift{0%,13%{translate:0 15%}55%,78%{translate:0 -16%}100%{translate:0 15%}}
+@keyframes fieldWave{0%,100%{opacity:.97;scale:.796}64%{opacity:.241;scale:1.088}}
+@media(prefers-reduced-motion:reduce){#sowCue .plumeArrow,#sowCue i{animation:none}}
+@media(max-width:665px){
+ #gardenUI{--seed:clamp(45px,13.8vw,71px)}
+ #gardenUI .gardenDock{max-width:96%;gap:9px}
+ #gardenUI #greens,.budChoices{gap:7px}
+ #gardenUI #leafHint{font-size:16px;padding:9px 14px;max-width:92vw}
+ #gardenUI #pluck{font-size:15px;min-height:48px;gap:0;padding:7px 11px}
+ #gardenUI #pluck svg{width:29px;height:30px;margin-left:-4px}
+ #gardenUI .seed{font-size:clamp(12px,3.22vw,15px)}
+ #gardenUI .navy,#gardenUI .honey{font-size:15px;padding:8px 11px}
+}
+@media(max-width:377px){
+ #gardenUI #pluck svg{display:none}
+ #gardenUI #greens{gap:5px}
+ #gardenUI .seedBox{gap:2px;padding:4px}
+ #gardenUI #pluck{padding:5px 9px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #gardenUI{--seed:48px}
+ #gardenUI #leafHint{font-size:15px;line-height:1.26;padding:9px 15px;max-width:35vw}
+ #gardenUI .gardenDock{flex-direction:row;gap:10px;bottom:var(--bottom)}
+ #gardenUI .seedBox{padding:4px;gap:4px}
+ #gardenUI #pluck{font-size:16px;min-height:45px;padding:6px 14px}
+ #gardenUI #pluck svg{width:28px;height:28px}
+ #gardenUI .seed{font-size:12px}
+ #gardenUI .navy,#gardenUI .honey{min-height:45px;font-size:15px;padding:6px 13px}
+}

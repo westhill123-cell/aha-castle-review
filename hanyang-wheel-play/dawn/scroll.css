@@ -1,0 +1,162 @@
+/* Folding route map. The game itself never resizes when a dialog opens. */
+#plan[data-view=map]{
+ --inset:clamp(13px,2.674vmin,24px);
+ width:min(96vw,788px);max-width:97vw;
+ max-height:97dvh;height:min(96dvh,990px);padding:var(--inset);
+ border-radius:28px;background:
+ radial-gradient(ellipse at 100% 82%,#efe0ae6e,transparent 51%),
+ linear-gradient(124deg,#fff9e3,#fff0cc 71%,#ffe6ad);
+ box-shadow:0 21px 57px #1b130bb3,inset 0 0 0 4px #ffffff57;
+ outline-offset:-7px;overflow:visible
+}
+#plan[data-view=map] .round{
+ top:var(--inset);right:var(--inset);width:44px;height:44px;
+ display:flex;align-items:center;justify-content:center;line-height:1;background:#e6cc98a6
+}
+#plan #atlas{
+ width:100%;height:100%;gap:9px;margin:0;
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr) auto auto;
+ grid-template-areas:"title" "map" "note" "actions";align-items:stretch
+}
+#plan #atlas .atlasHeader{
+ padding:0;min-height:57px;text-align:center;
+ display:flex;flex-direction:column;align-items:center;justify-content:space-around;
+ margin:0 auto;gap:4px
+}
+#plan #mapHead{font-size:clamp(20px,3.05vmin,27px);display:flex;align-items:center;justify-content:center;gap:.26em;font-weight:870;letter-spacing:-.04em}
+#plan #atlas .atlasHeader p{font-size:clamp(14px,1.91vmin,18px);margin:0 auto;line-height:1.33;letter-spacing:-.35px;text-align:center;max-width:none}
+#plan #lookSettings{top:var(--inset);left:var(--inset)}
+#paper{
+ border-radius:18px;width:100%;min-height:0;height:100%;box-shadow:0 0 0 1.75px #884b1f45,0 2px 2px #fff8dc;
+ isolation:isolate;background:#e6c582
+}
+#paper:after{
+ content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 2px #66341521,inset 0 2px 8px #68381c4c;
+ border-radius:inherit
+}
+#atlas #paper .target{
+ justify-content:flex-start;gap:clamp(6px,1.022vmin,13px);
+ padding:3px 5px;width:var(--pw);height:var(--ph);min-height:0;white-space:nowrap;
+ font-size:var(--font);font-weight:840;letter-spacing:-.038em;line-height:1.18;
+ border-radius:clamp(14px,2.45vmin,21px);
+ display:flex;align-items:center;transform:translate(-50%,-50%);margin:0;
+ box-shadow:0 3px 0 #89492085,0 5px 9px #4c210c36,inset 0 0 0 2px #fff9dc,inset 0 0 0 3.3px #d3964561;
+ background:linear-gradient(#fffdec,#ffebba);color:#542f1c;text-align:left
+}
+#atlas #paper .target:after{display:none}
+#atlas #paper .target svg{
+ width:var(--dot);height:var(--dot);padding:2.6px;
+ flex:none;background:linear-gradient(147deg,#fac47773,#e5b75c42);border-radius:31%
+}
+#atlas #paper .target b{display:block;font-weight:850}
+#atlas #paper .target small{display:none}
+#atlas #paper[data-style=full] .target small{
+ display:block;color:#80451c;line-height:1.25;font-size:clamp(12.4px,1.68vmin,15.5px);font-weight:686;
+ margin-top:.15em;letter-spacing:-.042em
+}
+#atlas #paper[data-style=full] .target{padding-left:clamp(6px,1vmin,11px)}
+#atlas #paper[data-style=soft] .target{padding-left:7px}
+#atlas #paper[data-style=plain] .target,#atlas #paper[data-style=mini] .target{
+ padding:3px 4px;gap:2px;letter-spacing:-.044em;border-radius:14px
+}
+#atlas #paper[data-style=mini] .target{font-size:clamp(12.8px,3.69vw,14px);gap:1px}
+#paper .target:focus-visible{outline-color:#294d8b;outline-offset:1px;z-index:2}
+#paper .target:active{scale:1;filter:brightness(.965)}
+#mapHere{filter:drop-shadow(0px 1px 2px #68361699)}
+#plan #atlas .atlasGo{display:flex;align-items:stretch;justify-content:center;gap:9px;width:100%}
+#atlas #book,#atlas #home{min-height:48px;flex:1 1 auto;padding:7px 14px;font-size:clamp(15px,2vmin,18px)}
+#atlas #book{flex-grow:2;order:1}
+#atlas #home{display:flex;justify-content:center;align-items:center}
+#localeCard{display:none;grid-area:local;align-self:center}
+#atlas #memories{
+ font-weight:706;text-align:center;color:#703e1f;
+ letter-spacing:-.024em;line-height:1.28;min-height:24px;font-size:clamp(14px,1.862vmin,17px)
+}
+.onTrack{display:flex;align-items:center;justify-content:center;gap:5px}
+.onTrack svg{flex:none}
+#whereArt{
+ position:relative;width:96%;margin:0 auto 16px;
+ transform:rotate(-1.71deg);box-shadow:0 3px 12px #793e1744,0 2px 0 #ba7d316e;
+ border-radius:6px;max-height:21dvh;
+ border:5px solid #fffdf2;background:#fffaea
+}
+#whereArt svg{display:block;background:linear-gradient(160deg,#65bccc,#d8e9d6 38%,#fadd91 67%);width:100%;border-radius:2px;height:min(14.85vw,21dvh,158px);max-height:calc(21dvh - 10px)}
+#whereArt:before{content:"";position:absolute;top:-12px;left:37%;width:26%;height:19px;background:#deb461b3;transform:rotate(-1deg)}
+#atlas #locationNow{font-size:clamp(17px,2.29vmin,24px);color:#61361b;font-weight:860}
+#atlas #locationTry{
+ margin:7px auto 0;font-size:clamp(15px,2vmin,20px);
+ text-wrap:balance;color:#633c26;font-weight:714;letter-spacing:-.024em;line-height:1.47
+}
+@media(max-width:618px){
+ #plan #atlas .atlasHeader{min-height:60px;align-items:center;gap:9px;margin:0}
+ #plan #atlas .atlasHeader p{font-size:14px;max-width:90%;line-height:1.3}
+ #plan #mapHead{font-size:clamp(18px,5.2vw,24px);line-height:27px}
+ #plan[data-view=map] .round,#plan #lookSettings{top:10px}
+ #plan #lookSettings{min-width:42px;min-height:42px;padding:4px 10px}
+ #plan #atlas .atlasGo{flex-wrap:nowrap;gap:6px}
+ #plan #atlas #book,#plan #atlas #home{padding:5px 9px;font-size:15px;min-height:46px}
+}
+@media(max-width:433px){
+ #plan #lookSettings span{display:none}
+ #plan #atlas .atlasHeader p{font-size:13.5px;max-width:none;letter-spacing:-.55px}
+ #plan #atlas .atlasHeader{gap:12px;min-height:64px}
+ #atlas #memories{font-size:14px}
+}
+@media(max-width:519px) and (max-height:697px){
+ #plan #atlas{grid-template-areas:"title" "map" "actions";grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
+ #atlas #memories{display:none}
+}
+@media(min-width:750px) and (min-aspect-ratio:11/10),(min-width:520px) and (max-height:593px){
+ #plan[data-view=map]{
+  --side:clamp(172px,27.68vw,319px);--gutter:clamp(12px,2.43vmin,21px);
+  width:min(96vw,1118px);height:min(94dvh,824px)
+ }
+ #plan #atlas{
+  grid-template-areas:"map title" "map local" "map note" "map actions";
+  grid-template-columns:minmax(0,1fr) var(--side);
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  row-gap:13px;column-gap:var(--gutter)
+ }
+ #plan #lookSettings{left:auto;right:calc(var(--side) + var(--inset) - 78px);width:78px;z-index:1}
+ #plan #atlas .atlasHeader{width:100%;align-items:center;min-height:0;margin-top:60px;gap:7px}
+ #plan #mapHead{font-size:clamp(24px,3.43vmin,33px);font-weight:876}
+ #plan #atlas .atlasHeader p{max-width:15em;line-height:1.3;text-wrap:balance;font-size:clamp(14px,1.98vmin,18px)}
+ #localeCard{display:block}
+ #plan #atlas .atlasGo{flex-direction:column-reverse;gap:10px}
+ #atlas #home,#atlas #book{min-height:clamp(49px,7.25vmin,65px);flex:auto;font-size:clamp(16px,2.155vmin,21px);border-radius:19px}
+ #atlas #memories{min-height:31px;border-top:2px dotted #c8a57484;padding-top:12px;text-wrap:balance}
+}
+@media(min-width:520px) and (max-height:695px){
+ #plan #atlas .atlasHeader{gap:6px}
+ #atlas #memories{padding-top:7px}
+ #whereArt{max-width:83%;margin-bottom:9px}
+ #whereArt svg{height:min(16dvh,110px)}
+ #plan #atlas #book,#plan #atlas #home{min-height:45px}
+ #plan #atlas{row-gap:7px}
+ #plan #locationTry{font-size:15px}
+}
+@media(min-width:520px) and (max-height:593px){
+ #plan[data-view=map]{--inset:11px;height:96dvh;width:min(97vw,971px);border-radius:23px}
+ #plan #atlas .atlasHeader{margin-top:47px}
+ #plan #mapHead{font-size:21px}
+ #plan #atlas .atlasHeader p{font-size:14px}
+ #atlas #memories{font-size:14px;padding:0;border-top:none}
+ #plan #atlas #home,#plan #atlas #book{font-size:15px;min-height:43px;padding:4px 9px}
+ #plan #atlas .atlasGo{gap:7px}
+ #plan #atlas #whereArt{display:none}
+}
+@media(min-width:520px) and (max-height:411px){
+ #plan #atlas{grid-template-areas:"map title" "map local" "map actions";grid-template-rows:auto minmax(0,1fr) auto;row-gap:8px}
+ #plan #mapHead{font-size:clamp(17px,5.6vh,22px)}
+ #atlas #memories{display:none}
+ #atlas #locationTry{font-size:14px;margin-top:4px;line-height:1.31}
+ #plan #atlas .onTrack{font-size:15px}
+}
+@media(min-width:520px) and (max-height:346px){
+ #atlas #locationTry{display:none}
+ #plan #atlas{row-gap:5px}
+ #plan #atlas .atlasHeader p{line-height:1.2}
+ #plan #atlas .atlasGo{gap:5px}
+ #plan #atlas .atlasHeader{margin-top:48px}
+}

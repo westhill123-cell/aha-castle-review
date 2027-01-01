@@ -1,0 +1,95 @@
+@import url('./shelf.css');
+ #hanBook button[aria-pressed=true]::before{content:none}
+html:has(#hanBook[open]){overflow:hidden}
+body:has(#hanBook[open]){overflow:hidden;touch-action:auto}
+#hanBook{--pine:#15483f;--ink:#193e37;--red:#aa4223;--edge:#d8c8a7;--muted:#705337;--pad:clamp(18px,2.6vw,36px);--gap:clamp(10px,1.2vw,18px);--paper:#fff8e6;--pale:#f8e9c6;position:fixed;inset:0;width:min(1190px,96vw);height:fit-content;max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);margin:auto;padding:0;border:1px solid #c5a772;border-radius:25px;box-shadow:0 18px 80px #081f2073,0 2px 8px #0c332947;overflow:hidden;isolation:isolate;cursor:auto;text-align:left;word-break:keep-all;background:repeating-linear-gradient(80deg,#87380303 0 1px,transparent 1px 4px),radial-gradient(ellipse at left top,#fff9eb,transparent 85%),#f8eed4;color:var(--ink);font:500 clamp(16px,1.45vw,20px)/1.55 Pilot,"Malgun Gothic",sans-serif;touch-action:pan-y;overscroll-behavior:contain;color-scheme:light}
+#hanBook[open]{display:flex;flex-direction:column}
+#hanBook::backdrop{background:rgba(10,31,33,.80)}
+#hanBook *{box-sizing:border-box}
+#hanBook [hidden],#hanScout [hidden],#hanBook[hidden]{display:none!important}
+#hanBook :is(h1,h2,p,aside,small){position:static;inset:auto;background:none;border:0;padding:0;margin:0;box-shadow:none;text-shadow:none;text-wrap:pretty;max-width:none;width:auto;height:auto;filter:none;transform:none;color:inherit}
+#hanBook :is(button,select,a){font:inherit;display:inline-flex;position:relative;align-items:center;justify-content:center;text-decoration:none;text-align:center;color:inherit;padding:0 14px;gap:7px;min-width:44px;min-height:44px;font-weight:700;font-size:clamp(15px,1.3vw,17px);line-height:1.28;white-space:normal;border-radius:13px;margin:0;background:transparent;box-shadow:none;border:0;cursor:pointer;touch-action:manipulation;pointer-events:auto;text-shadow:none;transition:background-color .16s,box-shadow .18s}
+#hanBook button:disabled{pointer-events:none;opacity:1;filter:none}
+#hanBook :is(button:enabled,a):active{transform:translateY(1px);filter:brightness(.97)}
+#hanBook :is(button,select,a):focus-visible,#hanScout :is(button,a):focus-visible{outline:3px solid #f07131;outline-offset:2px}
+#hanBook h1:focus{outline:none}
+.hbIcon,.hbSeal{display:block;flex-shrink:0;pointer-events:none}
+#hanBook .hbBar{flex:none;display:flex;align-items:center;gap:20px;min-height:66px;padding:6px var(--pad);background:linear-gradient(96deg,#164b43,#0b3c38);border-bottom:3px double #cbac61;color:#fff9e4}
+#hanBook #hbIndex{padding:0 6px 0 0;font-size:clamp(21px,2.1vw,26px);letter-spacing:.01em;gap:12px}
+#hanBook #hbIndex .hbIcon{color:#ffdc8d}
+#hanBook .hbSpacer{flex:1}
+#hanBook .hbBand{display:flex;align-items:center;gap:10px;font-size:15px;color:#ffe9b2}
+#hanBook #hbAge{padding-inline:12px 6px;min-width:112px;border:1px solid #f1e1b685;border-radius:11px;color:#fffbe8;background:#184f47}
+#hanBook #hbAge option{background:#fff9ec;color:#153e39}
+#hanBook #hbClose{padding:0 0 0 8px}
+#hanBook #hbClose .hbIcon{border-radius:50%;background:#fff2;padding:5px;width:33px;height:33px}
+#hanBook .hbPaper{min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b49768 transparent}
+#hanBook .hbContents{padding:0 var(--pad) clamp(14px,2vw,28px)}
+#hanBook .hbHead{display:flex;align-items:baseline;gap:16px;padding:clamp(12px,1.75vh,22px) 0 9px}
+#hanBook .hbHead :is(h1,h2){font-size:clamp(21px,1.9vw,26px);line-height:1.3;font-weight:800}
+#hanBook .hbHead p{color:var(--muted);font-size:clamp(15px,1.28vw,17px)}
+#hanBook .hbTrips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+#hanBook .hbField[data-field="offices"] img{object-position:26% 50%}
+#hanBook #hbDetail .hbRecord{display:flex;align-items:center;gap:10px;flex-basis:100%;padding:10px 12px;border-radius:11px;line-height:1.6}
+#hanBook #hbDetail .hbRecord b{display:block;margin-bottom:3px;color:#8e371e}
+#hanBook #hbDetail .hbRecord svg{flex-shrink:0}
+#hanBook .hbField{justify-content:flex-start;isolation:isolate;overflow:hidden;background-color:#12473e;color:#fff9e5;text-align:left;padding:10px clamp(12px,1.35vw,20px);gap:0;min-height:clamp(104px,15dvh,150px);border-radius:17px;box-shadow:0 1px 2px #41200c30}
+#hanBook .hbField img,#hanBook .hbField:before{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:72% 49%;transition:scale .35s}
+#hanBook .hbField:before{content:"";z-index:-1;background:linear-gradient(90deg,#082d2bf7 0,#092e2eda 19%,#12373388 47%,#22363100 79%);box-shadow:inset 0 0 0 1px #38251a22;border-radius:inherit}
+#hanBook .hbField b{display:block;font-size:clamp(22px,2.15vw,30px);line-height:1.3;text-shadow:0 1px 6px #381b09}
+#hanBook .hbField small{display:block;font-size:clamp(14px,1.26vw,17px);color:#fff0c4;text-shadow:0 1px 5px #1d1209,0 1px 2px #1d1209;margin-top:3px}
+#hanBook .hbField i{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:36px;height:36px;background:#fff4d5;color:var(--pine);border:2px solid #fff9e5;border-radius:50%;box-shadow:0 2px 6px #43270544}
+#hanBook .hbGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap)}
+#hanBook .hbCard{display:flex;flex-direction:column;padding:0;gap:0;min-width:0;overflow:hidden;box-shadow:0 1px 0 #af834747,0 3px 6px #6e430d14;background:#fff9e9;outline:1px solid #8f662c2b}
+#hanBook .hbName{display:flex;width:100%;gap:4px;align-items:center;justify-content:space-between;font-size:clamp(16px,1.48vw,19px);min-height:43px;padding:5px 11px;color:var(--ink)}
+#hanBook .hbName .hbIcon{color:#ad6840}
+#hanBook .hbPlate{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;width:100%;background:#b0dacf;pointer-events:none;isolation:isolate}
+#hanBook .hbPlate>svg{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#hanBook .hbCard .hbPlate>svg{transition:scale .35s}
+#hanBook .hbLeaf{padding:clamp(18px,3vh,36px) var(--pad) 0}
+#hanBook .hbSpread{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start;gap:var(--pad)}
+#hanBook .hbFigure{min-width:0;align-self:start;position:sticky;top:14px}
+#hanBook #hbFlip{display:block;padding:0;width:100%;border-radius:19px;overflow:hidden;box-shadow:0 1px 4px #69492f30;isolation:isolate}
+#hanBook #hbFlip:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #30270f24;pointer-events:none}
+#hanBook .hbAct{display:flex;justify-content:center;align-items:center;gap:12px;min-height:76px;padding:12px 0 4px}
+#hanBook :is(#hbAction,#hbToField,#hbDone,#hbReturn){background:var(--red);color:white;border:1px solid #983516;box-shadow:0 2px 0 #852f19;min-height:46px;padding-inline:17px;flex:none}
+#hanBook #hbAction{font-size:clamp(17px,1.5vw,21px);min-width:52%;min-height:52px}
+#hanBook .revealed #hbAction{font-size:16px;min-width:0;min-height:46px;padding:6px 14px;color:var(--pine);border:1px solid var(--edge);box-shadow:none;background:var(--paper)}
+#hanBook #hbFound{font-size:clamp(16px,1.4vw,19px);line-height:1.42}
+#hanBook #hbFound:empty{display:none}
+#hanBook #hbFound b,#hanBook .hbToday b,#hanBook .hbFact b{color:var(--red);margin-right:6px;white-space:nowrap}
+#hanBook .hbCopy{min-width:0;padding:4px 5px 8px 0}
+#hanBook .hjWhy{font-size:clamp(16px,1.34vw,19px);line-height:1.46;background:#f3e5c1;border-left:4px solid #b56531;border-radius:3px 12px 12px 3px;padding:8px 12px;margin:0 0 10px;color:#513617;word-break:keep-all}
+#hanBook .hjWhy strong{display:block;font-weight:700;color:#15564d}
+#hanBook .hbCopy:has(.hjWhy) .hbKicker b{flex-shrink:0}
+@media(max-height:530px){#hanBook .hjWhy{font-size:15px;padding:6px 10px;line-height:1.42;margin-bottom:6px}}
+#hanBook .hbKicker{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:clamp(15px,1.27vw,18px);font-weight:600;line-height:1.25}
+#hanBook .hbKicker b{color:#fff5ce;background:#a94324;font-weight:700;outline:1px solid #fff6d5ad;outline-offset:-4px;border-radius:7px;padding:6px 13px;font-size:clamp(19px,1.85vw,26px);transform:rotate(-1.5deg)}
+#hanBook .hbCopy h1{font-size:clamp(24px,2.4vw,33px);line-height:1.3;font-weight:800;margin:15px 0 13px;word-break:keep-all;text-wrap:balance}
+#hanBook .hbText{color:#303931;font-size:clamp(18px,1.64vw,22px);line-height:1.63}
+#hanBook[data-age="0"] .hbText{font-size:clamp(21px,1.9vw,26px);line-height:1.58}
+#hanBook[data-age="3"] .hbText{font-size:clamp(17px,1.52vw,20px)}
+#hanBook .hbToday,#hanBook .hbFact{background:#f5e7bf;padding:11px 16px;border-radius:13px;color:#54391d;margin:12px 0 0;font-size:clamp(16px,1.35vw,19px);line-height:1.48}
+#hanBook .hbTools{display:flex;align-items:center;gap:9px;margin-top:16px}
+#hanBook [data-listen]{background:var(--pine);color:#fffbea;flex-shrink:0;min-height:46px}
+#hanBook [data-listen="aha"]{padding:0;width:44px;height:44px;min-height:44px;border-radius:50%}
+#hanBook [data-listen="aha"] span{display:none}
+#hanBook [data-listen][aria-pressed="true"]{background:#b34421}
+#hanBook #hbMore,#hanBook #hbList,#hanBook #hbPrev{color:var(--pine);border:1px solid #bea77d;background:#fff8e7}
+#hanBook #hbDetail{font-size:clamp(16px,1.38vw,19px);padding:17px 0 4px}
+#hanBook .hbRefs{display:flex;flex-wrap:wrap;gap:0 14px;margin:6px 0 9px}
+#hanBook .hbRefs a{padding:0 2px;color:#306053;font-size:15px;text-align:left;justify-content:start;text-decoration:underline;text-underline-offset:4px}
+#hanBook .hbFoot{margin:clamp(12px,2vh,24px) 0 0;padding:14px 0 18px;border-top:1px solid var(--edge);display:flex;align-items:center;gap:10px}
+#hanBook .hbRel{display:flex;align-items:center;gap:10px;margin:auto}
+#hanBook .hbRel small{color:var(--muted);font-size:15px;font-weight:700;margin-right:4px}
+#hanBook .hbRel .hbCard{flex-direction:row;min-width:46px;min-height:46px}
+#hanBook .hbRel .hbPlate{width:79px;height:46px;flex:none}
+#hanBook .hbRel .hbName{width:auto;white-space:nowrap;font-size:16px}
+#hanBook #hbToField em{font-style:normal}
+#hanBook #hbError{position:absolute;bottom:6px;left:10%;right:10%;text-align:center;border-radius:12px;background:#8e3d22;color:white;padding:12px}
+@media(hover:hover){
+ #hanBook :is(.hbCard,.hbField):hover{box-shadow:0 0 0 3px #c3673d,0 5px 12px #844a2244;filter:none}
+ #hanBook :is(.hbCard:hover .hbPlate>svg,.hbField:hover img){scale:1.045}
+ #hanBook :is(#hbFlip:hover,#hbAction:hover,#hbToField:hover,[data-listen]:hover){filter:brightness(1.06)}
+ #hanBook :is(#hbMore,#hbList,#hbPrev):hover{background:#f7e4b6}
+}
