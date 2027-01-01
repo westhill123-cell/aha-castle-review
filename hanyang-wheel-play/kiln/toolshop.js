@@ -31,8 +31,21 @@ export function makeToolshop({stand,T:_}){
  const shelf=new T.Mesh(new T.BoxGeometry(.3,.04,2.2),new T.MeshStandardMaterial({color:0xd9a063,roughness:.6}))
  shelf.position.set(.72,1.35,0);group.add(shelf)
  // jars and bowls on the back shelf, for a shop that looks stocked
- const deco=new T.MeshStandardMaterial({color:0x6f8f84,roughness:.5})
- for(let i=0;i<7;i++){const j=new T.Mesh(new T.SphereGeometry(.07,14,10),deco);j.scale.y=1.2;j.position.set(.72,1.45,-.9+i*.3);group.add(j)}
+ // Joseon pots with a foot, a body, a shoulder, a neck and a lip: a white moon jar, a brown onggi jar,
+ // a white bottle and a celadon maebyeong, in turn along the shelf
+ const SHAPES=[
+  [[0,0],[.045,0],[.05,.012],[.075,.05],[.088,.09],[.08,.13],[.05,.158],[.036,.166],[.042,.176],[.036,.179],[.03,.172]],
+  [[0,0],[.05,0],[.055,.01],[.08,.06],[.09,.1],[.085,.13],[.065,.155],[.058,.161],[.066,.169],[.06,.172],[.052,.166]],
+  [[0,0],[.04,0],[.045,.01],[.065,.05],[.06,.09],[.035,.12],[.018,.15],[.016,.18],[.027,.2],[.022,.203],[.013,.195]],
+  [[0,0],[.035,0],[.04,.01],[.05,.05],[.07,.12],[.068,.15],[.045,.17],[.02,.18],[.023,.195],[.018,.198],[.011,.19]]
+ ].map(pts=>new T.LatheGeometry(pts.map(([r,h])=>new T.Vector2(r,h)),24))
+ const GLAZE=[0xf2ede2,0x5e3b27,0xf4efe6,0x94bba7].map((c,i)=>new T.MeshStandardMaterial({color:c,roughness:i===1?.55:.3,side:T.DoubleSide}))
+ const band=new T.MeshStandardMaterial({color:0x3f5f8f,roughness:.4})
+ for(let i=0;i<7;i++){
+  const k=i%4,j=new T.Mesh(SHAPES[k],GLAZE[k]);j.position.set(.72,1.37,-.9+i*.3);group.add(j)
+  // a thin blue line on the shoulder of the white pots
+  if(k===0||k===2){const r=new T.Mesh(new T.TorusGeometry(k===0?.084:.062,.0035,6,28),band);r.rotation.x=Math.PI/2;r.position.set(.72,1.37+(k===0?.11:.065),-.9+i*.3);group.add(r)}
+ }
  const coinShape=new T.Shape();coinShape.absarc(0,0,.03,0,Math.PI*2)
  const hole=new T.Path();hole.moveTo(-.009,-.009);hole.lineTo(.009,-.009);hole.lineTo(.009,.009);hole.lineTo(-.009,.009);hole.lineTo(-.009,-.009);coinShape.holes.push(hole)
  const coinGeo=new T.ExtrudeGeometry(coinShape,{depth:.006,bevelEnabled:false,curveSegments:16});coinGeo.rotateX(Math.PI/2)
