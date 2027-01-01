@@ -80,7 +80,7 @@
 .visitBubble:after{content:'';position:absolute;left:calc(50% - 7px);top:100%;border:7px solid transparent;border-top-color:#fffdf6}
 @media(max-height:430px){.visitBubble{font-size:12.5px;max-width:190px;padding:5px 10px}}
 /* 오름가마 (trial): the six steps as a small row, the fire-colour key, and the night that passes */
-#turner .climbSteps{position:absolute;top:70px;right:12px;display:flex;gap:3px;margin:0;padding:4px;list-style:none;font-size:12px;line-height:1.2;background:#ffefd9e8;border:2px solid #ebbb7c;border-radius:12px;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end}
+#turner .climbSteps{position:absolute;top:64px;left:50%;transform:translateX(-50%);display:flex;gap:3px;margin:0;padding:4px;list-style:none;font-size:12px;line-height:1.2;background:#ffefd9e8;border:2px solid #ebbb7c;border-radius:12px;max-width:min(560px,calc(100% - 330px));flex-wrap:wrap;justify-content:center;white-space:nowrap}
 #turner .climbSteps li{padding:2px 7px;border-radius:8px;color:#6a3416;opacity:.55}
 #turner .climbSteps li.done{opacity:.8}
 #turner .climbSteps li.done::before{content:'✓ '}
@@ -94,4 +94,15 @@
 @keyframes nightPass{0%{opacity:0}25%{opacity:1}75%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.nightVeil.go{animation:none;opacity:1}}
 @media(max-aspect-ratio:1/1){#turner .climbSteps{top:auto;bottom:150px;right:9px;left:9px;justify-content:center}}
-@media (max-height:440px){#turner .climbSteps{font-size:10px;top:62px;padding:2px}#turner .climbSteps li{padding:1px 5px}#turner .fireKey{font-size:10px;margin-top:3px}}
+@media (max-height:440px){#turner .climbSteps{font-size:10px;top:58px;padding:2px;max-width:calc(100% - 300px)}#turner .climbSteps li{padding:1px 5px}#turner .fireKey{font-size:10px;margin-top:3px}}
+
+/* 성 밖 가마터로 가는 길: a full-screen card above everything, with the road picture at its own size */
+#turner .trip{position:absolute;inset:0;z-index:8;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:64px 16px 16px;background:rgba(24,34,42,.86);color:#fff7e6;text-align:center}
+#turner .trip .tripNote{margin:0;font-size:clamp(14px,1.9vw,19px);max-width:36em}
+#turner .tripRoad{position:relative;width:min(78vw,640px,calc((100vh - 190px)*4));aspect-ratio:4/1;border-radius:14px;overflow:hidden;border:3px solid #e9b26e}
+#turner .tripRoad svg{width:100%;height:100%;display:block}
+#turner .tripRoad .walker{position:absolute;width:20px;height:20px;border-radius:50%;background:#ffb43a;border:3px solid #4a2a12;box-shadow:0 2px 4px #0006;left:calc(10% + var(--p,0)*78%);bottom:calc(14% + max(0%, (var(--p,0) - .72)*110%));transform:translate(-50%,0)}
+#turner .trip .tripSay{font-size:clamp(18px,2.6vw,26px)}
+#turner .trip button{pointer-events:auto}
+/* the trial's fire gauge reads like the fire itself: red gentle, orange clear, yellow-white strong */
+#turner .advice.climb .gauge .bar{background:linear-gradient(90deg,#c42a12 0 42%,#ff7a18 42% 76%,#fff0b8 76%)}

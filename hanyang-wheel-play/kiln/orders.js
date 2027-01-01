@@ -181,7 +181,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   },
   // hand the pot to the customer: drag it to the right
   giveStart(){if(R.mode!=='give')return false;R.give={z:0};return true},
-  giveMove(dz){if(!R.give)return;R.give.z=clamp(dz,0,1.4);body.position.z=R.give.z},
+  giveMove(dz){if(!R.give)return;R.give.z=clamp(dz,0,.8);body.position.z=R.give.z},
   giveEnd(workId,cancel=false){
    if(!R.give)return null
    const far=!cancel&&workId&&R.give.z>.55;R.give=null

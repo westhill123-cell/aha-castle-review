@@ -214,7 +214,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   else{A.stage='ready';A.spin=false;layout();say(fires[fireOf(A.piece)].say+' 물레를 돌려 보고 전시해 봐.')}
  }
  function climbCard(phase){
-  const steps=['그릇 넣기','입구 막기','불 지피기','장작 넣기','식히기','꺼내기'],at={load:0,seal:1,light:2,heating:3,night:4,unseal:5,unload:5}[phase]
+  const steps=['그릇 넣기','입구 막기','불 지피기','장작 넣기','식히기','꺼내기'],at={load:0,seal:1,light:2,heating:3,night:4,unseal:5,unload:5,home:6,back:6}[phase]
   const road='<ol class="climbSteps">'+steps.map((w,i)=>'<li class="'+(i<at?'done':i===at?'now':'')+'">'+w+'</li>').join('')+'</ol>'
   const legend='<p class="fireKey"><i style="background:#c42a12"></i>빨강 은은한 불 <i style="background:#ff7a18"></i>주황 맑은 불 <i style="background:#fff0b8"></i>노란 흰빛 센 불</p>'
   const card=(title,words,extra='')=>road+'<div class="advice climb"><b>'+title+'</b><span class="say">'+words+'</span>'+extra+'</div>'
@@ -252,7 +252,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(changed||A.stage==='prep')scenery()
   const phase=A.stage
   const heating=kilnStage(phase),glass=phase==='glass'
-  ink.u.fired.value=phase==='ready'||phase==='unload'||phase==='night'||phase==='unseal'?1:0
+  ink.u.fired.value=phase==='ready'||phase==='unload'||phase==='night'||phase==='unseal'||phase==='home'||phase==='back'?1:0
   ink.u.boundary.value=A.piece.line??.18
   ink.u.coated.value=glass||heating?1:0
   ink.u.heat.value=0
@@ -352,6 +352,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const need=mode.startsWith('tight:')?+mode.slice(6):0
   if(need)mode='tight'
   if(mode==='tight'&&!portrait){
+   // with customers coming in (orders), the wheel sits a little left so the customer at the right stays in view
+   if(orders)cx=W*(W>=1100?.41:wideScreen?.45:.43)
    // landscape: the tallest pot (2.57) with the pinching hand above its lip must stay below the
    // top bar (back, title and the picture-book button, about 64px). Lower the wheel first,
    // then step back if lowering alone is not enough.
@@ -470,14 +472,14 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
     // the result is the band the needle is in when the time bar ends, so say so near the end
     const words=!firing.started?(climbing?'오른쪽 장작을 끌어 가마 옆 불구멍(작은 네모 구멍)에 넣어 봐.':'오른쪽 장작을 끌어 가마 아래 불구멍에 넣어 봐.'):firing.clock>WINDOW?fires[firing.result].name+'로 구워졌어. 가마가 식는 중이야.':WINDOW-firing.clock<3?'곧 끝나! 끝날 때 바늘이 있는 칸으로 구워져.':band
     const sayNode=panel.querySelector('.say');if(sayNode&&sayNode.textContent!==words)sayNode.textContent=words
-   }else if(A.stage==='unload'){
+   }else if(A.stage==='unload'||A.stage==='unseal'||A.stage==='home'){
     const i=panel.querySelector('.gauge i');if(i)i.style.setProperty('--t',Math.min(1,firing.needle).toFixed(3))
     markBand()
    }
    const NEXT={loaded:'seal',sealed:'light',lit:'heating',morning:'unseal',opened:'unload'}
    if(climbing&&A.stage==='seal'){const s=panel.querySelector('.say'),w='그릇을 다 넣으면 칸 입구를 흙벽돌로 막아. 왼쪽 흙벽돌을 눌러 봐. ('+firing.bands+'/3)';if(s&&s.textContent!==w)s.textContent=w}
-   if(climbing&&NEXT[ev]){A.stage=NEXT[ev];firing.enter(A.stage);layout();buzzOn&&buzz(20)}
-   else if(climbing&&ev==='unloaded'){A.stage='home';layout();say('다 구웠어! 그릇을 안고 성안 그릇집으로 돌아가자.')}
+   if(climbing&&NEXT[ev]){A.stage=NEXT[ev];layout();firing.enter(A.stage);buzzOn&&buzz(20)}
+   else if(climbing&&ev==='unloaded'){A.stage='home';layout();firing.enter('home');say('다 구웠어! 그릇을 안고 성안 그릇집으로 돌아가자.')}
    else if(ev==='loaded'){A.stage='heating';firing.enter('heating');layout();buzzOn&&buzz(20)}
    else if(ev==='cooled'){A.piece.fire=firing.result;A.piece.temp=+Math.min(1.5,Math.max(0,firing.needle)).toFixed(3);A.stage=climbing?'night':'unload';firing.enter(A.stage);layout()}
    else if(ev==='unloaded'){A.stage='ready';A.spin=false;layout();say(fires[fireOf(A.piece)].say+' 물레를 돌려 보고 전시해 봐.')}
@@ -701,7 +703,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    A.stage='load';A.spin=false;layout();firing.enter('load');return
   }
   if(k==='skipTrip'){if(trip)endTrip();return}
-  if(k==='goHome'){if(A.stage==='home'){A.stage='back';trip={dir:'back',t:0};layout()}return}
+  if(k==='goHome'){if(A.stage==='home'){A.stage='back';trip={dir:'back',t:0};layout();firing.enter('back')}return}
   if(k==='unbake'){A.stage='glass';layout();return}
   if(k==='hang'){exhibit();return}
   if(k==='street'){back('wheel');notify(stored.no+'호를 그릇집 앞에 놓았어. 다시 누르면 볼 수 있어.');return}

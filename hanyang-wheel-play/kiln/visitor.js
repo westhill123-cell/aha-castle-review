@@ -20,7 +20,8 @@ const LOOK={
  suldo:{female:false,dress:0x6e4a2f,coat:0xd8c6a4,hat:3,seed:1}
 }
 // in front of the back shelf, right of the wheel, so no jar on the shelf stands in front of the customer
-const SPOT=new T.Vector3(.5,0,.66),DOOR=new T.Vector3(.6,0,2.9)
+// in front of the shop counter (its top must not cut through the customer), right of the wheel, behind the water bowl
+const SPOT=new T.Vector3(.22,0,.72),DOOR=new T.Vector3(.3,0,2.9),ASIDE=new T.Vector3(.32,0,.26)
 const SIZE=.9
 
 export function makeVisitor({stand,host}){
@@ -36,7 +37,7 @@ export function makeVisitor({stand,host}){
  }
  // the bubble beside the head is a page element, so the words stay sharp and readable
  const bubble=document.createElement('div');bubble.className='visitBubble';bubble.hidden=true;host.after(bubble)
- const S={want:null,id:null,mode:'gone',t:0,reach:0,bow:0,text:'',carry:false,served:null,quiet:false}
+ const S={want:null,id:null,mode:'gone',t:0,reach:0,bow:0,text:'',carry:false,served:null,quiet:false,aside:0}
  const hand=new T.Vector3(),tmp=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
  function dress(id){for(const f of Object.values(folks))f.mesh.visible=false;folk=person(id);folk.mesh.visible=true}
  function place(p,rot){root.position.copy(p);root.rotation.y=rot}
@@ -87,12 +88,14 @@ export function makeVisitor({stand,host}){
    // walking in faces the way it goes (toward -Z), then turns to the wheel and the viewer
    if(S.mode==='arrive'){const k=Math.min(1,S.t/1.8);place(tmp.copy(DOOR).lerp(SPOT,1-(1-k)**2),k<.85?-Math.PI/2:-.45);walk=k<1?1:0;if(k>=1){S.mode='wait';S.t=0}}
    else if(S.mode==='leave'){const k=Math.min(1,S.t/1.8);place(tmp.copy(SPOT).lerp(DOOR,k*k),Math.PI/2);walk=1;if(k>=1){root.visible=false;S.mode='gone';S.id=null;const had=S.carry;S.carry=false;if(had)S.dropped=true}}
-   else if(S.mode!=='gone')place(SPOT,-.45)
+   // during a height check the customer steps back and aside, out from behind the ruler
+   else if(S.mode!=='gone'){S.aside+=((S.quiet?1:0)-S.aside)*Math.min(1,dt*4);place(tmp.copy(SPOT).addScaledVector(ASIDE,S.aside),-.45)}
    const reachTo=S.carry||S.mode==='receive'?1:0;S.reach+=(reachTo-S.reach)*Math.min(1,dt*6)
    const bowTo=S.mode==='happy'&&S.t>.4&&S.t<1.4?1:0;S.bow+=(bowTo-S.bow)*Math.min(1,dt*5)
    pose(t,walk,calm)
    // the bubble sits beside the head, on the side toward the wheel, below the buttons at the top
-   const show=visible&&root.visible&&S.text&&!S.quiet&&S.mode!=='leave'&&!!cam&&!!folk
+   // no bubble while walking in: it would sit over the face and the buttons; it shows once the customer stands
+   const show=visible&&root.visible&&S.text&&!S.quiet&&(S.mode==='wait'||S.mode==='receive'||S.mode==='happy')&&!!cam&&!!folk
    bubble.hidden=!show
    if(show){
     if(bubble.textContent!==S.text)bubble.textContent=S.text

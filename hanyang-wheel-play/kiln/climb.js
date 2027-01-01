@@ -106,14 +106,14 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
    const count=Math.max(1,Math.round(2*half/bw)),w=2*half/count
    for(let i=0;i<count;i++){
     const zz=-half+w*(i+.5)
-    if(k===0&&row===3&&Math.abs(zz)<w*.6)continue
     const b=new T.Mesh(new T.BoxGeometry(.1,bh*.92,w*.92),brickMat[(row+i+k)%4])
     b.position.set(FACE-.06,FLOOR+h,zz);b.visible=false;c.add(b)
     bands[Math.min(2,Math.floor(h/(DOOR_H/3)))].push(b)
    }
   }
   const peep=new T.Mesh(new T.CircleGeometry(.05,20),new T.MeshBasicMaterial({color:0x1a0d08}))
-  peep.rotation.y=-Math.PI/2;peep.position.set(PEEP.x+.03,FLOOR+.4,0);peep.visible=false;c.add(peep)
+  // the peep hole is drawn on the front of the brick wall
+  peep.rotation.y=-Math.PI/2;peep.position.set(FACE-.118,FLOOR+.4,0);peep.visible=false;c.add(peep)
   return {group:c,inner,pots,bands,peep,base:y}
  })
  const mine=chambers[0]
@@ -168,6 +168,8 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
   else if(stage==='night'){F.night=0;veil.hidden=false;veil.classList.remove('go');void veil.offsetWidth;veil.classList.add('go')}
   else if(stage==='unseal'){showBands(3);firedLook(1);F.idle=0}
   else if(stage==='unload'){showBands(0);firedLook(1);setPot(tmp.set(0,base,0))}
+  // fired and out: the pot stays on the board outside while the child gets ready to walk home
+  else if(stage==='home'||stage==='back'){showBands(0);firedLook(1);setPot(OUT)}
  }
  function leave(){group.visible=false;hand.hide();F.mode=null;F.anim=null;held.visible=false;veil.hidden=true;body.position.set(0,wheel,0)}
  function tap(caster){
