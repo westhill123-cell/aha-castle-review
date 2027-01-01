@@ -40,7 +40,9 @@ export function exhibit(scene){
  // colours so it looks as bright on the street as on the finished-pot screen
  pot.scale.setScalar(Math.min(.172,.2/Math.max(...piece.r)))
  // the street is lit more dimly than the pottery: lift this pot's own light so it shows as bright as on the finished-pot screen
- mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.42;\n#include <opaque_fragment>')}
+ // the street light is warm and the clay texture under the glaze is reddish, which turned the glazed top
+ // pink beige: pull the colour part way back to the glaze colour itself (cream white), brighter too
+ mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.42;\n#ifdef USE_COLOR\n outgoingLight=mix(outgoingLight,vColor.rgb*vec3(.97,.95,.9),.38);\n#endif\n#include <opaque_fragment>')}
  pot.position.set(4.47,.748+.21*pot.scale.y,11.62)
  pot.rotation.y=angle+Math.atan2(1.91-pot.position.x,12.46-pot.position.z)
  pot.receiveShadow=true

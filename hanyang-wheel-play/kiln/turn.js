@@ -11,7 +11,7 @@ import {makePrep} from './prep.js'
 import {makeFiring,fires,WINDOW,classify,KILN,WIDE,FLOOR} from './firing.js'
 import {lathe,directions,foot} from './form.js'
 import {glaze,grain} from './glaze.js'
-import {makeOrders,ordersOn,metrics,titleOf,BONUS_NOTE,TITLES,UNLOCK_ORDERS} from './orders.js'
+import {makeOrders,ordersOn,metrics,titleOf,BONUS_NOTE,TITLES,LEVELS,targetOf,makeOutline,starsFor,shapeScores} from './orders.js'
 import {makeToolshop,GOODS} from './toolshop.js'
 import {makeUses,PLACES,SETS} from './uses.js'
 import {makeVisitor} from './visitor.js'
@@ -52,6 +52,20 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  // the room showing a sold pot in use is kept but switched off: the customer's visit shows the sale instead
  const USES=false
  const visitor=orders?makeVisitor({stand,host:panel}):null
+ // 목표선: while shaping for an order, the order's shape as a faint dashed line; it turns green and
+ // the phone taps once when the clay comes close enough (wide margins, so a child gets there)
+ const goalDraw=orders?makeOutline(S,base,'그릇집 · 목표선'):null
+ const goal={line:goalDraw?.group,id:'',t:0,near:false}
+ if(goal.line){goal.line.visible=false;stand.add(goal.line)}
+ function goalTick(dt){
+  const o=orders?.order,on=!!o&&A.stage==='shape'
+  goal.line.visible=on;if(!on){goal.id='';return}
+  if(goal.id!==o.id){goal.id=o.id;goal.near=false;goal.t=.25;goalDraw.set(targetOf(o),0xf0b030);goalDraw.mat.opacity=.7}
+  goal.t+=dt;if(goal.t<.25)return;goal.t=0
+  const sc=shapeScores(A.piece,o.id),near=sc.every(x=>x>=.999)
+  if(near!==goal.near){goal.near=near;goalDraw.mat.color.set(near?0x59c15a:0xf0b030);goalDraw.mat.opacity=near?.95:.7
+   if(near){say('딱 좋아! 주문한 모양과 크기야.');buzzOn&&buzz([12,30,12]);cue?.('water',.6)}}
+ }
  const shop=orders?makeToolshop({stand}):null,uses=orders&&USES?makeUses({stand}):null
  const purse=document.createElement('div');purse.className='purse';purse.hidden=true;panel.after(purse)
  // while an order slip is open, it sits above every other card, and on a phone the hint card shrinks
@@ -171,20 +185,22 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  // the customer's order slip: who asks, what for, the price in 엽전, and each thing asked for
  function orderCard(){
   const o=orders.order,r=orders.result,mode=orders.mode
-  const price=k=>'<span class="price">'+coin+k.price+'닢</span>'
-  const asks=(k,done=true)=>'<ul>'+k.lines.map((l,i)=>{const d=done&&orders.lines[i];return '<li class="'+(d?(d.pass?'ok':'no'):'')+'">'+(d?d.text:l)+'</li>'}).join('')+'</ul>'
+  const price=k=>'<span class="price">'+coin+k.pay[0]+'~'+k.pay[2]+'닢</span>'
+  const starRow=n=>'<span class="starRow" aria-label="별 '+n+'개">'+'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i></span>'
+  const payNote=k=>'<p class="note">별 1개 '+k.pay[0]+'닢 · 2개 '+k.pay[1]+'닢 · 3개 '+k.pay[2]+'닢. 어떻게 빚어도 받아 줘요. 주문에 가까울수록 별이 늘어요.</p>'
+  const asks=(k,done=true)=>'<ul>'+k.lines.map((l,i)=>{const d=done&&orders.lines[i];return '<li class="'+(d?(d.pass?'ok':d.score>=.5?'near':'far'):'')+'">'+(d?d.text:l)+'</li>'}).join('')+'</ul>'
   if(mode==='paid'){
-   const t=orders.paidTo,pts=orders.points,was=titleOf(pts-t.needs.length-orders.extra),now=titleOf(pts)
+   const t=orders.paidTo,pts=orders.points,before=pts-orders.paidStars-orders.extra,was=titleOf(before),now=titleOf(pts)
    // the child's own record grows: 솜씨 점수 and a title, compared only with their earlier self
    const extra=orders.bonus.filter(b=>b.ok).map(b=>'<li class="ok">'+b.text+'</li>').join('')
-   const opens=now!==was&&pts>=UNLOCK_ORDERS&&pts-t.needs.length-orders.extra<UNLOCK_ORDERS?'<p class="skill">더 어려운 손님 주문이 열렸어!</p>':''
-   return '<div class="order"><b>'+t.who+'</b><p>고마워요! 엽전 '+orders.paid+'닢 받아요.</p>'+(extra?'<ul class="bonus">'+extra+'</ul>':'')+'<p class="skill">솜씨 점수 '+pts+'점'+(now!==was?' · 새 칭호 <b>'+now+'</b>!':' · '+now)+'</p>'+opens+'<div class="pair">'+(USES?btn('visit','쓰이는 모습 보기','next','fire'):'')+btn('order','다음 손님','next')+'</div></div>'}
+   const lv=LEVELS.findIndex(l=>l&&before<l.at&&pts>=l.at),opens=lv>0?'<p class="skill">새 주문이 열렸어: '+LEVELS[lv].name+' 주문!</p>':''
+   return '<div class="order"><b>'+t.who+'</b>'+starRow(orders.paidStars)+'<p>고마워요! 엽전 '+orders.paid+'닢 받아요.</p>'+(extra?'<ul class="bonus">'+extra+'</ul>':'')+'<p class="skill">솜씨 점수 '+pts+'점'+(now!==was?' · 새 칭호 <b>'+now+'</b>!':' · '+now)+'</p>'+opens+'<div class="pair">'+(USES?btn('visit','쓰이는 모습 보기','next','fire'):'')+btn('order','다음 손님','next')+'</div></div>'}
   if(!o){
    const k=offering?orders.offer():null
    if(!k)return offering?'<div class="order"><b>손님이 없어요</b><p>주문을 모두 해냈어! 이제 마음껏 빚어 봐.</p></div>':'<div class="order slim">'+btn('order','손님 주문 보기','next')+'</div>'
-   const stars='<span class="stars" aria-label="어려움 '+k.stars+'">'+'★'.repeat(k.stars)+'</span>'
-   const locked=orders.locked(k),need=TITLES.find(([n])=>n>=UNLOCK_ORDERS)[1]
-   return '<div class="order"><b>'+k.who+stars+price(k)+'</b><p>'+k.say+'</p>'+(k.pull?'<em class="pull">서로 당기는 주문: '+k.pull+'</em>':'')+asks(k,false)+'<p class="note">'+BONUS_NOTE+'</p>'+(locked?'<p class="no">'+need+'이 되면 받을 수 있는 주문이에요.</p>':'')+'<div class="pair">'+(locked?'':btn('take','주문 받기','next','fire'))+btn('skip','다른 손님','next')+'</div></div>'
+   const tag='<span class="lv">'+LEVELS[k.level].name+' 주문</span>'
+   const locked=orders.locked(k)
+   return '<div class="order"><b>'+k.who+tag+price(k)+'</b><p>'+k.say+'</p>'+asks(k,false)+payNote(k)+(locked?'<p class="no">솜씨 점수 '+LEVELS[k.level].at+'점이 되면 받을 수 있는 주문이에요. 지금 '+orders.points+'점</p>':'')+'<div class="pair">'+(locked?'':btn('take','주문 받기','next','fire'))+btn('skip','다른 손님','next')+'</div></div>'
   }
   // the two buttons side by side, so a long slip still fits above the hint card on a phone
   let end='<div class="pair">'+btn('check','주문에 맞춰 보기','next','fire')+btn('drop','주문 그만두기','back')+'</div>'
@@ -195,8 +211,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    end='<p class="note">그릇을 빚고 구운 다음, 완성 화면에서 주문에 맞춰 봐요.</p><div class="pair">'+btn('slipFold','접기','back')+btn('drop','주문 그만두기','back')+'</div>'
   }
   if(mode==='check')end='<p class="wait">맞춰 보는 중…</p>'
-  else if(mode==='give')end='<ul class="bonus">'+orders.bonus.map(b=>'<li class="'+(b.ok?'ok':'')+'">'+b.text+'</li>').join('')+'</ul><p class="go">모두 맞아! 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.</p>'
-  else if(r&&!r.pass)end='<p class="no">아직 조금 달라요. 본떠 빚기로 고쳐서 다시 가져와요.</p><div class="pair">'+btn('check','다시 맞춰 보기','next')+btn('drop','그만두기','back')+'</div>'
+  else if(mode==='give'){const n=orders.stars;end='<p class="starBig">'+starRow(n)+' 별 '+n+'개 · 엽전 '+orders.pay+'닢</p>'+(orders.bonus.length?'<ul class="bonus">'+orders.bonus.map(b=>'<li class="'+(b.ok?'ok':'')+'">'+b.text+'</li>').join('')+'</ul>':'')+'<p class="go">'+(n===3?'주문에 꼭 맞아! ':'손님이 기꺼이 받아 줘. ')+'그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.</p>'+(n<3?'<div class="pair">'+btn('drop','주문 그만두기','back')+'</div>':'')}
   return '<div class="order"><b>'+o.who+price(o)+'</b>'+asks(o,mode==='check'||!!r)+end+'</div>'
  }
  // the 오름가마 steps: what the child does at each one, in the order Joseon potters fired
@@ -509,6 +524,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    else if(ev==='unloaded'){A.stage='ready';A.spin=false;layout();say(fires[fireOf(A.piece)].say+' 물레를 돌려 보고 전시해 봐.')}
   }
   if(A.stage==='prep')prep.tick(dt,calm)
+  if(orders)goalTick(dt)
   const shopping=A.stage==='shop'||A.stage==='uses'
   if(A.stage==='shop')shop.tick(dt,t)
   const reach=orders?.reach||0
@@ -528,8 +544,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   feelTick(dt,t,calm)
   if(orders&&A.stage==='ready'){
    const r=orders.tick(dt,calm)
-   if(r==='paid'){const glad={fire:'불을 잘 맞췄구나!',art:'그림이 정말 곱네!',tool:'새 물감이 참 예뻐요!'};visitor?.happy([...orders.bonus.filter(b=>b.ok).map(b=>glad[b.key]),'고마워요! 잘 쓸게요.'].join(' '))}
-   if(r==='done'){const x=orders.result;layout();say(x.pass?orders.order.who+'의 주문에 꼭 맞아!':'주문과 조금 달라. 어디를 고칠지 주문서를 봐.')}
+   if(r==='paid'){const glad={fire:'불을 잘 맞췄구나!',art:'그림이 정말 곱네!',tool:'새 물감이 참 예뻐요!'};visitor?.happy([...orders.bonus.filter(b=>b.ok).map(b=>glad[b.key]),['','고마워요. 잘 쓸게요.','좋은 그릇이네요. 고마워요!','딱 제가 바라던 그릇이에요! 고마워요!'][orders.paidStars||1]].join(' '))}
+   if(r==='done'){const n=orders.stars;layout();say(n===3?'별 3개! '+orders.order.who+'의 주문에 꼭 맞아!':n===2?'별 2개! 주문에 가까워. 손님이 좋아해.':'별 1개. 손님이 받아 줘. 다음엔 주문서의 모양을 더 닮게 빚어 봐.');buzzOn&&buzz(n===3?[20,40,20,40,30]:16);cue?.(n===3?'water':'wood',.7)}
    else if(r==='paid'){showPurse();layout();say('엽전 '+orders.paid+'닢을 받았어. 그릇은 선반 기록에 남아.')}
    else if(orders.mode==='check'&&orders.lines.length!==orderLines){orderLines=orders.lines.length;layout()}
   }

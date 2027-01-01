@@ -19,30 +19,76 @@ export function ordersOn(){
 }
 // one 사발 (a rice bowl of water) in pot units; the first pot off the wheel holds about 2.6
 export const SABAL=1.25
-const NEED={
- cap:n=>['물 '+['','한','두','세','네'][n]+' 사발이 담길 것',m=>m.vol>=n*SABAL],
- narrow:()=>['입이 좁을 것',m=>m.mouth<=.5],
- wide:()=>['입이 넓을 것',m=>m.mouth>=.85],
- tall:()=>['키가 클 것',m=>m.tall>=1.25],
- low:()=>['키가 낮을 것',m=>m.tall<=.75],
- fire:n=>[['은은한','맑은','센'][n]+' 불로 구울 것',m=>m.fire===n],
- art:()=>['그림이 있을 것',m=>m.marks>=1]
+// 게임성 (2027-01-02, 원장님 승인): no order fails. Every pot can be handed over; the closer it is to
+// the order, the more stars (1~3) and coins. Each thing asked for gives a closeness 0..1 with wide
+// margins; 1 means it is met. Orders grow step by step: shape only, then shape and size, then colour too.
+const soft=(x,lo,hi,m)=>x<lo?clamp(1-(lo-x)/m,0,1):x>hi?clamp(1-(x-hi)/m,0,1):1
+export const SHAPES={
+ jar:{name:'항아리',test:m=>Math.min(soft(m.mouth,.45,.86,.22),soft(m.tall,.68,1.55,.3))},
+ bottle:{name:'병',test:m=>Math.min(soft(m.mouth,0,.53,.22),soft(m.tall,.95,9,.35))},
+ bowl:{name:'사발',test:m=>Math.min(soft(m.tall,0,.82,.3),soft(m.mouth,.76,9,.25))}
 }
-// fixed list, fixed prices: 2 엽전 for each thing the customer asks for
+export const COLOURS=['살구빛','흰빛','옥빛'],FIRE_OF=['은은한','맑은','센']
+const NUM=['','한','두','세','네']
+const NEED={
+ shape:k=>[SHAPES[k].name+' 모양',m=>SHAPES[k].test(m)],
+ cap:n=>['물 '+NUM[n]+' 사발이 담길 것',m=>soft(m.vol,n*SABAL*.9,1e9,n*SABAL*.5)],
+ narrow:()=>['입이 좁을 것',m=>soft(m.mouth,0,.55,.22)],
+ wide:()=>['입이 넓을 것',m=>soft(m.mouth,.8,9,.25)],
+ tall:()=>['키가 클 것',m=>soft(m.tall,1.1,99,.35)],
+ low:()=>['키가 낮을 것',m=>soft(m.tall,0,.86,.3)],
+ fire:n=>[COLOURS[n]+'('+FIRE_OF[n]+' 불)으로 구울 것',m=>m.fire===n?1:Math.abs(m.fire-n)===1?.5:0],
+ art:()=>['그림이 있을 것',m=>m.marks>=1?1:0]
+}
+// stars from closeness: all met = 3, about half way or more = 2, otherwise 1 (never 0, never a fail)
+export function starsOf(scores){if(scores.every(x=>x>=.999))return 3;const a=scores.reduce((n,x)=>n+x,0)/scores.length;return a>=.5?2:1}
+// 주문 단계: 1 모양, 2 모양·크기, 3 모양·크기·색. Coins = stars x level, shown on the slip beforehand.
+export const LEVELS=[null,{name:'모양',at:0},{name:'모양·크기',at:3},{name:'모양·크기·색',at:8}]
 export const ORDERS=[
- {id:'jumak',who:'주막 주인',say:'손님들 마실 물을 담을 항아리가 필요해요. 물이 세 사발은 담겨야 해요.',needs:[['cap',3]]},
- {id:'yakbang',who:'약방 의원',say:'약물을 담아 둘 병이 필요해요. 입이 좁아야 약이 날아가지 않아요.',needs:[['narrow']]},
- {id:'seodang',who:'서당 훈장',say:'아이들 먹 갈 물을 떠 둘 낮은 사발을 맑은 불로 구워 주세요.',needs:[['low'],['fire',1]]},
- {id:'tteok',who:'떡집 아주머니',say:'떡을 담을 입 넓은 그릇에 예쁜 그림이 있으면 좋겠어요.',needs:[['wide'],['art']]},
- {id:'naru',who:'나루 뱃사공',say:'배에 싣고 갈 키 큰 병을 센 불로 단단하게 구워 주세요.',needs:[['tall'],['fire',2]]},
- {id:'daegam',who:'대감댁 찬모',say:'장을 담을 병이에요. 물 두 사발, 입은 좁게, 은은한 불로 부탁해요.',needs:[['cap',2],['narrow'],['fire',0]]},
- // 4단계: harder orders, three things at once or two that pull against each other. The child picks
- // them with '다른 손님'; nothing forces the order, and free making stays open the whole time.
- {id:'hwawon',who:'도화서 화원',say:'매화 가지를 꽂을 꽃병이 필요해요.',needs:[['tall'],['wide'],['fire',1]],pull:'키는 크게, 입은 넓게'},
- {id:'seunim',who:'절 스님',say:'공양 때 밥을 담을 바리가 필요해요.',needs:[['low'],['wide'],['fire',0]],pull:'키는 낮게, 입은 넓게'},
- {id:'janchi',who:'잔칫집 숙수',say:'잔칫날 국을 듬뿍 담을 큰 그릇이 필요해요.',needs:[['cap',4],['wide'],['art']]},
- {id:'suldo',who:'술도가 주인',say:'식초를 익힐 큰 병을 단단하게 구워 주세요.',needs:[['cap',4],['narrow'],['fire',2]],pull:'크게, 그래도 입은 좁게'}
-].map(o=>({...o,ask:o.say.split(/(?<=[.!?요])\s/)[0],price:2*o.needs.length,stars:o.needs.length+(o.pull?1:0),lines:o.needs.map(([k,n])=>NEED[k](n)[0])}))
+ {id:'jumak',level:1,who:'주막 주인',say:'손님들 마실 물을 담을 항아리 하나 부탁해요.',needs:[['shape','jar']]},
+ {id:'yakbang',level:1,who:'약방 의원',say:'약물을 담아 둘 병 하나 부탁해요.',needs:[['shape','bottle']]},
+ {id:'seodang',level:1,who:'서당 훈장',say:'아이들 먹 갈 물을 떠 둘 사발 하나 부탁해요.',needs:[['shape','bowl']]},
+ {id:'tteok',level:2,who:'떡집 아주머니',say:'떡을 담을 사발이에요. 물이 두 사발은 담길 만큼 커야 해요.',needs:[['shape','bowl'],['cap',2]]},
+ {id:'naru',level:2,who:'나루 뱃사공',say:'배에 싣고 갈 병이에요. 키가 커야 해요.',needs:[['shape','bottle'],['tall']]},
+ {id:'daegam',level:2,who:'대감댁 찬모',say:'장을 담을 항아리예요. 물 세 사발이 담겨야 해요.',needs:[['shape','jar'],['cap',3]]},
+ {id:'hwawon',level:3,who:'도화서 화원',say:'매화 가지를 꽂을 키 큰 병을 옥빛으로 구워 주세요.',needs:[['shape','bottle'],['tall'],['fire',2]]},
+ {id:'seunim',level:3,who:'절 스님',say:'공양 때 쓸 낮은 사발을 살구빛으로 구워 주세요.',needs:[['shape','bowl'],['low'],['fire',0]]},
+ {id:'janchi',level:3,who:'잔칫집 숙수',say:'잔칫날 국을 담을 큰 사발을 흰빛으로 구워 주세요.',needs:[['shape','bowl'],['cap',4],['fire',1]]},
+ {id:'suldo',level:3,who:'술도가 주인',say:'술을 익힐 큰 항아리를 옥빛으로 단단하게 구워 주세요.',needs:[['shape','jar'],['cap',4],['fire',2]]}
+].map(o=>({...o,ask:o.say.split(/(?<=[.!?요])\s/)[0],pay:[1,2,3].map(n=>n*o.level),price:3*o.level,lines:o.needs.map(([k,n])=>NEED[k](n)[0])}))
+// the target shape drawn as a faint line while shaping (pot units: t from foot to lip, radius)
+export const TARGETS={
+ jar:{h:2.0,r:[[0,.5],[.2,.8],[.45,.95],[.7,.86],[.88,.62],[1,.6]]},
+ bottle:{h:2.35,r:[[0,.5],[.25,.78],[.45,.8],[.65,.52],[.83,.3],[1,.33]]},
+ bowl:{h:.95,r:[[0,.45],[.3,.8],[.6,1.0],[.85,1.1],[1,1.15]]}
+}
+// dashes along both sides of the target shape, in stand space (the plane through the axis facing the child)
+export function outlinePoints(t,S,base){
+ const pts=[],K=28,rr=v=>{const a=t.r;let k=0;while(k<a.length-2&&a[k+1][0]<v)k++;const [v0,r0]=a[k],[v1,r1]=a[k+1];return r0+(r1-r0)*clamp((v-v0)/(v1-v0),0,1)}
+ for(const side of [-1,1])for(let i=0;i<K;i+=2)for(const j of [i,i+1]){const v=j/K;pts.push(-.01,base+S*(foot+t.h*v),side*S*rr(v))}
+ // the lip, a short dash across the top on each side
+ return pts
+}
+// the same dashes as small flat bars, thick enough to see on a phone (a WebGL line is always 1px)
+export function makeOutline(S,base,name){
+ const mat=new T.MeshBasicMaterial({color:0xf0b030,transparent:true,opacity:.8,depthTest:false,depthWrite:false})
+ const geo=new T.CylinderGeometry(.0075,.0075,1,6),group=new T.Group();group.name=name;group.renderOrder=9
+ const bars=[];for(let i=0;i<30;i++){const m=new T.Mesh(geo,mat);m.renderOrder=9;m.visible=false;group.add(m);bars.push(m)}
+ const a=new T.Vector3(),b=new T.Vector3(),up=new T.Vector3(0,1,0)
+ return {group,mat,set(t,col){
+  const p=t?outlinePoints(t,S,base):[];let k=0
+  for(let i=0;i+5<p.length&&k<bars.length;i+=6,k++){a.set(p[i],p[i+1],p[i+2]);b.set(p[i+3],p[i+4],p[i+5]);const m=bars[k],d=b.clone().sub(a);m.visible=true;m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(1,d.length(),1);m.quaternion.setFromUnitVectors(up,d.normalize())}
+  for(;k<bars.length;k++)bars[k].visible=false
+  if(col!=null)mat.color.set(col)
+ }}
+}
+export function targetOf(o){
+ if(!o)return null
+ const k=o.needs.find(([a])=>a==='shape')?.[1];if(!k)return null
+ const t=TARGETS[k],h=o.needs.some(([a])=>a==='tall')?2.6:o.needs.some(([a])=>a==='low')?.8:t.h
+ const cap=o.needs.find(([a])=>a==='cap'),grow=cap?Math.max(1,Math.sqrt(cap[1]*SABAL/(k==='bowl'?1.5:2.7))):1
+ return {kind:k,h,r:t.r.map(([a,b])=>[a,b*grow])}
+}
 // 솜씨 점수: one point for each thing a delivered order asked for. It only grows, and the child
 // compares with their own record; no ranking, nothing lost.
 // 덤: extra coins for care, set by fixed, measurable rules written on the order slip beforehand.
@@ -62,7 +108,7 @@ export function bonusOf(piece,o,owns,goods){
  if(used.length)out.push({key:'tool',ok:true,text:'가게에서 산 '+used[0].name+'(으)로 꾸민 그릇이라 손님이 더 기뻐해. 덤 1닢'})
  return out
 }
-export const BONUS_NOTE='덤: 주문한 불 칸 가운데에 바늘을 멈추면 1닢, 붓질 '+ART_STROKES+'번 이상이면 1닢, 가게에서 산 재료를 쓰면 1닢'
+export const BONUS_NOTE='덤(별 2개부터): 불 칸 가운데에 바늘을 멈추면 1닢, 붓질 '+ART_STROKES+'번 이상이면 1닢, 가게에서 산 재료를 쓰면 1닢'
 // harder orders and dearer goods open as the child's title grows (their own record only)
 export const UNLOCK_ORDERS=3,UNLOCK_GOODS=8
 export const TITLES=[[0,'새내기 도공'],[3,'도공'],[8,'솜씨 좋은 도공'],[15,'그릇집 장인'],[23,'한양 으뜸 장인']]
@@ -70,7 +116,10 @@ export const titleOf=pts=>TITLES.filter(([n])=>pts>=n).pop()[1]
 const byId=Object.fromEntries(ORDERS.map(o=>[o.id,o]))
 
 // does this pot meet every line of an order (used by tests and the probe)
-export function fits(piece,id){const m=metrics(piece);return byId[id].needs.map(([k,n])=>NEED[k](n)[1](m))}
+export function fits(piece,id){const m=metrics(piece);return byId[id].needs.map(([k,n])=>NEED[k](n)[1](m)>=.999)}
+// closeness of the things the hands decide (shape and size), for the live target line while shaping
+export function shapeScores(piece,id){const m=metrics(piece);return byId[id].needs.filter(([k])=>k!=='fire'&&k!=='art').map(([k,n])=>NEED[k](n)[1](m))}
+export function starsFor(piece,id){const m=metrics(piece);return starsOf(byId[id].needs.map(([k,n])=>NEED[k](n)[1](m)))}
 export function metrics(p){
  const h=p.height,K=120
  let vol=0,rmax=0
@@ -128,7 +177,10 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
  // a dark red cloth where the coins land, so they stand out from the wooden board
  const cloth=new T.Mesh(new T.BoxGeometry(.36,.006,.38),new T.MeshStandardMaterial({color:0x7a2418,roughness:.9}));cloth.position.set(-.3,.796,-.04);cloth.visible=false;group.add(cloth)
  const coins=[];for(let i=0;i<9;i++){const c=new T.Mesh(coinGeo,coinMat);c.visible=false;group.add(c);coins.push(c)}
- const parts=[water,stream,jar,stopper,ladleBowl,ladleHandle,stick,band,cloth]
+ // the order's target shape as a dashed outline (both sides of the pot, in the plane facing the child)
+ const ghostLine=makeOutline(S,base,'그릇집 · 맞춰 보기 목표선'),ghost=ghostLine.group;ghost.visible=false;group.add(ghost)
+ function outline(t,col){if(t)ghostLine.set(t,col)}
+ const parts=[water,stream,jar,stopper,ladleBowl,ladleHandle,stick,band,cloth,ghost]
  const R={mode:'idle',steps:[],i:0,t:0,result:null,spill:0,give:null,coinT:-1,paid:0,order:null}
 
  function offer(){
@@ -143,18 +195,20 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
  // one 3D check per thing the customer asked for
  function plan(piece,o){
   const m=metrics(piece)
-  return o.needs.map(([k,n])=>{const [line,ok]=NEED[k](n);return {k,n,line,pass:ok(m)}})
+  return o.needs.map(([k,n])=>{const [line,ok]=NEED[k](n),score=ok(m);return {k,n,line,score,pass:score>=.999}})
  }
+ // the line the child reads after each 3D check: met (green), close (amber), or still far (amber, gentle)
  function lineOf(s){
-  const ok=s.pass
+  const ok=s.pass,near=s.score>=.5
   switch(s.k){
-   case 'cap':return ok?'물 '+['','한','두','세','네'][s.n]+' 사발이 넉넉히 담겼어.':'물을 붓자 넘쳤어. 조금 더 커야 해.'
-   case 'narrow':return ok?'마개가 입에 꼭 맞아.':'마개가 쏙 빠져 버렸어. 입을 더 좁혀야 해.'
-   case 'wide':return ok?'국자가 쑥 들어가.':'국자가 입에 걸렸어. 입을 더 넓혀야 해.'
-   case 'tall':return ok?'잣대의 빨간 띠보다 키가 커.':'잣대의 빨간 띠보다 낮아. 키를 더 키워야 해.'
-   case 'low':return ok?'잣대의 빨간 띠보다 낮아.':'잣대의 빨간 띠보다 높아. 키를 낮춰야 해.'
-   case 'fire':return ok?['은은한','맑은','센'][s.n]+' 불로 구운 그릇이야.':['은은한','맑은','센'][s.n]+' 불이 아니야. 다시 빚어 그 불로 구워 봐.'
-   case 'art':return ok?'그림이 있어.':'그림이 없어. 다시 빚어 그림을 그려 봐.'
+   case 'shape':{const n=SHAPES[s.n].name;return ok?'주문한 '+n+' 모양이야!':near?n+' 모양에 가까워. 조금만 더 닮게 하면 별이 늘어.':n+' 모양과는 꽤 달라. 그래도 손님이 받아 줘.'}
+   case 'cap':return ok?'물 '+NUM[s.n]+' 사발이 넉넉히 담겼어.':near?'물이 거의 다 담겼어. 조금만 더 크면 꼭 맞아.':'물을 붓자 넘쳤어. 더 크면 별이 늘어.'
+   case 'narrow':return ok?'마개가 입에 꼭 맞아.':near?'마개가 입에 살짝 걸쳐. 입을 조금만 더 좁히면 꼭 맞아.':'마개가 쏙 빠져. 입이 좁으면 별이 늘어.'
+   case 'wide':return ok?'국자가 쑥 들어가.':near?'국자가 빠듯하게 들어가. 입을 조금만 더 넓히면 꼭 맞아.':'국자가 입에 걸려. 입이 넓으면 별이 늘어.'
+   case 'tall':return ok?'잣대의 빨간 띠보다 키가 커.':near?'빨간 띠에 거의 닿았어.':'빨간 띠보다 낮아. 키가 크면 별이 늘어.'
+   case 'low':return ok?'잣대의 빨간 띠보다 낮아.':near?'빨간 띠와 거의 같아.':'빨간 띠보다 높아. 키가 낮으면 별이 늘어.'
+   case 'fire':return ok?COLOURS[s.n]+'으로 곱게 구워졌어.':near?COLOURS[s.n]+'과 비슷한 빛이야.':COLOURS[s.n]+'과는 다른 빛이야. 다음엔 '+FIRE_OF[s.n]+' 불로 구워 봐.'
+   case 'art':return ok?'그림이 있어.':'그림이 없어. 다음엔 그림도 그려 봐.'
   }
  }
  const api={
@@ -162,9 +216,9 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   get order(){return st.active?byId[st.active]:null},get extra(){return R.extra||0},
   // while the ruler is out, how tall the view must be (in pot units above the wheel) to show its red band
   get reach(){const x=R.mode==='check'&&R.steps[R.i];return x&&(x.k==='tall'||x.k==='low')?foot+(x.k==='tall'?1.25:.75)*2*R.m.rmax+.2:0},
-  get points(){return Object.entries(st.done).reduce((n,[id,d])=>n+(byId[id]?.needs.length||0)+(Number.isSafeInteger(d?.bonus)?d.bonus:0),0)},
+  get points(){return Object.entries(st.done).reduce((n,[id,d])=>n+(!byId[id]?0:Number.isSafeInteger(d?.stars)?d.stars:byId[id].needs.length)+(Number.isSafeInteger(d?.bonus)?d.bonus:0),0)},
   get coins(){return purse.balance()},get bonus(){return R.bonus||[]},
-  locked(o){return (o.stars>=4&&api.points<UNLOCK_ORDERS)},get lines(){return R.lines||[]},get paid(){return R.paid},get paidTo(){return R.order},
+  locked(o){return api.points<LEVELS[o.level].at},get stars(){return R.result?.stars||0},get pay(){return R.result?api.order?.pay[R.result.stars-1]||0:0},get lines(){return R.lines||[]},get paid(){return R.paid},get paidTo(){return R.order},get paidStars(){return R.paidStars||0},
   offer,
   // spend: only when there are enough coins and the thing is not owned yet; never below zero
   buy(id,price,name){if(st.tools.includes(id)||!purse.spend('pottery',name||id,price))return false;st.tools.push(id);save(st);return true},
@@ -187,10 +241,10 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
    const far=!cancel&&workId&&R.give.z>.55;R.give=null
    if(!far){body.position.z=0;return 'back'}
    const o=api.order
-   const extra=(R.bonus||[]).filter(b=>b.ok).length,total=o.price+extra
+   const extra=(R.bonus||[]).filter(b=>b.ok).length,stars=R.result?.stars||1,total=o.pay[stars-1]+extra
    if(!purse.earn('pottery',o.who+' 주문'+(extra?' (덤 '+extra+'닢)':''),total,'pottery-order-'+o.id))return 'back'
-   st.done[o.id]={work:workId,at:Date.now(),bonus:extra};st.active=null;save(st)
-   R.mode='paying';R.t=0;R.paid=total;R.extra=extra;R.order=o
+   st.done[o.id]={work:workId,at:Date.now(),bonus:extra,stars};st.active=null;save(st)
+   R.mode='paying';R.t=0;R.paid=total;R.extra=extra;R.order=o;R.paidStars=stars
    group.visible=true;cloth.visible=true;for(let i=0;i<coins.length;i++)coins[i].visible=i<Math.min(coins.length,total)
    cue?.('wood',.8);buzz?.(20)
    return 'sold'
@@ -198,7 +252,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   reset(){R.mode='idle';R.result=null;R.give=null;hideRig();body.position.z=0;body.visible=true},
   tick(dt,calm){
    if(R.mode==='check'){
-    const s=R.steps[R.i];if(!s){const pass=R.steps.every(x=>x.pass);R.bonus=pass?bonusOf(R.piece,api.order,id=>st.tools.includes(id),goods):null;R.mode=pass?'give':'idle';R.result={pass,lines:R.lines.slice()};hideRig();return 'done'}
+    const s=R.steps[R.i];if(!s){const stars=starsOf(R.steps.map(x=>x.score));R.bonus=stars>=2?bonusOf(R.piece,api.order,id=>st.tools.includes(id),goods):[];R.mode='give';R.result={pass:true,stars,all:stars===3,lines:R.lines.slice()};hideRig();return 'done'}
     R.t+=dt;const p=R.piece,m=R.m,top=base+S*(foot+p.height),rimR=S*radius(p.r,1)
     for(const x of parts)x.visible=false
     if(s.k==='cap'){
@@ -227,9 +281,12 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
      stick.visible=true;stick.scale.set(1,h*e,1);stick.position.set(0,base+h*e/2,z)
      band.visible=e>=1;band.position.set(0,mark,z)
      if(R.t>2)next()
+    }else if(s.k==='shape'){
+     outline(targetOf(api.order),s.pass?0x5fbf5f:0xf0b030);ghost.visible=true
+     if(R.t>1.6)next()
     }else if(R.t>1.1)next()
     return null
-    function next(){see(false);R.lines.push({line:s.line,text:lineOf(s),pass:s.pass});R.i++;R.t=0;R.spill=0;buzz?.(s.pass?12:30);cue?.(s.pass?'water':'wood',.5)}
+    function next(){see(false);R.lines.push({line:s.line,text:lineOf(s),pass:s.pass,score:s.score});R.i++;R.t=0;R.spill=0;buzz?.(s.pass?12:30);cue?.(s.pass?'water':'wood',.5)}
    }
    if(R.mode==='paying'){
     R.t+=dt
@@ -251,7 +308,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
    }
    return null
   },
-  hide:hideRig
+  hide:hideRig,outline
  }
  return api
 }

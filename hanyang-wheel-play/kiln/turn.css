@@ -120,3 +120,14 @@
 #turner button.pulse{animation:spinPulse .45s ease-in-out 4}
 @keyframes spinPulse{50%{transform:scale(1.12);box-shadow:0 0 0 4px #ffb43a}}
 @media (prefers-reduced-motion:reduce){#turner button.pulse{animation:none;box-shadow:0 0 0 4px #ffb43a}}
+
+/* 게임성: result stars, level tag, close (amber) lines; nothing is shown as a failure */
+#turner .order .lv{font-size:.72em;font-weight:600;margin-left:.4em;padding:.05em .45em;border-radius:.7em;background:#f3e3c2;color:#6b4a1c;white-space:nowrap}
+#turner .order .starRow{color:#f2b01e;letter-spacing:.06em;white-space:nowrap}
+#turner .order .starRow i{font-style:normal;color:#d9cdb8}
+#turner .order .starBig{font-size:1.15em;font-weight:700;margin:.2em 0}
+#turner .order .starBig .starRow{font-size:1.35em;margin-right:.25em}
+#turner .order li.near{color:#9a6400}
+#turner .order li.near::before{content:'◐ ';color:#e0a020}
+#turner .order li.far{color:#8a5a2a}
+#turner .order li.far::before{content:'○ ';color:#c89a60}
