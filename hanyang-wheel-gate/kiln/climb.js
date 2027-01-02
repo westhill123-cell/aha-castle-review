@@ -6,7 +6,7 @@
 // the pot comes out. The firing rule (the band the needle is in when the time bar ends) and the
 // timing are the same as the small kiln of stage 1 (firing.js).
 // Stand space: +Z is the right of the screen, -X is toward the camera.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 import {clamp,radius} from './clay.js'
 import {foot} from './form.js'
 import {buzz} from './feel.js'

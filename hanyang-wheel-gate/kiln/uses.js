@@ -2,7 +2,7 @@
 // or works. Its own small room drawn on layer 4, like the kiln and the tool shop, so the street,
 // the government offices and the palace feast are not touched. The pot is the child's real work
 // (the low-detail lathe used by the street stall), with a little of what it holds.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 import {lathe,foot} from './form.js'
 import {surface,poster} from './pattern.js'
 import {slip,fireOf} from './clay.js'

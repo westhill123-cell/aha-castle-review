@@ -3,7 +3,7 @@
 // is on), so the stage 1 workshop for the 4 January class is not touched.
 // Rules kept: clay and wood stay free, prices are fixed and shown before, no chance, no debt,
 // no fines, a finite list of orders so coins cannot be farmed by repeating one pot.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 import {radius,clamp,fireOf} from './clay.js'
 import {foot} from './form.js'
 import {purse} from '../purse.js'

@@ -1,4 +1,4 @@
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 import {slip,clamp} from './clay.js'
 import {surface,repaint,stroke} from './pattern.js'
 export function grain(){

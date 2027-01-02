@@ -1,7 +1,7 @@
 // The kiln, run by the child: slide the work in, feed logs, watch the heat,
 // slide the work out. A short time-lapse, never a long wait.
 // Stand space: +Z is the right of the screen, -X is toward the camera.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 import {clamp,radius} from './clay.js'
 import {foot} from './form.js'
 import {buzz} from './feel.js'

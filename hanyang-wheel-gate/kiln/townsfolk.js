@@ -3,7 +3,7 @@
 // promenade/market.js (face, hair and hats, jacket and collar, chima or trousers, sleeves, cuffs, hands
 // and shoes, with the same sizes, colours and shading), without touching the street itself. Each
 // customer is one skinned mesh with its own bones, posed here by the pottery's own animation.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 const {PI,sin,cos,abs}=Math,tau=PI*2
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
 const mix=(a,b,t)=>a+(b-a)*t

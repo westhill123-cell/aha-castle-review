@@ -27,7 +27,7 @@ const glyph={
 export const icon=k=>glyph[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>':''
 export const btn=(k,text,art=k,css='')=>'<button type="button" data-w="'+k+'" class="'+css+'">'+icon(art)+text+'</button>'
 export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
- const css=document.createElement('link');css.rel='stylesheet';css.href='/kiln/turn.css';document.head.append(css)
+ const css=document.createElement('link');css.rel='stylesheet';css.href='kiln/turn.css';document.head.append(css)
  const panel=document.createElement('section');panel.id='turner';panel.hidden=true;ui.after(panel)
  const x=4.023,z=11.64,S=.272,base=.787
  const {stand,disc,shadow}=simpleStand(T,scene,x,z)

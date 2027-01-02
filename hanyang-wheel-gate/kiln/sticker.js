@@ -2,7 +2,7 @@
 // still does the work (the clay dents, the pot and the logs follow the finger); the sticker
 // only shows which kind of touch it is. Same calls as the old 3D hand: show(kind, at, main,
 // second, size) with at, main and second in stand space, then place(camera) once a frame.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 import {playWidth as W,playHeight as H} from '../dawn/viewport.js'
 // where the action point sits in each picture (pixels of a N-pixel square picture) and how
 // many picture pixels one hand unit covers; the pictures are white hand shapes, fingers up
@@ -15,7 +15,7 @@ export function makeSticker(){
  layer.style.cssText='position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2'
  const pics={}
  for(const k in ART){
-  const img=document.createElement('img');img.src='/kiln/stickers/hand-'+k+'.png';img.alt='';img.draggable=false
+  const img=document.createElement('img');img.src='kiln/stickers/hand-'+k+'.png';img.alt='';img.draggable=false
   img.style.cssText='position:absolute;left:0;top:0;width:'+ART[k].n+'px;height:'+ART[k].n+'px;display:none;transform-origin:'+ART[k].ax+'px '+ART[k].ay+'px;will-change:transform;user-select:none'
   layer.append(img);pics[k]=img
  }

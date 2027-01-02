@@ -1,5 +1,5 @@
 // One optional local work at the pottery stall. No second renderer or scene.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 import {lathe} from './form.js'
 import {surface,poster} from './pattern.js'
 import {slip,fireOf} from './clay.js'

@@ -1,7 +1,7 @@
 // The neighbour's tool and colour shop (stage 3, only with ?orders=1). The child spends 엽전 earned
 // from orders on things used in the next pot. Every price is shown by a stack of coins in front of
 // the thing; nothing is random, nothing can be bought twice, and there is no debt.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 
 // what each item unlocks is an index into clay.js slip/inks or a brush size, used by the paint stage
 export const GOODS=[

@@ -1,7 +1,7 @@
 // Preparing the clay beside the wheel: knead the lump, wet it from the bowl,
 // carry it onto the wheel. Everything is a real object in the stand's space.
 // Stand space: +Z is the right of the screen, -X is toward the camera.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 import {clamp} from './clay.js'
 import {buzz} from './feel.js'
 

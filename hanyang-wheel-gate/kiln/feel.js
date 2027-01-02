@@ -1,6 +1,6 @@
 // A few flying drops and small touch cues. The pool is built once and reused on every visit.
 // The child's hand is a see-through sticker, in sticker.js.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 
 export function buzz(ms){try{navigator.vibrate?.(ms)}catch{}}
 

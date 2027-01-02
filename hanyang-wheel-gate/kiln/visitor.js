@@ -3,7 +3,7 @@
 // The customer is a townsperson built the same way as the market's residents (townsfolk.js), with the
 // clothes, hair and hat that tell the customers apart. Stand space: +Z to the right of the wheel,
 // -X toward the viewer.
-import * as T from '/lib/three.module.js'
+import * as T from '../lib/three.module.js'
 import {makeFolk} from './townsfolk.js'
 
 // each customer as a townsperson: market hats are 0 cap, 1 black gat, 2 straw hat, 3 white headband; -1 shaven head
