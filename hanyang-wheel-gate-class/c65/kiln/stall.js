@@ -1,6 +1,7 @@
 // One optional local work at the pottery stall. No second renderer or scene.
 import * as T from '../lib/three.module.js'
 import {lathe} from './form.js'
+import {makeParts,widthOf} from './parts.js'
 import {surface,poster} from './pattern.js'
 import {slip,fireOf} from './clay.js'
 import {current as shown,list} from './records.js'
@@ -56,7 +57,9 @@ function one(scene,choice,slot){
  pot.name='그릇집 · 내 도자기 '+no+'호'
  // a little smaller than before so a tall pot stays below the potter's chin, and a soft glow of its own
  // colours so it looks as bright on the street as on the finished-pot screen
- pot.scale.setScalar(Math.min(.172,.2/Math.max(...piece.r)))
+ pot.scale.setScalar(Math.min(.172,.2/Math.max(...piece.r),.2/widthOf(piece)))
+ // 흙가래 붙이기: the handle, pouring lip or lugs go on the stall pot too
+ if(piece.parts?.length){const pp=makeParts();pp.sync(piece);pot.add(pp.group);pot.userData.parts=pp.count()}
  // the street is lit more dimly than the pottery: lift this pot's own light so it shows as bright as on the finished-pot screen
  // the street light is warm and the clay texture under the glaze is reddish, which turned the glazed top
  // pink beige: pull the colour part way back to the glaze colour itself (cream white), brighter too.
@@ -71,6 +74,7 @@ function one(scene,choice,slot){
  return {pot,no,dispose(){
   pot.removeFromParent()
   geometry.dispose();mat.dispose();image.dispose()
+  for(const c of pot.children)c.traverse(o=>o.geometry?.dispose())
   atlas.canvas.width=1;atlas.canvas.height=1
  }}
 }

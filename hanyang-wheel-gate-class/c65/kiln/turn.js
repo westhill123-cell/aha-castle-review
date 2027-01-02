@@ -459,7 +459,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   panel.innerHTML='<div class="advice"><b>그릇집 주인</b><span class="say">배를 살짝 밀어 봐. 입구를 위로 당기면 키가 커져!</span></div>'+
   '<div class="kit">'+(partsOpen&&have('tool','coil')?['loop','spout','ear'].map(k=>btn(k,(A.piece.parts||[]).some(q=>q.kind===k)?NAME[k]+' 떼기':NAME[k],'smooth')).join('')+(A.piece.parts?.length?btn('psize','크기 '+SIZE[A.piece.parts[Math.min(partSel,A.piece.parts.length-1)].s],'smooth'):'')+btn('undo','되돌리기')+btn('redo','다시','undo')+btn('coilDone','다 붙였어','smooth'):btn('palm','손바닥')+(have('tool','gupkal')?btn('gup','굽 깎기','smooth'):'')+(have('tool','coil')?btn('coil','흙가래 붙이기','smooth'):'')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo'))+'</div>'+
-  '<div class="lower">'+btn('reset','새 흙')+btn('paint','그림 그리기','brush','fire')+'</div>'
+  (partsOpen?'':'<div class="lower">'+btn('reset','새 흙')+btn('paint','그림 그리기','brush','fire')+'</div>')
   const aux=document.createElement('div');aux.className='shelf'
   const n=list().length
   aux.innerHTML=btn('old','분청 도장')+(n?btn('browse','내 선반 '+n):'')
@@ -879,9 +879,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const kind=A.stage==='ready'?'turn':A.stage==='glass'?(hit||edge?'glaze':'turn'):A.stage==='paint'?(hit?'brush':'turn'):hit||edge?(h>.80?'lip':'side'):'turn'
   // the clay changes shape only while the wheel turns: on a still wheel a touch leaves it as it is, says so,
   // and makes the 물레 button blink
-  if(A.stage==='shape'&&p.parts?.length){
-   // the nearest part under the finger; the pouring lip stays on the rim, a touch only picks it for 크기
-   let best=-1,bd=unit*.42
+  if(A.stage==='shape'&&partsOpen&&p.parts?.length){
+   // the nearest part under the finger, only while the coil menu is open, so pushing the turning wall never
+   // catches a handle going by; the pouring lip stays on the rim, a touch only picks it for 크기
+   let best=-1,bd=unit*.55
    p.parts.forEach((q,i)=>{const at=reach(p,q,body.rotation.y),d=Math.hypot(px-(cx+unit*at.side),py-(cy-unit*(at.y-.322/S)));if(at.front<.45&&d<bd){bd=d;best=i}})
    if(best>=0){const q=p.parts[best];if(partSel!==best){partSel=best;layout()}grab={kind:'part',i:best,py,t0:q.t,start:snapshot(),spin:A.spin,pan:u,fixed:q.kind==='spout'};A.spin=false;cue?.('rub',u,.4);return}
   }
