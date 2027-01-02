@@ -183,3 +183,4 @@
 #turner .paints.mini button{width:52px;min-height:52px}
 #turner .paints.mini button:before{width:40px;max-width:40px}
 #turner .paints.mini small{font-size:13px;color:#673113}
+#turner .viewers{margin:6px 0 0;font-size:13px;line-height:1.35;color:#5a2d12}#turner .viewers b{display:block;font-size:12px;color:#8a4b25}

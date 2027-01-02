@@ -1,5 +1,6 @@
 import {playWidth as W,playHeight as H} from '../dawn/viewport.js'
 import {list,store,hang,current} from './records.js'
+import {makeShow} from './exhibit.js'
 import {kiln} from './oven.js'
 import {addPoint} from './pattern.js'
 import {counts,inks,slip} from './clay.js'
@@ -52,6 +53,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  const prep=makePrep({stand,hand:feel,drops,cue:(k,u)=>cue?.(k,u),say:t=>say(t),buzzOn})
  // stages 2 and 3 (orders, handing over, 엽전) only with ?orders=1; stage 1 is unchanged without it
  const orders=ordersOn()?makeOrders({stand,body,S,base,drops,cue:(k,u)=>cue?.(k,u),buzz:ms=>buzzOn&&buzz(ms),goods:GOODS,handoff:true}):null
+ const show=orders?makeShow():null
  let offering=false,orderLines=0,beforeShop='ready',usesFor='jumak'
  // the room showing a sold pot in use is kept but switched off: the customer's visit shows the sale instead
  const USES=false
@@ -107,7 +109,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let lastShow=null,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -176,6 +178,16 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  // a sold pot has gone with its customer: the next one starts from new clay, still in order mode
  function freshAfterSale(){stored=null;parentID=null;stack.length=redo.length=0;restore({piece:blank(),angle:0});A.stage='prep';A.spin=true;A.goal='order';visitor?.hide()}
+ function viewersLine(){const v=show.upcoming(),left=show.dayLeft();return '<p class="viewers"><b>전시하면 지나갈 사람</b> '+v.map(x=>x.name+'('+x.likes.replace(/를 좋아해요|을 좋아해요|을 봐요|를 봐요/,'')+')').join(' · ')+(left<=0?' · 오늘 장터 엽전은 다 받았어':'')+'</p>'}
+ function showReward(){
+  if(!show||!stored)return
+  const orig=stored.recipe?.from?list().find(w=>w.id===stored.recipe.from)?.piece:null
+  const r=show.visit(stored,orig);lastShow=r
+  if(r.seenBefore){notify?.(r.note);return}
+  const line=r.rows.map(x=>x.name+' '+'★'.repeat(x.stars)+(x.coin&&r.coins?' '+x.coin+'닢':'')).join(' · ')
+  notify?.('장터 손님: '+line+' → 엽전 '+r.coins+'닢 (오늘 '+r.day+'/15닢)'+(r.note?' '+r.note:''))
+  if(r.coins){cue?.('wood',.7);buzzOn&&buzz(20)}
+ }
  function exhibit(){
   if(stored&&orders?.sold(stored.id)){say('이 그릇은 이미 손님께 드렸어. 새 흙으로 빚어 봐.');return}
   if(!stored){
@@ -184,6 +196,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    stored=work;parentID=work.id
   }
   const ok=hang(stored.id)
+  if(ok)showReward()
   drop();layout()
   if(!ok)say(stored.no+'호는 보관했어. 전시 자리는 바꾸지 못했어.')
  }
@@ -201,7 +214,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const act=gone&&USES?btn('visit',gone.who+'에게 가 보기','next','fire'):placed?btn('street','거리에서 보기','next','fire'):btn('hang',stored?'이 작품 전시':'보관하고 전시','next','fire')
   const tag='<em class="fireTag f'+fireOf(A.piece)+'">'+burnt.name+'</em>'
   const given=orders&&stored?orders.gave(stored.id):null
-  return (orders?orderCard():'')+'<div class="advice"><b>'+(given?n+'호 · '+given.who+'께 드림':title)+tag+'</b><span class="say">'+desc+'</span>'+(orders?'':stampRow(A.piece))+browseUI+'</div>'+
+  return (orders?orderCard():'')+'<div class="advice"><b>'+(given?n+'호 · '+given.who+'께 드림':title)+tag+'</b><span class="say">'+desc+'</span>'+(orders?'':stampRow(A.piece))+(show&&!given&&!placed&&!orders.order&&act.includes('data-w="hang"')?viewersLine():'')+browseUI+'</div>'+
    '<div class="kit">'+btn('spin','물레')+(draft?btn('draft','작업대로'):btn('revise',stored?'본떠 빚기':'더 빚기','palm'))+
    (stored&&!draft?btn('fresh','새 흙','reset'):'')+(orders?btn('shop','도구 가게','next'):'')+'</div><div class="lower">'+act+'</div>'
  }
@@ -1008,7 +1021,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
    glaze:()=>gesture([front(.7),front(.35)],500),
    uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,points:()=>orders?orders.points:0,rank:()=>orders?orders.rank:0,title:()=>orders?titleOf(orders.rank):'',purseText:()=>purse.textContent,order:()=>orders?.order?.id||'',
-   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},tools:()=>orders?orders.state.tools.slice():[],
+   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',
    log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
