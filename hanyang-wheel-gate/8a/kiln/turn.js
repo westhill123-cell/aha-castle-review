@@ -206,7 +206,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const o=orders.order,r=orders.result,mode=orders.mode
   const price=k=>'<span class="price">'+coin+k.pay[0]+'~'+k.pay[2]+'닢</span>'
   const starRow=n=>'<span class="starRow" aria-label="별 '+n+'개">'+'★'.repeat(n)+'<span class="e">'+'☆'.repeat(3-n)+'</span></span>'
-  const payNote=k=>'<p class="note">별 1개 '+k.pay[0]+'닢 · 2개 '+k.pay[1]+'닢 · 3개 '+k.pay[2]+'닢. 어떻게 빚어도 받아 줘요. 주문에 가까울수록 별이 늘어요.</p>'
+  const payNote=k=>'<p class="note">별 1개 '+k.pay[0]+'닢 · 2개 '+k.pay[1]+'닢 · 3개 '+k.pay[2]+'닢</p>'
   const asks=(k,done=true)=>'<ul>'+k.lines.map((l,i)=>{const d=done&&orders.lines[i];return '<li class="'+(d?(d.pass?'ok':d.score>=.5?'near':'far'):'')+'">'+(d?d.text:l)+'</li>'}).join('')+'</ul>'
   if(mode==='paid'){
    const t=orders.paidTo,pts=orders.points,before=pts-orders.paidStars-orders.extra,was=titleOf(before),now=titleOf(pts)
@@ -771,7 +771,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    for(let i=1;i<=n;i++)dab(g,point((a+d*i/n)/W,(b+e*i/n)/H))
    g.prev=[u*W,v*H];return
   }
-  if(!g.changed&&Math.hypot(dx,dy)<3)return
+  if(!g.changed&&Math.hypot(dx,dy)<1.5)return
   if(g.kind==='lip')g.kind=Math.abs(dy)>.74*Math.abs(dx)?'height':'side'
   if(g.kind==='turn'){A.angle=angleWrap(g.start.angle+dx/unit*1.28);rotate();g.changed=true;return}
   const before=g.last??[dx,dy];g.force=Math.min(1,(g.force||0)+Math.hypot(dx-before[0],dy-before[1])/(unit*.12));g.last=[dx,dy];g.pan=u
