@@ -15,7 +15,7 @@ export function addPoint(mark,u,v){
  const x=Math.round(wrap(u)*10000), y=Math.round(clamp(v,0,1)*10000)
  const q=mark.xy
  if(q.length&&Math.abs(x-q.at(-2))+Math.abs(y-q.at(-1))<6)return false
- if(mark.tool==='ring'||mark.tool==='petal'||mark.tool==='star'||mark.tool==='band')q.length=0
+ if(['ring','petal','star','band','fish','lotus'].includes(mark.tool))q.length=0
  q.push(x,y)
  return true
 }
@@ -38,6 +38,19 @@ export function stroke(c,p,m,from=0) {
   c.globalAlpha=.18;c.fillStyle='#5a4030'
   for(let k=0;k<18;k++){const yy=y(0)-ry/1.7+((k*7)%11)/11*ry*2/1.7;c.fillRect(0,yy,w,Math.max(1,ry*.05))}
   c.globalAlpha=1
+ }else if(m.tool==='fish'||m.tool==='lotus'){
+  for(const d of [-w,0,w]){
+   c.save();c.translate(q[0]*w/10000+d,y(0));c.scale(rx(0)*3,ry*3);c.beginPath()
+   if(m.tool==='fish'){
+    // a little fish facing left: an oval body and a forked tail
+    c.ellipse(-.15,0,.62,.34,0,0,tau);c.moveTo(.4,0);c.lineTo(.95,-.38);c.lineTo(.85,0);c.lineTo(.95,.38);c.closePath()
+   }else{
+    // a lotus: five pointed petals fanning up from a low cup
+    for(let k=-2;k<=2;k++){const a=-Math.PI/2+k*.42;c.moveTo(0,.35);c.quadraticCurveTo(.5*Math.cos(a-.25),.35+.9*Math.sin(a-.25),.95*Math.cos(a),.35+.95*Math.sin(a));c.quadraticCurveTo(.5*Math.cos(a+.25),.35+.9*Math.sin(a+.25),0,.35)}
+    c.rect(-.45,.32,.9,.12)
+   }
+   c.fill();c.restore()
+  }
  }else if(m.tool==='band'){
   // 인화: twelve small chrysanthemums evenly round the pot at one height
   for(let k=0;k<12;k++){

@@ -30,7 +30,7 @@ const glyph={zoom:'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21
  star:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',
 }
 export const icon=k=>glyph[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>':''
-const STAMPS=['petal','star','band']
+const STAMPS=['petal','star','band','fish','lotus']
 export const btn=(k,text,art=k,css='')=>'<button type="button" data-w="'+k+'" class="'+css+'">'+icon(art)+text+'</button>'
 export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  const css=document.createElement('link');css.rel='stylesheet';css.href='kiln/turn.css';document.head.append(css)
@@ -111,7 +111,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let spunTold=false,lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let spunTold=false,voiceOn=(()=>{try{return localStorage.getItem('han.wheel.voice')==='1'}catch{return false}})(),spoken='',heard='',lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -157,6 +157,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   get('star')?.setAttribute('aria-pressed',String(A.pen==='star'))
   get('ring')?.setAttribute('aria-pressed',String(A.pen==='ring'))
   get('band')?.setAttribute('aria-pressed',String(A.pen==='band'))
+  get('fish')?.setAttribute('aria-pressed',String(A.pen==='fish'))
+  get('lotus')?.setAttribute('aria-pressed',String(A.pen==='lotus'))
  }
  let stored=null,parentID=null,draft=null,first=true
  function view(item){
@@ -407,7 +409,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(A.stage==='paint'){
    const cur=inks[A.ink]||inks[0]
    panel.innerHTML=(paintsMini?'<div class="paints mini"><button type="button" data-w="paintsOpen" style="--pigment:'+(A.pen==='rub'?'#ffffff':cur[1])+'" aria-label="색 고르기 펼치기"></button><small>색</small></div>':'<div class="paints"><button type="button" class="fold" data-w="paintsFold" aria-label="색 고르기 접기">접기</button><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>')+
-   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('tool','ring')?btn('ring','귀얄 붓'):'')+(have('tool','band')?btn('band','국화 띠','petal'):'')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('tool','ring')?btn('ring','귀얄 붓'):'')+(have('tool','band')?btn('band','국화 띠','petal'):'')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+(have('stamp',2)?btn('fish','물고기 도장','petal')+btn('lotus','연꽃 도장','petal'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
    '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
   }
@@ -653,7 +655,24 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(still>4&&t-nudgedAt>8){nudgedAt=t;b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
  }
  document.addEventListener('pointerdown',()=>{still=0},true)
+ // 음성 안내 (원장님 2027-01-02): off by default; the speaker button on the guide card turns it on, and then
+ // each new guide line and each customer's words are read aloud in the phone's own Korean voice
+ const voiceOK=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'
+ function speak(text){
+  if(!voiceOK||!text)return
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/★/g,'').replace(/·/g,', ').trim());u.lang='ko-KR';u.rate=1.02;u.pitch=1.05;speechSynthesis.speak(u);heard=text}catch{}
+ }
+ function voiceTick(){
+  if(!voiceOK||panel.hidden)return
+  const hd=panel.querySelector('.advice > b')
+  if(hd&&!hd.querySelector('.voiceBtn'))hd.insertAdjacentHTML('beforeend','<button type="button" class="voiceBtn" data-w="voice" aria-pressed="'+voiceOn+'" aria-label="'+(voiceOn?'소리 안내 끄기':'소리로 듣기')+'">'+(voiceOn?'🔊':'🔈')+'</button>')
+  if(!voiceOn)return
+  const bub=document.querySelector('.visitBubble'),bt=bub&&!bub.hidden?bub.textContent:''
+  const line=bt&&bt!==spoken?bt:(panel.querySelector('.advice .say')||panel.querySelector('.say'))?.textContent||''
+  if(line&&line!==spoken){spoken=line;speak(line)}
+ }
  function tick(dt,t,c,calm){
+  voiceTick()
   setBig(have('tool','bigwheel'))
   if(hintKey()!==hintStage){hintStage=hintKey();idle=0;still=0;if(hintOn){feel.hide();hintOn=false}}
   nudge(dt,t)
@@ -898,6 +917,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  panel.onclick=e=>{
   const k=e.target.closest('button')?.dataset.w
+  if(k==='voice'){voiceOn=!voiceOn;try{localStorage.setItem('han.wheel.voice',voiceOn?'1':'0')}catch{};for(const b of panel.querySelectorAll('.voiceBtn'))b.remove();spoken='';if(!voiceOn&&voiceOK)speechSynthesis.cancel();voiceTick();return}
   if(!k||grab||parade)return
   cue?.('tint',.5,.2)
   if(k==='dexClose'){A.dexOpen=false;layout();return}
@@ -1001,6 +1021,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // 국화 도장 띠 (도공 6닢): one press stamps twelve little chrysanthemums all round at that height (인화)
    A.pen=A.pen==='band'?'brush':'band';tools();say(A.pen==='band'?'그릇의 한 높이를 누르면 작은 국화가 한 바퀴 촘촘히 찍혀. 이걸 인화라고 해.':'다시 붓으로 그려 봐.');return
   }
+  if(k==='fish'||k==='lotus'){
+   // 물고기·연꽃 도장 (명장 8닢): 분청사기에 자주 나오는 무늬, 한 번 누르면 하나
+   A.pen=A.pen===k?'brush':k;tools();say(A.pen===k?'그릇을 누르면 '+(k==='fish'?'물고기':'연꽃')+'가 하나 찍혀. 분청사기에 자주 나오는 무늬야.':'다시 붓으로 그려 봐.');return
+  }
   if(k==='petal'||k==='star'){
    // 꽃·별 도장 (2027-01-02, 가게 5닢): each touch stamps one flower or star in the chosen ink
    A.pen=A.pen===k?'brush':k;tools();say(A.pen===k?'그릇을 누르면 '+(k==='petal'?'꽃':'별')+'이 하나 찍혀. 색을 바꿔 찍어도 돼.':'다시 붓으로 그려 봐.');return
@@ -1070,7 +1094,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
    glaze:()=>gesture([front(.7),front(.35)],500),holdBrush:(ms=2000,t=.5)=>gesture([front(t),front(t)],ms),
    uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,points:()=>orders?orders.points:0,rank:()=>orders?orders.rank:0,title:()=>orders?titleOf(orders.rank):'',purseText:()=>purse.textContent,order:()=>orders?.order?.id||'',
-   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
+   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,voice:()=>voiceOn,heard:()=>heard,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',
    log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,

@@ -71,7 +71,7 @@ export function clean(p){
   !Array.isArray(p.marks)||p.marks.length>240||p.fire!==undefined&&![0,1,2].includes(p.fire))return null
  let total=0
  for(const m of p.marks){
-  if(!m||!['brush','ring','rub','petal','fill','star','band'].includes(m.tool)||!Number.isInteger(m.ink)||!inks[m.ink]||
+  if(!m||!['brush','ring','rub','petal','fill','star','band','fish','lotus'].includes(m.tool)||!Number.isInteger(m.ink)||!inks[m.ink]||
      ![.026,.057,.102,.15].includes(m.size)||!Array.isArray(m.xy)||!m.xy.length||m.xy.length%2||
      (total+=m.xy.length)>20000||m.xy.some(x=>!Number.isInteger(x)||x<0||x>10000))return null
  }
