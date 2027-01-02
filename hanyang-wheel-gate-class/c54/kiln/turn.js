@@ -111,7 +111,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let spunTold=false,lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let spunTold=false,voiceOn=(()=>{try{return localStorage.getItem('han.wheel.voice')==='1'}catch{return false}})(),spoken='',heard='',lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -191,7 +191,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const orig=stored.recipe?.from?list().find(w=>w.id===stored.recipe.from)?.piece:null
   const r=show.visit(stored,orig);lastShow=r
   if(r.seenBefore){notify?.(r.note);return}
-  if(!calmNow&&visitor&&A.open){parade={r,i:0,phase:'want'};showPurse();layout();say('장터 손님들이 '+stored.no+'호를 보러 와. 한 사람씩 별을 줄 거야.');return true}
+  if(!calmNow&&visitor&&A.open){parade={r,i:0,phase:'want'};showPurse();layout();say('지나가던 장터 사람들이 '+stored.no+'호를 보러 들렀어. 한 사람씩 별을 줄 거야.');return true}
   showSummary(r)
  }
  function showSummary(r){
@@ -202,10 +202,13 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  // 전시 장면: 행인 셋이 차례로 그릇 앞에 와서 멈추고, 별과 한마디를 남기고 떠난다 (한 명 약 2.5초)
  function paradeTick(dt,t,c){
   const P=parade,row=P.r.rows[P.i]
-  visitor.quiet(false);visitor.room(false);panel.classList.remove('giving')
+  // 지나가다 들른 행인 (원장님 2027-01-02): comes in at the shop door, stands back a little to look at the pot,
+  // nods, leaves a star and a word, and goes on down the street
+  visitor.quiet(false);visitor.room(true);panel.classList.remove('giving')
   if(row){
    visitor.want({id:'view-'+row.id})
-   if(P.phase==='want'&&visitor.here){const coin=P.r.coins&&row.coin?' '+row.coin+'닢':'';visitor.happy(row.say+coin,row.stars);P.phase='happy';if(coin){cue?.('wood',.5);buzzOn&&buzz(12)}}
+   if(P.phase==='want'&&P.door!==P.i&&visitor.busy){P.door=P.i;cue?.('wood',.15);cue?.('tint',.2,.5)}
+   if(P.phase==='want'&&visitor.here){const coin=P.r.coins&&row.coin?' '+row.coin+'닢':'';visitor.happy(row.name+': '+row.say+coin,row.stars);P.phase='happy';cue?.('tint',.5,.35);if(coin){cue?.('wood',.5);buzzOn&&buzz(12)}}
    else if(P.phase==='happy'&&!visitor.who){P.i++;P.phase='want'}
   }else{
    parade=null;visitor.want(null);showSummary(P.r);showPurse();drop();layout();return
@@ -650,7 +653,24 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(still>4&&t-nudgedAt>8){nudgedAt=t;b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
  }
  document.addEventListener('pointerdown',()=>{still=0},true)
+ // 음성 안내 (원장님 2027-01-02): off by default; the speaker button on the guide card turns it on, and then
+ // each new guide line and each customer's words are read aloud in the phone's own Korean voice
+ const voiceOK=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'
+ function speak(text){
+  if(!voiceOK||!text)return
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/★/g,'').replace(/·/g,', ').trim());u.lang='ko-KR';u.rate=1.02;u.pitch=1.05;speechSynthesis.speak(u);heard=text}catch{}
+ }
+ function voiceTick(){
+  if(!voiceOK||panel.hidden)return
+  const hd=panel.querySelector('.advice > b')
+  if(hd&&!hd.querySelector('.voiceBtn'))hd.insertAdjacentHTML('beforeend','<button type="button" class="voiceBtn" data-w="voice" aria-pressed="'+voiceOn+'" aria-label="'+(voiceOn?'소리 안내 끄기':'소리로 듣기')+'">'+(voiceOn?'🔊':'🔈')+'</button>')
+  if(!voiceOn)return
+  const bub=document.querySelector('.visitBubble'),bt=bub&&!bub.hidden?bub.textContent:''
+  const line=bt&&bt!==spoken?bt:(panel.querySelector('.advice .say')||panel.querySelector('.say'))?.textContent||''
+  if(line&&line!==spoken){spoken=line;speak(line)}
+ }
  function tick(dt,t,c,calm){
+  voiceTick()
   setBig(have('tool','bigwheel'))
   if(hintKey()!==hintStage){hintStage=hintKey();idle=0;still=0;if(hintOn){feel.hide();hintOn=false}}
   nudge(dt,t)
@@ -895,6 +915,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  panel.onclick=e=>{
   const k=e.target.closest('button')?.dataset.w
+  if(k==='voice'){voiceOn=!voiceOn;try{localStorage.setItem('han.wheel.voice',voiceOn?'1':'0')}catch{};for(const b of panel.querySelectorAll('.voiceBtn'))b.remove();spoken='';if(!voiceOn&&voiceOK)speechSynthesis.cancel();voiceTick();return}
   if(!k||grab||parade)return
   cue?.('tint',.5,.2)
   if(k==='dexClose'){A.dexOpen=false;layout();return}
@@ -1067,7 +1088,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
    glaze:()=>gesture([front(.7),front(.35)],500),holdBrush:(ms=2000,t=.5)=>gesture([front(t),front(t)],ms),
    uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,points:()=>orders?orders.points:0,rank:()=>orders?orders.rank:0,title:()=>orders?titleOf(orders.rank):'',purseText:()=>purse.textContent,order:()=>orders?.order?.id||'',
-   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
+   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,voice:()=>voiceOn,heard:()=>heard,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',
    log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
