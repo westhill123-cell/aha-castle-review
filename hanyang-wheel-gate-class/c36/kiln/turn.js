@@ -4,7 +4,7 @@ import {kiln} from './oven.js'
 import {addPoint} from './pattern.js'
 import {counts,inks,slip} from './clay.js'
 import {simpleStand} from '../shops.js'
-import {blank,push,clamp,radius,copy,smooth,HMIN,HMAX,angleWrap,bounds,N,fireOf,tau} from './clay.js'
+import {blank,push,clamp,radius,copy,smooth,HMIN,HMAX,angleWrap,bounds,N,fireOf,strokesOf,tau} from './clay.js'
 import {makeDrops,buzz} from './feel.js'
 import {makeSticker} from './sticker.js'
 import {makePrep} from './prep.js'
@@ -104,7 +104,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -183,7 +183,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(!ok)say(stored.no+'호는 보관했어. 전시 자리는 바꾸지 못했어.')
  }
  // 솜씨 도장 (수업판, 원장님 2027-01-02): 완성 1개, 좋은 때 장작 2번 이상 1개, 붓질 5번 이상 1개. 엽전과 무관
- function stampsOf(p){const g=p.goodLogs||0,m=p.marks?.length||0;return {n:1+(g>=2?1:0)+(m>=5?1:0),g,m}}
+ function stampsOf(p){const g=p.goodLogs||0,m=strokesOf(p);return {n:1+(g>=2?1:0)+(m>=5?1:0),g,m}}
  function stampRow(p){const s=stampsOf(p);return '<p class="stamps"><b>솜씨 도장</b> '+[0,1,2].map(i=>'<i class="'+(i<s.n?'on':'')+'"></i>').join('')+'<small>완성 · 좋은 장작 '+Math.min(s.g,2)+'/2 · 붓질 '+Math.min(s.m,5)+'/5</small></p>'}
  function cabinet(){
   const works=list(),n=stored?.no,placed=!!stored&&current()?.id===stored.id
@@ -359,8 +359,9 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   ui.dataset.step=A.stage==='shape'?'shape':'stamp'
   ink.u.painted.value=A.stage==='shape'&&!A.piece.marks.length?0:1
   if(A.stage==='paint'){
-   panel.innerHTML='<div class="paints"><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>'+
-   '<div class="kit">'+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+   const cur=inks[A.ink]||inks[0]
+   panel.innerHTML=(paintsMini?'<div class="paints mini"><button type="button" data-w="paintsOpen" style="--pigment:'+(A.pen==='rub'?'#ffffff':cur[1])+'" aria-label="색 고르기 펼치기"></button><small>색</small></div>':'<div class="paints"><button type="button" class="fold" data-w="paintsFold" aria-label="색 고르기 접기">접기</button><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>')+
+   '<div class="kit">'+btn('fill','전체 칠하기','base')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
    '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
   }
@@ -918,6 +919,19 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    say(slip[id][0]+' 바탕 위에 선을 그어 봐.');return
   }
   if(k==='zoom'){zoom=zoom>1?1:1.7;layout();return}
+  if(k==='paintsFold'||k==='paintsOpen'){paintsMini=k==='paintsFold';layout();return}
+  if(k==='fill'){
+   // 전체 칠하기 (2027-01-02): the chosen ink covers the whole pot; pressing again only changes the colour
+   const last=A.piece.marks.at(-1)
+   if(last?.tool==='fill'&&last.ink===A.ink){say('벌써 이 색으로 다 칠했어. 다른 색을 골라 봐.');return}
+   if(A.piece.marks.length>=240){say('붓자국이 가득 찼어. 되돌리거나 구워 보자.');return}
+   keep(snapshot())
+   if(last?.tool==='fill')last.ink=A.ink
+   else A.piece.marks.push({tool:'fill',ink:A.ink,size:.057,xy:[5000,5000]})
+   A.pen='brush';ink.u.painted.value=1;ink.redraw(A.piece);tools();kick(.02);cue?.('water',.5);navigator.vibrate?.(12)
+   {const nm=inks[A.ink]?.[0]||'고른 색',j=(nm.charCodeAt(nm.length-1)-0xAC00)%28;say('그릇 전체를 '+nm+(j===0||j===8?'로':'으로')+' 칠했어. 붓으로 무늬를 더 그려 봐.')}
+   return
+  }
   if(k==='rub'){A.pen=A.pen==='rub'?'brush':'rub';tools();say(A.pen==='rub'?'지울 곳을 문질러 봐.':'다시 붓으로 그려 봐.');return}
   if(k==='old'){classic();return}
   // a press of 물레 turns it even when the device asks for less motion: the child chose it

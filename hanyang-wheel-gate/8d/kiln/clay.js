@@ -53,6 +53,8 @@ export function push(original,t,by,spread){
 }
 export const counts=p=>p.marks.reduce((n,m)=>n+m.xy.length/2,0)
 // fire: the kiln heat the child chose (0 gentle, 1 clear, 2 strong). Older works have none and read as 1.
+// 붓질 수(솜씨): 전체 칠하기는 몇 번 눌러도 1번으로만 셈 (2027-01-02)
+export const strokesOf=p=>{const m=p?.marks||[];return m.filter(x=>x.tool!=='fill').length+(m.some(x=>x.tool==='fill')?1:0)}
 export const fireOf=p=>[0,1,2].includes(p?.fire)?p.fire:1
 // temp: where the kiln needle stopped (orders only use it for the fire 덤); older works have none
 export function copy(p){const c={height:p.height,r:p.r.slice(),slip:p.slip,line:finite(p.line,.015,.93)?p.line:.18,marks:p.marks.slice(),fire:fireOf(p)};if(finite(p.temp,0,1.5))c.temp=p.temp;if(Number.isInteger(p.goodLogs)&&p.goodLogs>=0&&p.goodLogs<50)c.goodLogs=p.goodLogs;return c}
@@ -62,7 +64,7 @@ export function clean(p){
   !Array.isArray(p.marks)||p.marks.length>240||p.fire!==undefined&&![0,1,2].includes(p.fire))return null
  let total=0
  for(const m of p.marks){
-  if(!m||!['brush','ring','rub','petal'].includes(m.tool)||!Number.isInteger(m.ink)||!inks[m.ink]||
+  if(!m||!['brush','ring','rub','petal','fill'].includes(m.tool)||!Number.isInteger(m.ink)||!inks[m.ink]||
      ![.026,.057,.102,.15].includes(m.size)||!Array.isArray(m.xy)||!m.xy.length||m.xy.length%2||
      (total+=m.xy.length)>20000||m.xy.some(x=>!Number.isInteger(x)||x<0||x>10000))return null
  }
