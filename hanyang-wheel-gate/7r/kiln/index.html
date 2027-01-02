@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>나만의 도자기 공방 · 한양 장터</title>
+<meta name="theme-color" content="#193e37">
+<link rel="icon" href="data:,">
+<link rel="preload" href="/00_Director/fonts/Pilot.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/pot/studio.webp" as="image">
+<link rel="modulepreload" href="/lib/three.module.js">
+<link rel="stylesheet" href="/pot/studio.css"><link rel="stylesheet" href="/pot/fit.css">
+</head>
+<body>
+<main id="room" data-stage="shape">
+ <div class="setting" aria-hidden="true"></div>
+ <div id="hearth" aria-hidden="true"></div>
+ <canvas id="bench" aria-label="물레 위 내 그릇. 그릇을 밀어 둘레를 바꾸고 입구를 위아래로 당겨요. 물레판을 옆으로 밀면 그릇이 돌아요." tabindex="0"></canvas>
+ <div class="guide" id="guide" hidden>
+  <button id="high" aria-label="높이 조절. 위아래로 끌거나 위아래 방향키" data-icon="upDown"><span>높이</span></button>
+  <button id="wide" aria-label="폭 조절. 좌우로 끌거나 좌우 방향키" data-icon="side"><span>폭</span></button>
+ </div>
+ <div id="dot" hidden></div>
+ <div id="safe" hidden>
+  <header>
+   <div id="topLeft"><a id="leave" class="wood" href="/stroll.html?view=jar" data-icon="shop">장터</a>
+    <button class="round dark" id="how" data-icon="info" aria-label="놀이 방법"></button>
+   </div>
+   <nav id="steps" aria-label="만드는 순서" class="dark">
+    <button data-go="shape" data-icon="shape">빚기</button>
+    <i data-icon="next"></i>
+    <button data-go="paint" data-icon="brush">꾸미기</button>
+    <i data-icon="next"></i>
+    <button data-go="kiln" data-icon="fire">굽기</button>
+   </nav>
+   <div id="topRight">
+    <button id="sound" aria-label="소리 켜기" class="round dark" data-icon="mute" aria-pressed="false"></button>
+    <button id="shelf" class="wood" data-icon="shelf">내 선반 <b id="count">0</b></button>
+   </div>
+  </header>
+  <aside id="sculpt" class="rail dark" aria-label="흙 빚기 도구">
+   <button data-tool="fine" data-icon="finger" aria-pressed="true">손끝</button>
+   <button data-tool="palm" data-icon="palm" aria-pressed="false">손바닥</button>
+   <button id="smooth" data-icon="smooth">다듬기</button>
+  </aside>
+  <aside id="paint" class="rail dark" aria-label="꾸미기 도구" hidden>
+   <button data-pen="base" data-icon="base">바탕색</button>
+   <button data-pen="brush" data-icon="brush" aria-pressed="true">붓</button>
+   <button data-pen="petal" data-icon="flower">꽃도장</button>
+   <button data-pen="ring" data-icon="ring">띠</button>
+   <button data-pen="rub" data-icon="rub">지우개</button>
+  </aside>
+  <div class="dark" id="colors" hidden>
+   <strong id="hue">쪽빛</strong>
+   <div id="chips" role="group" aria-label="물감"></div>
+   <div id="widths" role="group" aria-label="붓 굵기">
+    <button data-tip="0" aria-label="가는 붓"><i></i></button>
+    <button data-tip="1" aria-pressed="true" aria-label="보통 붓"><i></i></button>
+    <button data-tip="2" aria-label="굵은 붓"><i></i></button>
+   </div>
+  </div>
+  <div id="topnote" hidden role="status"></div>
+  <div id="turners" class="rail dark">
+   <button id="spin" data-icon="pause" aria-pressed="true">물레 멈춤</button>
+   <button id="flip" data-icon="turn">반 바퀴</button>
+  </div>
+  <div id="doneTools" class="rail dark" hidden>
+   <button id="tilt" data-icon="eye">위에서</button>
+   <button id="copy" data-icon="copy">본뜨기</button>
+   <button id="another" data-icon="plus">새 작품</button>
+  </div>
+  <footer>
+   <div id="history" class="strip dark">
+    <button id="undo" data-icon="undo" aria-label="실행 취소" disabled><span>되돌리기</span></button>
+    <button id="redo" data-icon="redo" aria-label="다시 실행" disabled><span>다시</span></button>
+    <button id="reset" data-icon="reset" aria-label="처음 흙으로 초기화"><span>초기화</span></button>
+   </div>
+   <button id="resume" class="dark" data-icon="back" hidden>작업대로</button>
+   <div id="message"><span id="hint" aria-live="polite">흙을 옆으로 밀어 보세요.</span></div>
+   <button id="next" class="gold"><span>꾸미기</span><i data-icon="arrow"></i></button>
+  </footer>
+ </div>
+ <section id="firing" hidden aria-label="가마에서 굽기">
+  <div id="flames" aria-hidden="true"></div>
+  <div class="fireText"><b id="phase" aria-live="polite"></b><div><i id="pass"></i></div><small>오랜 시간을 짧게 보여 줘요.</small></div>
+  <button id="skip" class="dark">바로 완성</button>
+ </section>
+ <div id="toast" role="status" hidden></div>
+ <section id="loading" class="dark" role="status">
+  <strong>나만의 도자기 공방</strong>
+  <p id="startup">물레에 흙을 올리고 있어요.</p>
+  <button id="retry" class="gold" hidden>다시 열기</button>
+ </section>
+ <dialog id="panel" aria-labelledby="panelTitle">
+  <div class="panelHeading"><h2 id="panelTitle"></h2><button id="dismiss" data-icon="close" aria-label="닫기"></button></div>
+  <div id="inside"></div>
+ </dialog>
+</main>
+<script type="module" src="/pot/start.js"></script>
+</body>
+</html>

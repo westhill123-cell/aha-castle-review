@@ -1,0 +1,74 @@
+// Surface ink uses angle (u) and wheel height (v), so a design follows later edits.
+import {clamp,wrap,tau,radius,inks,slip} from './clay.js'
+function drawFlower(c,w,h,color){
+ c.save();c.scale(w,h)
+ c.fillStyle=color
+ for(let k=0;k<6;k++){
+  c.rotate(tau/6)
+  c.beginPath();c.ellipse(0,-.64,.245,.405,0,0,tau);c.fill()
+ }
+ c.fillStyle=color==='#f7b625'?'#733620':'#ffcc55'
+ c.beginPath();c.arc(0,0,.255,0,tau);c.fill()
+ c.restore()
+}
+export function addPoint(mark,u,v){
+ const x=Math.round(wrap(u)*10000), y=Math.round(clamp(v,0,1)*10000)
+ const q=mark.xy
+ if(q.length&&Math.abs(x-q.at(-2))+Math.abs(y-q.at(-1))<6)return false
+ if(mark.tool==='ring'||mark.tool==='petal')q.length=0
+ q.push(x,y)
+ return true
+}
+export function stroke(c,p,m,from=0) {
+ if(!m.xy.length)return
+ const w=c.canvas.width,h=c.canvas.height,q=m.xy
+ const hue=inks[m.ink][1]
+ const rn=m.size*(m.tool==='rub'?1.32:1)
+ const y=i=>h*(1-q[i+1]/10000)
+ const rx=i=>rn*w/(tau*radius(p.r,q[i+1]/10000))
+ const ry=rn*h/p.height
+ c.save()
+ c.fillStyle=hue;c.strokeStyle=hue
+ if(m.tool==='rub')c.globalCompositeOperation='destination-out'
+ if(m.tool==='ring'){
+  c.fillRect(0,y(0)-ry/1.7,w,ry*2/1.7)
+ }else if(m.tool==='petal'){
+  for(const d of [-w,0,w]){
+   c.save();c.translate(q[0]*w/10000+d,y(0))
+   drawFlower(c,rx(0)*3,ry*3,hue);c.restore()
+  }
+ }else{
+  c.lineCap='round';c.lineJoin='round'
+  for(let i=from;i<q.length;i+=2){
+   const right=q[i]*w/10000,top=y(i)
+   let left=i?q[i-2]*w/10000:right,bot=i?y(i-2):top
+   if(right-left>w*.5)left+=w
+   if(left-right>w*.5)left-=w
+   const rw=rx(i)
+   for(let k=-1;k<=1;k++){
+    const off=w*k
+    if(Math.max(left,right)+off+rw<0||Math.min(left,right)+off-rw>w)continue
+    c.save();c.translate(right+off,top);c.scale(rw,ry)
+    c.beginPath()
+    if(i&&(Math.abs(left-right)+Math.abs(bot-top)>.001)){
+     c.lineWidth=2;c.moveTo((left-right)/rw,(bot-top)/ry);c.lineTo(0,0);c.stroke()
+    }else{c.arc(0,0,1,0,tau);c.fill()}
+    c.restore()
+   }
+  }
+ }
+ c.restore()
+}
+export function surface(width=1024){
+ const cv=document.createElement('canvas');cv.width=width;cv.height=width/2
+ return cv.getContext('2d')
+}
+export function repaint(c,p){
+ c.clearRect(0,0,c.canvas.width,c.canvas.height)
+ for(const m of p.marks)stroke(c,p,m)
+}
+export function poster(c,p){
+ repaint(c,p)
+ c.save();c.globalCompositeOperation='destination-over';c.fillStyle=slip[p.slip][1]
+ c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore()
+}
