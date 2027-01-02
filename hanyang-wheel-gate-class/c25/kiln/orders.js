@@ -117,12 +117,13 @@ export const BONUS_NOTE='덤(별 2개부터): 좋은 때 장작 2번 1닢, 불 �
 export const TITLES=[[0,'도제'],[4,'도공'],[10,'명장']]
 // 그릇 도감: the kinds of Joseon pot a child can make on this wheel; each fills the first time one is made
 export const DEX=[
- {id:'bowl',name:'사발',hint:'낮고 입이 넓게'},
- {id:'jar',name:'항아리',hint:'배가 불룩, 입은 알맞게'},
- {id:'bottle',name:'병',hint:'키 크고 입은 좁게'},
- {id:'moon',name:'달항아리',hint:'보름달처럼 둥글게'},
- {id:'maebyeong',name:'매병',hint:'어깨는 넓고 아래는 날씬, 입은 작게'},
- {id:'onggi',name:'옹기',hint:'아주 크게, 물 네 사발 넘게'}
+ // story: one line a 7~13 year old can read, the first time the kind is made (well-known facts only)
+ {id:'bowl',name:'사발',hint:'낮고 입이 넓게',story:'사발은 밥이나 국을 담아 먹던 그릇이야. 조선 사람들 밥상에 늘 있었어.'},
+ {id:'jar',name:'항아리',hint:'배가 불룩, 입은 알맞게',story:'항아리는 물, 곡식, 장을 담아 두던 그릇이야. 배가 불룩해서 많이 담겨.'},
+ {id:'bottle',name:'병',hint:'키 크고 입은 좁게',story:'병은 입이 좁아서 술이나 기름이 잘 날아가지 않고, 조금씩 따르기 좋아.'},
+ {id:'moon',name:'달항아리',hint:'보름달처럼 둥글게',story:'달항아리는 보름달처럼 둥근 조선의 흰 백자야. 너무 커서 위아래를 따로 빚어 이어 붙였어.'},
+ {id:'maebyeong',name:'매병',hint:'어깨는 넓고 아래는 날씬, 입은 작게',story:'매병은 어깨가 넓고 입이 작은 병이야. 고려 때부터 술이나 꿀을 담았어.'},
+ {id:'onggi',name:'옹기',hint:'아주 크게, 물 네 사발 넘게',story:'옹기는 아주 작은 숨구멍이 있어 "숨 쉬는 그릇"이라고 불러. 그래서 김치와 장이 잘 익어.'}
 ]
 // which kinds this pot counts as (a pot can fill more than one: a big jar is also an 옹기)
 export function kindsOf(piece){
@@ -233,7 +234,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
  function lineOf(s){
   const ok=s.pass,near=s.score>=.5
   switch(s.k){
-   case 'shape':{const n=SHAPES[s.n].name;return ok?'주문한 '+n+' 모양이야!':near?n+' 모양에 가까워. 조금만 더 닮게 하면 별이 늘어.':n+' 모양과는 꽤 달라. 그래도 손님이 받아 줘.'}
+   case 'shape':{const n=SHAPES[s.n].name;return ok?'주문한 '+n+' 모양이야!':near?n+' 모양에 가까워. 조금만 더 닮게 하면 별이 늘어.':n+' 모양이 아니야. 손님이 다시 만들어 달래.'}
    case 'cap':return ok?'물 '+NUM[s.n]+' 사발이 넉넉히 담겼어.':near?'물이 거의 다 담겼어. 조금만 더 크면 꼭 맞아.':'물을 붓자 넘쳤어. 더 크면 별이 늘어.'
    case 'narrow':return ok?'마개가 입에 꼭 맞아.':near?'마개가 입에 살짝 걸쳐. 입을 조금만 더 좁히면 꼭 맞아.':'마개가 쏙 빠져. 입이 좁으면 별이 늘어.'
    case 'wide':return ok?'국자가 쑥 들어가.':near?'국자가 빠듯하게 들어가. 입을 조금만 더 넓히면 꼭 맞아.':'국자가 입에 걸려. 입이 넓으면 별이 늘어.'
@@ -262,9 +263,13 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   dex(){return {...st.dex}},
   fillDex(piece,workId){const got=kindsOf(piece).filter(k=>!st.dex[k]);for(const k of got)st.dex[k]=workId||true;if(got.length)save(st);return got},
   drop(){st.active=null;save(st);R.result=null;R.mode='idle';hideRig()},
+  // 다시 만들기: the order stays, the check is cleared; the clay goes back to the wheel
+  remake(){R.result=null;R.mode='idle';R.give=null;hideRig();body.position.z=0},
   // start the check on the pot now on the wheel
-  check(piece){
-   const o=api.order;if(!o)return false
+  // a pot that was already handed to a customer cannot be sold again
+  sold(workId){return !!workId&&Object.values(st.done).some(d=>d.work===workId)},
+  check(piece,workId){
+   const o=api.order;if(!o||api.sold(workId))return false
    R.piece=piece;R.m=metrics(piece);R.steps=plan(piece,o);R.i=0;R.t=0;R.spill=0;R.result=null;R.mode='check';R.lines=[];R.bonus=null
    group.visible=true;return true
   },
@@ -273,7 +278,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   giveMove(dz){if(!R.give)return;R.give.z=clamp(dz,0,.8);body.position.z=R.give.z},
   giveEnd(workId,cancel=false){
    if(!R.give)return null
-   const far=!cancel&&workId&&R.give.z>.55;R.give=null
+   const far=!cancel&&workId&&!api.sold(workId)&&R.give.z>.55;R.give=null
    if(!far){body.position.z=0;return 'back'}
    const o=api.order
    const extra=(R.bonus||[]).filter(b=>b.ok).length,stars=R.result?.stars||1,total=o.pay[stars-1]+extra
@@ -287,7 +292,12 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   reset(){R.mode='idle';R.result=null;R.give=null;hideRig();body.position.z=0;body.visible=true},
   tick(dt,calm){
    if(R.mode==='check'){
-    const s=R.steps[R.i];if(!s){const stars=starsOf(R.steps.map(x=>x.score));R.bonus=stars>=2?bonusOf(R.piece,api.order,id=>st.tools.includes(id),goods):[];R.mode='give';R.result={pass:true,stars,all:stars===3,lines:R.lines.slice()};hideRig();return 'done'}
+    const s=R.steps[R.i];if(!s){
+     // a pot of another shape altogether (a bowl for a bottle order) is not taken: the customer asks for
+     // it to be made again. Otherwise the child chooses: hand it over (fewer stars) or make it again.
+     const stars=starsOf(R.steps.map(x=>x.score)),refuse=R.steps.some(x=>x.k==='shape'&&x.score<.5)
+     R.bonus=!refuse&&stars>=2?bonusOf(R.piece,api.order,id=>st.tools.includes(id),goods):[]
+     R.mode=refuse?'idle':'give';R.result={pass:!refuse,refuse,stars,all:stars===3,lines:R.lines.slice()};hideRig();return 'done'}
     R.t+=dt;const p=R.piece,m=R.m,top=base+S*(foot+p.height),rimR=S*radius(p.r,1)
     for(const x of parts)x.visible=false
     if(s.k==='cap'){

@@ -66,7 +66,8 @@ export function makeVisitor({stand,host}){
    arm.fore.rotation.set(-.55*S.reach,0,-arm.side*.25*S.reach)
   })
   // a cheer (3 stars): the arms go up over the head while the pot is held high
-  if(S.cheer>0)arms.forEach(arm=>{arm.arm.rotation.x+=-1.5*S.cheer;arm.arm.rotation.z+=arm.side*.35*S.cheer})
+  // with the pot in the hands the arms stay under it (the whole figure hops instead); empty hands go up
+  if(S.cheer>0&&!S.carry)arms.forEach(arm=>{arm.arm.rotation.x+=-1.5*S.cheer;arm.arm.rotation.z+=arm.side*.35*S.cheer})
   body.rotation.x=.38*S.bow*(S.stars===1?.45:S.stars===3?.6:1)
   head.rotation.x=.18*S.bow-.08*S.reach
  }
@@ -103,7 +104,7 @@ export function makeVisitor({stand,host}){
    return stand.worldToLocal(out.copy(a).add(b).multiplyScalar(.5))
   },
   receive(){if(S.mode!=='gone'){S.mode='receive';S.t=0;S.carry=true}},
-  // 손님 반응 by stars: 3 = a little hop with both arms up, 2 = a deep bow, 1 = a small nod
+  // 손님 반응 by stars: 3 = a little hop holding the pot up (arms up only with empty hands), 2 = a deep bow, 1 = a small nod
   happy(t,stars=2){S.mode='happy';S.t=0;S.text='★'.repeat(stars)+' '+t;S.stars=stars},
   leaveNow(){if(S.mode!=='gone'&&S.mode!=='leave'){S.mode='leave';S.t=0}},
   hide(){root.visible=false;bubble.hidden=true;S.mode='gone';S.id=null;S.carry=false},
@@ -137,7 +138,7 @@ export function makeVisitor({stand,host}){
     // bottom centre of the bubble (it is drawn above and centred on this point)
     // clear of the face: the head's size on screen sets the gap, and the bubble's bottom sits above the eyes
     folk.head.getWorldPosition(b);b.y+=.22*SIZE;const top2=b.project(cam),r=Math.max(18,Math.abs((1-top2.y)/2*box.height-(1-w.y)/2*box.height))
-    let bx=x-bw/2-Math.max(30,r*1.25),by=y-r*.35
+    let bx=x-bw/2-Math.max(42,r*1.55),by=y-r*.35
     bx=Math.max(box.left+bw/2+8,Math.min(box.right-bw/2-8,bx))
     by=Math.max(box.top+top+bh,Math.min(box.bottom-120,by))
     bubble.style.left=bx.toFixed(0)+'px';bubble.style.top=by.toFixed(0)+'px'
