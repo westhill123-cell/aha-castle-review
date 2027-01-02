@@ -211,7 +211,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(!drying)return
   const p=copy(drying.piece);p.fire=A.piece.fire;p.goodLogs=A.piece.goodLogs;p.temp=A.piece.temp
   const w=store(p,drying.angle,null);drying=null;try{localStorage.removeItem('han.wheel.market.v1.drying')}catch{}
-  if(w){dried=w.no;notify?.('말려 둔 그릇도 같은 불에 구워져 선반에 놓였어: '+w.no+'호')}
+  if(w){dried=w.no;notify?.('말려 둔 그릇도 구워졌어. 선반 '+w.no+'호')}
  }
  function startSelling(r){
   showSummary(r);if(!stored){drop();layout();return}
@@ -898,7 +898,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    grab.prev=[px,py];grab.count=counts(p)
    // 물레 띠 (원장님 2027-01-02): if the wheel is turning, it keeps turning under the still brush and draws a line round the pot
    grab.spinning=!!A.spin&&A.stage==='paint'&&A.pen==='brush'
-   if(grab.spinning&&!spunTold){spunTold=true;say('물레가 도니까 붓을 대고 있으면 한 바퀴 띠가 그려져. 위아래로 움직이면 나선이 돼!')}
+   if(grab.spinning&&!spunTold){spunTold=true;say('물레가 돌면 붓만 대도 띠가 그려져! 위아래로 움직이면 나선이야.')}
    if(!grab.spinning)A.spin=false;dab(grab,hit)
   }else if(kind!=='turn')guide(h)
  }
@@ -1076,10 +1076,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // and both go into the kiln together, side by side in the same fire
    drying={piece:copy(A.piece),angle:A.angle};try{localStorage.setItem('han.wheel.market.v1.drying',JSON.stringify(drying))}catch{}
    stored=null;parentID=null;stack.length=redo.length=0;restore({piece:blank(),angle:0});A.stage='prep';A.spin=true;prep.reset?.();layout()
-   say('유약 바른 그릇을 말려 두었어. 하나 더 빚어서 같이 구워 봐!');cue?.('wood',.4);return
+   say('그릇을 말려 두었어. 하나 더 빚어 같이 구워 봐!');cue?.('wood',.4);return
   }
   // the coil parts live behind one button, so the phone's button column stays short (at most 7)
-  if(k==='coil'&&have('tool','coil')&&A.stage==='shape'){partsOpen=true;A.spin=false;say('붙일 것을 골라 봐. 붙인 뒤 잡고 위아래로 끌면 자리가 바뀌어.');layout();return}
+  if(k==='coil'&&have('tool','coil')&&A.stage==='shape'){partsOpen=true;A.spin=false;say('붙일 것을 골라 봐. 붙인 건 끌어서 옮겨.');layout();return}
   if(k==='coilDone'){partsOpen=false;say(A.piece.parts?.length?'다 붙였어! 그림을 그리거나 더 빚어 봐.':'다음에 붙여도 돼.');layout();return}
   if((k==='loop'||k==='spout'||k==='ear')&&have('tool','coil')&&A.stage==='shape'){
    // 흙가래 붙이기 (명장 12닢): a rolled coil becomes a ring handle on the right side, a pouring lip on the rim at
@@ -1093,7 +1093,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    const s0=START[k],a=(((-body.rotation.y/tau)+s0.turn)%1+1)%1
    A.piece.parts=[...list2,{kind:k,t:s0.t,a:+a.toFixed(4),s:1}];partSel=A.piece.parts.length-1;keep(before);parts.sync(A.piece)
    kick(.03);cue?.('wood',.7);buzzOn&&buzz(14)
-   say(k==='loop'?'흙가래를 말아 고리 손잡이를 붙였어. 손잡이를 잡고 위아래로 끌면 자리가 바뀌어.':k==='spout'?'입 가장자리에 귀때를 붙였어. 물을 따를 때 여기로 흘러.':'어깨에 항아리 귀 두 개를 마주 보게 붙였어. 끈을 꿰어 들 수 있어.');layout();return
+   say(k==='loop'?'고리 손잡이를 붙였어! 잡고 위아래로 끌어 봐.':k==='spout'?'귀때를 붙였어. 물이 여기로 흘러.':'항아리 귀를 붙였어. 끈을 꿸 수 있어.');layout();return
   }
   if(k==='psize'&&A.piece.parts?.length&&A.stage==='shape'){
    // 크기: the part touched last gets a size smaller, middle or bigger, in turn
@@ -1106,9 +1106,9 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // the foot may go down to about half the pot's widest part, less so higher up, so a few presses finish it
    const r=A.piece.r,lo=i=>bounds(i/N)[0],before=r.slice(),top=Math.max(...r)
    for(let i=0;i<=8;i++){const k2=.16*(1-i/9),floor=Math.max(lo(i),top*(.45+.055*i));if(r[i]>floor)r[i]=Math.max(floor,r[i]*(1-k2))}
-   if(r.every((x,i)=>Math.abs(x-before[i])<.006)){for(let i=0;i<=8;i++)r[i]=before[i];say('굽이 이미 가장 날씬해. 더 깎으면 그릇이 서지 못해.');return}
+   if(r.every((x,i)=>Math.abs(x-before[i])<.006)){for(let i=0;i<=8;i++)r[i]=before[i];say('굽이 가장 날씬해. 더 깎으면 못 서.');return}
    keep({piece:{...copy(A.piece),r:before},angle:A.angle});mark();kick(.03);cue?.('rub',.5);buzzOn&&buzz(10)
-   say('굽칼로 그릇 발을 깎았어. 발이 날씬해지면 그릇이 가벼워 보여.');return
+   say('굽칼로 그릇 발을 깎았어. 그릇이 가벼워 보여!');return
   }
   if(k==='fill'){
    // 전체 칠하기 (2027-01-02): the chosen ink covers the whole pot; pressing again only changes the colour

@@ -68,12 +68,12 @@ export function makeToolshop({stand,T:_}){
  const plate=new T.MeshStandardMaterial({color:0xf1dcb5,roughness:.8})
  // seven things along the counter: spaced evenly and a little smaller than when there were five
  // a low wooden step at the back of the counter, so the back row shows above the front row
- if(GOODS.length>7){const step=new T.Mesh(new T.BoxGeometry(.3,.07,2.2),new T.MeshStandardMaterial({color:0xb87a45,roughness:.7}));step.position.set(.4,.865,0);group.add(step)}
+ if(GOODS.length>7){const step=new T.Mesh(new T.BoxGeometry(.3,.15,2.2),new T.MeshStandardMaterial({color:0xb87a45,roughness:.7}));step.position.set(.4,.905,0);group.add(step)}
  // two rows on the counter: the seven first things in front, the 도공·명장 things behind them (seven a row fits the counter)
  const ROW=7,gapOf=n=>Math.min(.3,2.1/Math.max(1,n-1)),SC=GOODS.length>ROW?1.2:1.45,rowZ=n=>-gapOf(n)*(n-1)/2
  const items=GOODS.map((g,i)=>{
   const back=i>=ROW,n=back?GOODS.length-ROW:Math.min(ROW,GOODS.length),k=back?i-ROW:i
-  const root=new T.Group();root.position.set(back?.37:(GOODS.length>ROW?-.02:.05),back?.9:.83,rowZ(n)+k*gapOf(n));root.scale.setScalar(back&&n>8?SC*Math.min(1,gapOf(n)/.26):SC);group.add(root)
+  const root=new T.Group();root.position.set(back?.37:(GOODS.length>ROW?-.02:.05),back?.98:.83,rowZ(n)+k*gapOf(n));root.scale.setScalar(back&&n>8?SC*Math.min(1,gapOf(n)/.26):SC);group.add(root)
   const mat=new T.MeshStandardMaterial({color:g.color,roughness:g.kind==='jar'?.35:.8})
   let thing
   if(g.kind==='jar'){
@@ -122,7 +122,7 @@ export function makeToolshop({stand,T:_}){
   get picked(){return S.picked},
   // the bought thing lifts off the counter and drops into the child's basket, below the picture
   bought(id){const it=items.find(i=>i.g.id===id);if(it)S.fly={it,t:0};S.picked=null},
-  target(id){const it=items.find(i=>i.g.id===id);return it?it.root.position.clone().setY(1):null},
+  target(id){const it=items.find(i=>i.g.id===id);return it?it.root.position.clone().setY(it.root.position.y+.08*it.root.scale.y):null},
   tick(dt,t){
    for(const it of items){const on=S.picked===it.g.id;it.thing.position.y+=((on?.06+.015*Math.sin(t*5):0)+(it.g.kind==='clay'?.045:it.g.kind==='brush'?0:0)-it.thing.position.y)*Math.min(1,dt*8)}
    if(S.fly){S.fly.t+=dt;const k=Math.min(1,S.fly.t/.7),r=S.fly.it.root;r.position.x=.05-.6*k;r.scale.setScalar(SC*(1-.6*k));r.position.y=.83+Math.sin(Math.PI*k)*.25-.5*k*k;if(k>=1){r.visible=false;r.position.set(.05,.83,r.position.z);r.scale.setScalar(SC);S.fly=null}}
