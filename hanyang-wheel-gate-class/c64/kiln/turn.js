@@ -12,7 +12,8 @@ import {makeSticker} from './sticker.js'
 import {makePrep} from './prep.js'
 import {makeFiring,fires,WINDOW,classify,KILN,WIDE,FLOOR} from './firing.js'
 import {lathe,directions,foot} from './form.js'
-import {makeParts,widthOf,reach} from './parts.js'
+import {makeParts,widthOf,reach,NAME,SIZE} from './parts.js'
+import {START} from './parts.js'
 import {glaze,grain} from './glaze.js'
 import {makeOrders,ordersOn,metrics,titleOf,BONUS_NOTE,TITLES,LEVELS,DEX,targetOf,makeOutline,starsFor,shapeScores,shapeHint} from './orders.js'
 import {makeToolshop,GOODS} from './toolshop.js'
@@ -114,7 +115,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let dried=0,drying=(()=>{try{const d=JSON.parse(localStorage.getItem('han.wheel.market.v1.drying'));return d&&clean(d.piece)?{piece:clean(d.piece),angle:Number.isFinite(d.angle)?d.angle:0}:null}catch{return null}})(),selling=null,buying=null,spunTold=false,voiceOn=(()=>{try{return localStorage.getItem('han.wheel.voice')==='1'}catch{return false}})(),spoken='',heard='',lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let partsOpen=false,partSel=0,dried=0,drying=(()=>{try{const d=JSON.parse(localStorage.getItem('han.wheel.market.v1.drying'));return d&&clean(d.piece)?{piece:clean(d.piece),angle:Number.isFinite(d.angle)?d.angle:0}:null}catch{return null}})(),selling=null,buying=null,spunTold=false,voiceOn=(()=>{try{return localStorage.getItem('han.wheel.voice')==='1'}catch{return false}})(),spoken='',heard='',lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -457,7 +458,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    history();tools();return
   }
   panel.innerHTML='<div class="advice"><b>그릇집 주인</b><span class="say">배를 살짝 밀어 봐. 입구를 위로 당기면 키가 커져!</span></div>'+
-  '<div class="kit">'+btn('palm','손바닥')+(have('tool','gupkal')?btn('gup','굽 깎기','smooth'):'')+(have('tool','coil')?btn('loop',A.piece.parts?.length?'손잡이 떼기':'고리 손잡이','smooth'):'')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+  '<div class="kit">'+(partsOpen&&have('tool','coil')?['loop','spout','ear'].map(k=>btn(k,(A.piece.parts||[]).some(q=>q.kind===k)?NAME[k]+' 떼기':NAME[k],'smooth')).join('')+(A.piece.parts?.length?btn('psize','크기 '+SIZE[A.piece.parts[Math.min(partSel,A.piece.parts.length-1)].s],'smooth'):'')+btn('undo','되돌리기')+btn('redo','다시','undo')+btn('coilDone','다 붙였어','smooth'):btn('palm','손바닥')+(have('tool','gupkal')?btn('gup','굽 깎기','smooth'):'')+(have('tool','coil')?btn('coil','흙가래 붙이기','smooth'):'')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo'))+'</div>'+
   '<div class="lower">'+btn('reset','새 흙')+btn('paint','그림 그리기','brush','fire')+'</div>'
   const aux=document.createElement('div');aux.className='shelf'
   const n=list().length
@@ -879,8 +880,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   // the clay changes shape only while the wheel turns: on a still wheel a touch leaves it as it is, says so,
   // and makes the 물레 button blink
   if(A.stage==='shape'&&p.parts?.length){
-   const q=p.parts[0],at=reach(p,q,body.rotation.y),sx=cx+unit*at.side,sy=cy-unit*(at.y-.322/S)
-   if(at.front<.45&&Math.hypot(px-sx,py-sy)<unit*.42){grab={kind:'part',i:0,py,t0:q.t,start:snapshot(),spin:A.spin,pan:u};A.spin=false;cue?.('rub',u,.4);return}
+   // the nearest part under the finger; the pouring lip stays on the rim, a touch only picks it for 크기
+   let best=-1,bd=unit*.42
+   p.parts.forEach((q,i)=>{const at=reach(p,q,body.rotation.y),d=Math.hypot(px-(cx+unit*at.side),py-(cy-unit*(at.y-.322/S)));if(at.front<.45&&d<bd){bd=d;best=i}})
+   if(best>=0){const q=p.parts[best];if(partSel!==best){partSel=best;layout()}grab={kind:'part',i:best,py,t0:q.t,start:snapshot(),spin:A.spin,pan:u,fixed:q.kind==='spout'};A.spin=false;cue?.('rub',u,.4);return}
   }
   if(A.stage==='shape'&&!A.spin&&(kind==='lip'||kind==='side')){
    grab={kind:'still'};say('물레를 먼저 돌려요. 돌아가는 흙만 모양이 바뀌어.')
@@ -905,7 +908,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(g.kind==='kiln'){g.u=u;g.v=v;firing.move(aim(u,v));return}
   if(g.kind==='give'){orders.giveMove((u*W-g.px)*S/unit);return}
   if(g.kind==='part'){
-   const q=A.piece.parts?.[g.i];if(!q)return
+   const q=A.piece.parts?.[g.i];if(!q||g.fixed)return
    const t=Math.min(.9,Math.max(.2,g.t0-(v*H-g.py)/(unit*A.piece.height)))
    if(Math.abs(t-q.t)>.002){q.t=+t.toFixed(3);g.changed=true;parts.sync(A.piece);guide(t)}
    return
@@ -953,7 +956,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(g.kind==='part'){
    A.spin=g.spin
    if(cancel){restore(g.start);return}
-   if(g.changed){keep(g.start);history();cue?.('wood',g.pan??.5,.5);buzzOn&&buzz(8);say(A.piece.parts[0].t>.7?'손잡이를 어깨 쪽에 붙였어.':A.piece.parts[0].t<.35?'손잡이를 아래쪽에 붙였어.':'손잡이를 허리에 붙였어.')}
+   if(g.changed){keep(g.start);history();cue?.('wood',g.pan??.5,.5);buzzOn&&buzz(8);{const q=A.piece.parts[g.i];say(NAME[q.kind]+(q.t>.7?'를 어깨 쪽에 붙였어.':q.t<.35?'를 아래쪽에 붙였어.':'를 허리에 붙였어.'))}}
    return
   }
   if(g.kind==='give'){
@@ -1038,6 +1041,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(k==='street'){back('wheel');notify(stored.no+'호를 그릇집 앞에 놓았어. 다시 누르면 볼 수 있어.');return}
   if(k==='draft'){bring();return}
   if(k==='browse'||k==='next'||k==='prev'){browse(k==='prev'?-1:1);return}
+  if(k==='paint'||k==='fresh'||k==='reset')partsOpen=false
   if(k==='fresh'||k==='revise'){
    if(stored)parentID=stored.id
    stored=null
@@ -1073,16 +1077,28 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    stored=null;parentID=null;stack.length=redo.length=0;restore({piece:blank(),angle:0});A.stage='prep';A.spin=true;prep.reset?.();layout()
    say('유약 바른 그릇을 말려 두었어. 하나 더 빚어서 같이 구워 봐!');cue?.('wood',.4);return
   }
-  if(k==='loop'&&have('tool','coil')&&A.stage==='shape'){
-   // 고리 손잡이 (명장 12닢): a rolled coil is stuck on the side of the pot that faces the right of the screen;
-   // the child then drags it up or down the wall. Pressing again takes it off.
-   const before=snapshot()
-   if(A.piece.parts?.length){delete A.piece.parts;keep(before);parts.sync(A.piece);cue?.('rub',.5);say('손잡이를 떼었어. 다시 붙이려면 고리 손잡이를 눌러.');layout();return}
+  // the coil parts live behind one button, so the phone's button column stays short (at most 7)
+  if(k==='coil'&&have('tool','coil')&&A.stage==='shape'){partsOpen=true;A.spin=false;say('붙일 것을 골라 봐. 붙인 뒤 잡고 위아래로 끌면 자리가 바뀌어.');layout();return}
+  if(k==='coilDone'){partsOpen=false;say(A.piece.parts?.length?'다 붙였어! 그림을 그리거나 더 빚어 봐.':'다음에 붙여도 돼.');layout();return}
+  if((k==='loop'||k==='spout'||k==='ear')&&have('tool','coil')&&A.stage==='shape'){
+   // 흙가래 붙이기 (명장 12닢): a rolled coil becomes a ring handle on the right side, a pouring lip on the rim at
+   // the left, or a pair of lugs on the shoulder. The child drags a handle or lug up and down; pressing again takes it off.
+   const before=snapshot(),list2=A.piece.parts||[],has=list2.findIndex(q=>q.kind===k)
+   if(has>=0){
+    list2.splice(has,1);if(!list2.length)delete A.piece.parts;partSel=Math.max(0,(A.piece.parts?.length||1)-1)
+    keep(before);parts.sync(A.piece);cue?.('rub',.5);say(NAME[k]+'를 떼었어.');layout();return
+   }
    A.spin=false
-   const a=((-body.rotation.y/tau)%1+1)%1
-   A.piece.parts=[{kind:'loop',t:.55,a:+a.toFixed(4),s:1}];keep(before);parts.sync(A.piece)
+   const s0=START[k],a=(((-body.rotation.y/tau)+s0.turn)%1+1)%1
+   A.piece.parts=[...list2,{kind:k,t:s0.t,a:+a.toFixed(4),s:1}];partSel=A.piece.parts.length-1;keep(before);parts.sync(A.piece)
    kick(.03);cue?.('wood',.7);buzzOn&&buzz(14)
-   say('흙가래를 말아 고리 손잡이를 붙였어. 손잡이를 잡고 위아래로 끌면 자리가 바뀌어.');layout();return
+   say(k==='loop'?'흙가래를 말아 고리 손잡이를 붙였어. 손잡이를 잡고 위아래로 끌면 자리가 바뀌어.':k==='spout'?'입 가장자리에 귀때를 붙였어. 물을 따를 때 여기로 흘러.':'어깨에 항아리 귀 두 개를 마주 보게 붙였어. 끈을 꿰어 들 수 있어.');layout();return
+  }
+  if(k==='psize'&&A.piece.parts?.length&&A.stage==='shape'){
+   // 크기: the part touched last gets a size smaller, middle or bigger, in turn
+   const before=snapshot(),q=A.piece.parts[Math.min(partSel,A.piece.parts.length-1)]
+   q.s=(q.s+1)%3;keep(before);parts.sync(A.piece);cue?.('wood',.5);buzzOn&&buzz(8)
+   say(NAME[q.kind]+' 크기: '+SIZE[q.s]);layout();return
   }
   if(k==='gup'){
    // 굽칼 (명장 10닢): each press pares the foot a little slimmer, down to the clay's own limit
@@ -1193,8 +1209,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
    glaze:()=>gesture([front(.7),front(.35)],500),holdBrush:(ms=2000,t=.5)=>gesture([front(t),front(t)],ms),
    uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,points:()=>orders?orders.points:0,rank:()=>orders?orders.rank:0,title:()=>orders?titleOf(orders.rank):'',purseText:()=>purse.textContent,order:()=>orders?.order?.id||'',
-   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,parts:()=>A.piece.parts?.length||0,pieceNow:()=>copy(A.piece),partT:()=>A.piece.parts?.[0]?.t??-1,partMeshes:()=>parts.count(),width:()=>widthOf(A.piece),bodyScale:()=>body.scale.x/S,
-   partDrag:dt=>{const q=A.piece.parts?.[0];if(!q)return false;const P=A.piece,th=tau*q.a,pt=tt=>{const r=Math.max(radius(P.r,tt),radius(P.r,Math.min(.98,Math.max(.05,tt+.13))))+.38;body.updateWorldMatrix(true,false);return stand.worldToLocal(body.localToWorld(new T.Vector3(Math.sin(th)*r,foot+P.height*tt,Math.cos(th)*r)))};return gesture([pt(q.t),pt(Math.min(.9,Math.max(.2,q.t+dt)))],500)},drying:()=>!!drying,dried:()=>dried,selling:()=>!!selling,buying:()=>!!buying,voice:()=>voiceOn,heard:()=>heard,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
+   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,parts:()=>A.piece.parts?.length||0,pieceNow:()=>copy(A.piece),partT:(i=0)=>A.piece.parts?.[i]?.t??-1,partList:()=>JSON.parse(JSON.stringify(A.piece.parts||[])),partMeshes:()=>parts.count(),width:()=>widthOf(A.piece),bodyScale:()=>body.scale.x/S,
+   partDrag:(dt,i=0)=>{const q=A.piece.parts?.[i];if(!q)return false;const P=A.piece,th=tau*q.a,pt=tt=>{const r=Math.max(radius(P.r,tt),radius(P.r,Math.min(.98,Math.max(.05,tt+.13))))+.38;body.updateWorldMatrix(true,false);return stand.worldToLocal(body.localToWorld(new T.Vector3(Math.sin(th)*r,foot+P.height*tt,Math.cos(th)*r)))};return gesture([pt(q.t),pt(Math.min(.9,Math.max(.2,q.t+dt)))],500)},drying:()=>!!drying,dried:()=>dried,selling:()=>!!selling,buying:()=>!!buying,voice:()=>voiceOn,heard:()=>heard,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',
    log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
