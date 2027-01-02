@@ -6,7 +6,7 @@ import {kiln} from './oven.js'
 import {addPoint} from './pattern.js'
 import {counts,inks,slip} from './clay.js'
 import {simpleStand} from '../shops.js'
-import {blank,push,clamp,radius,copy,smooth,HMIN,HMAX,angleWrap,bounds,N,fireOf,strokesOf,tau,setBig,hmax} from './clay.js'
+import {blank,push,clamp,radius,copy,smooth,HMIN,HMAX,angleWrap,bounds,N,fireOf,strokesOf,tau,setBig,hmax,clean} from './clay.js'
 import {makeDrops,buzz} from './feel.js'
 import {makeSticker} from './sticker.js'
 import {makePrep} from './prep.js'
@@ -111,7 +111,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let selling=null,buying=null,spunTold=false,voiceOn=(()=>{try{return localStorage.getItem('han.wheel.voice')==='1'}catch{return false}})(),spoken='',heard='',lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let dried=0,drying=(()=>{try{const d=JSON.parse(localStorage.getItem('han.wheel.market.v1.drying'));return d&&clean(d.piece)?{piece:clean(d.piece),angle:Number.isFinite(d.angle)?d.angle:0}:null}catch{return null}})(),selling=null,buying=null,spunTold=false,voiceOn=(()=>{try{return localStorage.getItem('han.wheel.voice')==='1'}catch{return false}})(),spoken='',heard='',lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -156,6 +156,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   get('petal')?.setAttribute('aria-pressed',String(A.pen==='petal'))
   get('star')?.setAttribute('aria-pressed',String(A.pen==='star'))
   get('ring')?.setAttribute('aria-pressed',String(A.pen==='ring'))
+  get('inlay')?.setAttribute('aria-pressed',String(A.pen==='inlay'))
   get('band')?.setAttribute('aria-pressed',String(A.pen==='band'))
   get('fish')?.setAttribute('aria-pressed',String(A.pen==='fish'))
   get('lotus')?.setAttribute('aria-pressed',String(A.pen==='lotus'))
@@ -201,6 +202,13 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   notify?.('장터 손님: '+line+(r.note?' '+r.note:''))
  }
  // 팔기 (원장님 2027-01-02 "추천대로"): after the three have looked, the child sells to one of them or keeps the work
+ // the pot that was drying came out of the same fire: it goes onto the shelf as a finished work
+ function bakeDried(){
+  if(!drying)return
+  const p=copy(drying.piece);p.fire=A.piece.fire;p.goodLogs=A.piece.goodLogs;p.temp=A.piece.temp
+  const w=store(p,drying.angle,null);drying=null;try{localStorage.removeItem('han.wheel.market.v1.drying')}catch{}
+  if(w){dried=w.no;notify?.('말려 둔 그릇도 같은 불에 구워져 선반에 놓였어: '+w.no+'호')}
+ }
  function startSelling(r){
   showSummary(r);if(!stored){drop();layout();return}
   selling={id:stored.id,note:r.note||''};A.stage='ready';showPurse();layout()
@@ -420,7 +428,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    ui.dataset.step=glass?'wipe':heating?'kiln':'ready'
    ink.u.painted.value=1
    if(glass){
-    panel.innerHTML='<div class="advice"><b>유약 입히기</b><span class="say">그릇을 짚고 위아래로 밀어 봐. 유약 덮인 곳은 불에 따라 빛깔이 달라져.</span></div><div class="kit">'+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+'</div><div class="lower">'+btn('paint','그리기','back')+btn('bake',orders?'가마터로 가기':'가마에 넣기','next','fire')+'</div>'
+    panel.innerHTML='<div class="advice"><b>유약 입히기</b><span class="say">그릇을 짚고 위아래로 밀어 봐. 유약 덮인 곳은 불에 따라 빛깔이 달라져.</span></div><div class="kit">'+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+'</div><div class="lower">'+btn('paint','그리기','back')+(have('tool','kilnslot')&&!drying?btn('dry','말려 두기','back'):'')+btn('bake',orders?(drying?'두 그릇 굽기':'가마터로 가기'):'가마에 넣기','next','fire')+'</div>'+(drying?'<span class="dryTag">말려 둔 그릇 1 · 함께 구워져</span>':'')
     history()
    }else if(climbing&&heating){
     panel.innerHTML=climbCard(phase)
@@ -441,7 +449,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(A.stage==='paint'){
    const cur=inks[A.ink]||inks[0]
    panel.innerHTML=(paintsMini?'<div class="paints mini"><button type="button" data-w="paintsOpen" style="--pigment:'+(A.pen==='rub'?'#ffffff':cur[1])+'" aria-label="색 고르기 펼치기"></button><small>색</small></div>':'<div class="paints"><button type="button" class="fold" data-w="paintsFold" aria-label="색 고르기 접기">접기</button><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>')+
-   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('tool','ring')?btn('ring','귀얄 붓'):'')+(have('tool','band')?btn('band','국화 띠','petal'):'')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+(have('stamp',2)?btn('fish','물고기 도장','petal')+btn('lotus','연꽃 도장','petal'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('tool','ring')?btn('ring','귀얄 붓'):'')+(have('tool','inlay')?btn('inlay','상감 칼','brush'):'')+(have('tool','band')?btn('band','국화 띠','petal'):'')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+(have('stamp',2)?btn('fish','물고기 도장','petal')+btn('lotus','연꽃 도장','petal'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
    '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
   }
@@ -739,7 +747,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    if(climbing&&NEXT[ev]){A.stage=NEXT[ev];layout();firing.enter(A.stage);buzzOn&&buzz(20)}
    else if(climbing&&ev==='unloaded'){A.stage='home';layout();firing.enter('home');say('다 구웠어! 그릇을 안고 성안 그릇집으로 돌아가자.')}
    else if(ev==='loaded'){A.stage='heating';firing.enter('heating');layout();buzzOn&&buzz(20)}
-   else if(ev==='cooled'){A.piece.fire=firing.result;A.piece.goodLogs=firing.good||0;A.piece.temp=+Math.min(1.5,Math.max(0,firing.needle)).toFixed(3);A.stage=climbing?'night':'unload';firing.enter(A.stage);layout()}
+   else if(ev==='cooled'){A.piece.fire=firing.result;A.piece.goodLogs=firing.good||0;A.piece.temp=+Math.min(1.5,Math.max(0,firing.needle)).toFixed(3);bakeDried();A.stage=climbing?'night':'unload';firing.enter(A.stage);layout()}
    else if(ev==='unloaded'){A.stage='ready';A.spin=false;layout();say(fires[fireOf(A.piece)].say+' 물레를 돌려 보고 전시해 봐.')}
   }
   if(A.stage==='prep')prep.tick(dt,calm)
@@ -1039,6 +1047,13 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    const r=show.sell(selling.id,+k.slice(4),n=>orders.addShow(n));if(!r)return
    const id=selling.id;selling=null;buying={r:{...r},id,phase:'want'};showPurse();layout();say(r.name+'이(가) 그릇을 가지러 와.');return
   }
+  if(k==='dry'&&have('tool','kilnslot')&&!drying){
+   // 가마 칸 하나 더 (명장 14닢, 원장님 "권장안대로"): the glazed pot is set aside to dry, the child makes one more,
+   // and both go into the kiln together, side by side in the same fire
+   drying={piece:copy(A.piece),angle:A.angle};try{localStorage.setItem('han.wheel.market.v1.drying',JSON.stringify(drying))}catch{}
+   stored=null;parentID=null;stack.length=redo.length=0;restore({piece:blank(),angle:0});A.stage='prep';A.spin=true;prep.reset?.();layout()
+   say('유약 바른 그릇을 말려 두었어. 하나 더 빚어서 같이 구워 봐!');cue?.('wood',.4);return
+  }
   if(k==='gup'){
    // 굽칼 (명장 10닢): each press pares the foot a little slimmer, down to the clay's own limit
    // the foot may go down to about half the pot's widest part, less so higher up, so a few presses finish it
@@ -1064,6 +1079,11 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // 귀얄 붓 (2027-01-02, 도공 5닢): one sweep lays a wide band of slip all round the pot at that height
    A.pen=A.pen==='ring'?'brush':'ring';if(A.pen==='ring'&&A.ink!==1&&have('ink',1))A.ink=1
    tools();say(A.pen==='ring'?'그릇의 한 높이를 누르면 흰 흙물 띠가 한 바퀴 둘러져. 분청사기는 이렇게 꾸몄어.':'다시 붓으로 그려 봐.');return
+  }
+  if(k==='inlay'){
+   // 상감 칼 (명장 10닢): the line is cut into the clay and filled with white (or black) clay, so it shows crisp and clear
+   A.pen=A.pen==='inlay'?'brush':'inlay';if(A.pen==='inlay'&&A.ink!==0&&A.ink!==1)A.ink=1
+   tools();say(A.pen==='inlay'?'그릇에 선을 긋면 칼로 파고 흰 흙을 메운 것처럼 또렷해. 먹빛을 고르면 검은 흙으로 메워.':'다시 붓으로 그려 봐.');return
   }
   if(k==='band'){
    // 국화 도장 띠 (도공 6닢): one press stamps twelve little chrysanthemums all round at that height (인화)
@@ -1142,7 +1162,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
    glaze:()=>gesture([front(.7),front(.35)],500),holdBrush:(ms=2000,t=.5)=>gesture([front(t),front(t)],ms),
    uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,points:()=>orders?orders.points:0,rank:()=>orders?orders.rank:0,title:()=>orders?titleOf(orders.rank):'',purseText:()=>purse.textContent,order:()=>orders?.order?.id||'',
-   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,selling:()=>!!selling,buying:()=>!!buying,voice:()=>voiceOn,heard:()=>heard,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
+   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,drying:()=>!!drying,dried:()=>dried,selling:()=>!!selling,buying:()=>!!buying,voice:()=>voiceOn,heard:()=>heard,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',
    log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,

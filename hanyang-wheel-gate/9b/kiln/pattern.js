@@ -21,6 +21,8 @@ export function addPoint(mark,u,v){
 }
 export function stroke(c,p,m,from=0) {
  if(!m.xy.length)return
+ // 상감: a dark groove first, then the inlaid clay inside it
+ if(m.tool==='inlay'){stroke(c,p,{...m,tool:'brush',ink:9,size:m.size*1.35},from);stroke(c,p,{...m,tool:'brush',size:m.size*.7},from);return}
  const w=c.canvas.width,h=c.canvas.height,q=m.xy
  const hue=inks[m.ink][1]
  const rn=m.size*(m.tool==='rub'?1.32:1)

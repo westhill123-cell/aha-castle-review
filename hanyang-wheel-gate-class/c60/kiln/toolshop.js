@@ -22,6 +22,8 @@ export const GOODS=[
  {id:'stampband',name:'국화 도장 띠',price:6,unlock:['tool','band'],color:0xb07a4a,kind:'stamp',level:TITLES[1][0]},
  {id:'stamps1',name:'꽃·별 도장',price:5,unlock:['stamp',1],color:0x9a6a44,kind:'stamp',level:TITLES[1][0]},
  // 명장 재료 (1차): 철화 안료, 백자 흙 / 명장 도장 (2차): 물고기·연꽃
+ {id:'kilnslot',name:'가마 칸 하나 더',price:14,unlock:['tool','kilnslot'],color:0xa0522d,kind:'clay',level:TITLES[2][0]},
+ {id:'inlay',name:'상감 칼',price:10,unlock:['tool','inlay'],color:0x6a6a70,kind:'brush',level:TITLES[2][0]},
  {id:'gupkal',name:'굽칼',price:10,unlock:['tool','gupkal'],color:0x9a9aa0,kind:'brush',level:TITLES[2][0]},
  {id:'stamps2',name:'물고기·연꽃 도장',price:8,unlock:['stamp',2],color:0x7a4a2c,kind:'stamp',level:TITLES[2][0]},
  {id:'iron',name:'철화 안료',price:9,unlock:['ink',13],color:0x6b2e1a,kind:'jar',level:TITLES[2][0]},
@@ -67,10 +69,10 @@ export function makeToolshop({stand,T:_}){
  // a low wooden step at the back of the counter, so the back row shows above the front row
  if(GOODS.length>7){const step=new T.Mesh(new T.BoxGeometry(.3,.07,2.2),new T.MeshStandardMaterial({color:0xb87a45,roughness:.7}));step.position.set(.4,.865,0);group.add(step)}
  // two rows on the counter: the seven first things in front, the 도공·명장 things behind them (seven a row fits the counter)
- const ROW=7,GAP=.3,SC=GOODS.length>ROW?1.2:1.45,rowZ=n=>-GAP*(Math.min(ROW,n)-1)/2
+ const ROW=7,gapOf=n=>Math.min(.3,2.1/Math.max(1,n-1)),SC=GOODS.length>ROW?1.2:1.45,rowZ=n=>-gapOf(n)*(n-1)/2
  const items=GOODS.map((g,i)=>{
   const back=i>=ROW,n=back?GOODS.length-ROW:Math.min(ROW,GOODS.length),k=back?i-ROW:i
-  const root=new T.Group();root.position.set(back?.37:(GOODS.length>ROW?-.02:.05),back?.9:.83,rowZ(n)+k*GAP);root.scale.setScalar(SC);group.add(root)
+  const root=new T.Group();root.position.set(back?.37:(GOODS.length>ROW?-.02:.05),back?.9:.83,rowZ(n)+k*gapOf(n));root.scale.setScalar(back&&n>8?SC*Math.min(1,gapOf(n)/.26):SC);group.add(root)
   const mat=new T.MeshStandardMaterial({color:g.color,roughness:g.kind==='jar'?.35:.8})
   let thing
   if(g.kind==='jar'){
