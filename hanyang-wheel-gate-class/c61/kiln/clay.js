@@ -64,7 +64,19 @@ export const counts=p=>p.marks.reduce((n,m)=>n+m.xy.length/2,0)
 export const strokesOf=p=>(p?.marks||[]).filter(x=>x.tool==='brush').length
 export const fireOf=p=>[0,1,2].includes(p?.fire)?p.fire:1
 // temp: where the kiln needle stopped (orders only use it for the fire 덤); older works have none
-export function copy(p){const c={height:p.height,r:p.r.slice(),slip:p.slip,line:finite(p.line,.015,.93)?p.line:.18,marks:p.marks.slice(),fire:fireOf(p)};if(finite(p.temp,0,1.5))c.temp=p.temp;if(Number.isInteger(p.goodLogs)&&p.goodLogs>=0&&p.goodLogs<50)c.goodLogs=p.goodLogs;return c}
+// 흙가래 붙이기 (3차): parts stuck onto the pot, {kind,t,a,s}; see parts.js
+export const PART_KINDS=['loop'],T_MIN=.2,T_MAX=.9
+export function cleanParts(v){
+ if(v===undefined)return []
+ if(!Array.isArray(v)||v.length>3)return null
+ const out=[]
+ for(const q of v){
+  if(!q||!PART_KINDS.includes(q.kind)||!finite(q.t,T_MIN,T_MAX)||!finite(q.a,0,1)||![0,1,2].includes(q.s))return null
+  out.push({kind:q.kind,t:+q.t.toFixed(3),a:+q.a.toFixed(4),s:q.s})
+ }
+ return out
+}
+export function copy(p){const c={height:p.height,r:p.r.slice(),slip:p.slip,line:finite(p.line,.015,.93)?p.line:.18,marks:p.marks.slice(),fire:fireOf(p)};if(finite(p.temp,0,1.5))c.temp=p.temp;if(Number.isInteger(p.goodLogs)&&p.goodLogs>=0&&p.goodLogs<50)c.goodLogs=p.goodLogs;if(Array.isArray(p.parts)&&p.parts.length)c.parts=p.parts.map(q=>({...q}));return c}
 export function clean(p){
  if(!p||!finite(p.height,HMIN,2.96)||!Array.isArray(p.r)||p.r.length!==N+1||
   !p.r.every(x=>finite(x,.20,1.62))||!Number.isInteger(p.slip)||!slip[p.slip]||
@@ -75,7 +87,9 @@ export function clean(p){
      ![.026,.057,.102,.15].includes(m.size)||!Array.isArray(m.xy)||!m.xy.length||m.xy.length%2||
      (total+=m.xy.length)>20000||m.xy.some(x=>!Number.isInteger(x)||x<0||x>10000))return null
  }
- return copy(p)
+ const c=copy(p),parts=cleanParts(p.parts)
+ if(parts&&parts.length)c.parts=parts;else delete c.parts
+ return c
 }
 export function angleWrap(a){return wrap(a/tau+.5)*tau-Math.PI}
 export const version=1

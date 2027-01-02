@@ -68,10 +68,17 @@ export function makePot(options){
   current=old;ui.hidden=false;old.enter()
  }
  function load(){
-  return promise??=import('./turn.js').then(({build})=>{
+  // a phone on a weak connection can miss the new wheel's file once: try again twice before the old stamp wheel,
+  // and keep the reason so the review can tell a network miss from a code error (2027-01-03)
+  const attempt=n=>import(n?'./turn.js?retry='+n:'./turn.js').then(({build})=>{
    editor=build(options,classic,drop)
    return editor
-  }).catch(e=>{promise=null;throw e})
+  }).catch(e=>{
+   try{localStorage.setItem('han.wheel.lastError',JSON.stringify({at:Date.now(),n,msg:String(e&&e.message||e).slice(0,160)}))}catch{}
+   if(n<2)return new Promise(r=>setTimeout(r,1200*(n+1))).then(()=>attempt(n+1))
+   throw e
+  })
+  return promise??=attempt(0).catch(e=>{promise=null;throw e})
  }
  function enter(){
   open=true;ui.hidden=true
@@ -79,7 +86,7 @@ export function makePot(options){
   if(editor)activate(editor)
   else load().then(activate).catch(e=>{
    if(!open)return
-   console.error(e);notify('새 물레를 준비하지 못해 도장 물레를 열었어요.');classic()
+   console.error(e);notify('새 물레를 불러오지 못해 예전 도장 물레를 열었어요. 새로고침하면 다시 불러와요.');classic()
   })
  }
  return {enter,near,get number(){return display?.no},exit(){open=false;current?.exit();current=null},

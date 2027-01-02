@@ -22,6 +22,8 @@ export const GOODS=[
  {id:'stampband',name:'국화 도장 띠',price:6,unlock:['tool','band'],color:0xb07a4a,kind:'stamp',level:TITLES[1][0]},
  {id:'stamps1',name:'꽃·별 도장',price:5,unlock:['stamp',1],color:0x9a6a44,kind:'stamp',level:TITLES[1][0]},
  // 명장 재료 (1차): 철화 안료, 백자 흙 / 명장 도장 (2차): 물고기·연꽃
+ {id:'kilnslot',name:'가마 칸 하나 더',price:14,unlock:['tool','kilnslot'],color:0xa0522d,kind:'clay',level:TITLES[2][0]},
+ {id:'coil',name:'흙가래 붙이기',price:12,unlock:['tool','coil'],color:0xc98a5a,kind:'clay',level:TITLES[2][0]},
  {id:'inlay',name:'상감 칼',price:10,unlock:['tool','inlay'],color:0x6a6a70,kind:'brush',level:TITLES[2][0]},
  {id:'gupkal',name:'굽칼',price:10,unlock:['tool','gupkal'],color:0x9a9aa0,kind:'brush',level:TITLES[2][0]},
  {id:'stamps2',name:'물고기·연꽃 도장',price:8,unlock:['stamp',2],color:0x7a4a2c,kind:'stamp',level:TITLES[2][0]},
