@@ -11,7 +11,7 @@ import {makePrep} from './prep.js'
 import {makeFiring,fires,WINDOW,classify,KILN,WIDE,FLOOR} from './firing.js'
 import {lathe,directions,foot} from './form.js'
 import {glaze,grain} from './glaze.js'
-import {makeOrders,ordersOn,metrics,titleOf,BONUS_NOTE,TITLES,LEVELS,DEX,targetOf,makeOutline,starsFor,shapeScores} from './orders.js'
+import {makeOrders,ordersOn,metrics,titleOf,BONUS_NOTE,TITLES,LEVELS,DEX,targetOf,makeOutline,starsFor,shapeScores,shapeHint} from './orders.js'
 import {makeToolshop,GOODS} from './toolshop.js'
 import {makeUses,PLACES,SETS} from './uses.js'
 import {makeVisitor} from './visitor.js'
@@ -61,11 +61,16 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function goalTick(dt){
   const o=orders?.order,on=!!o&&A.stage==='shape'
   goal.line.visible=on;if(!on){goal.id='';return}
-  if(goal.id!==o.id){goal.id=o.id;goal.near=false;goal.t=.25;goalDraw.set(targetOf(o),0xf0b030);goalDraw.mat.opacity=.7}
+  if(goal.id!==o.id){goal.id=o.id;goal.near=false;goal.hint='';goal.t=.25;goalDraw.set(targetOf(o),0xf0b030);goalDraw.mat.opacity=.7}
   goal.t+=dt;if(goal.t<.25)return;goal.t=0
   const sc=shapeScores(A.piece,o.id),near=sc.every(x=>x>=.999)
   if(near!==goal.near){goal.near=near;goalDraw.mat.color.set(near?0x59c15a:0xf0b030);goalDraw.mat.opacity=near?.95:.7
    if(near){say('딱 좋아! 주문한 모양과 크기야.');buzzOn&&buzz([12,30,12]);cue?.('water',.6)}}
+  // one line on which way to push, once the hands are off the clay for a moment; only when it changes
+  goal.rest=grab?0:(goal.rest||0)+.25
+  if(!near&&goal.rest>=1.5){const h=shapeHint(A.piece,o.id);if(h&&h!==goal.hint&&(goal.said??9)>4){goal.hint=h;goal.said=0;say(h)}}
+  goal.said=(goal.said??9)+.25
+  if(near)goal.hint=''
  }
  const shop=orders?makeToolshop({stand}):null,uses=orders&&USES?makeUses({stand}):null
  const purse=document.createElement('div');purse.className='purse';purse.hidden=true;panel.after(purse)
@@ -101,7 +106,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  let grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
- const v3=new T.Vector3(),v3b=new T.Vector3(),UP=new T.Vector3(0,1,0)
+ const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
  const H1=new T.Vector3(),H2=new T.Vector3(),H3=new T.Vector3(),DOWN=new T.Vector3(0,-1,0),HS=.15
  const chamber=new T.Group();stand.add(chamber)
@@ -177,6 +182,9 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   drop();layout()
   if(!ok)say(stored.no+'호는 보관했어. 전시 자리는 바꾸지 못했어.')
  }
+ // 솜씨 도장 (수업판, 원장님 2027-01-02): 완성 1개, 좋은 때 장작 2번 이상 1개, 붓질 5번 이상 1개. 엽전과 무관
+ function stampsOf(p){const g=p.goodLogs||0,m=p.marks?.length||0;return {n:1+(g>=2?1:0)+(m>=5?1:0),g,m}}
+ function stampRow(p){const s=stampsOf(p);return '<p class="stamps"><b>솜씨 도장</b> '+[0,1,2].map(i=>'<i class="'+(i<s.n?'on':'')+'"></i>').join('')+'<small>완성 · 좋은 장작 '+Math.min(s.g,2)+'/2 · 붓질 '+Math.min(s.m,5)+'/5</small></p>'}
  function cabinet(){
   const works=list(),n=stored?.no,placed=!!stored&&current()?.id===stored.id
   const parent=works.find(w=>w.id===stored?.recipe.from)
@@ -188,7 +196,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const act=gone&&USES?btn('visit',gone.who+'에게 가 보기','next','fire'):placed?btn('street','거리에서 보기','next','fire'):btn('hang',stored?'이 작품 전시':'보관하고 전시','next','fire')
   const tag='<em class="fireTag f'+fireOf(A.piece)+'">'+burnt.name+'</em>'
   const given=orders&&stored?orders.gave(stored.id):null
-  return (orders?orderCard():'')+'<div class="advice"><b>'+(given?n+'호 · '+given.who+'께 드림':title)+tag+'</b><span class="say">'+desc+'</span>'+browseUI+'</div>'+
+  return (orders?orderCard():'')+'<div class="advice"><b>'+(given?n+'호 · '+given.who+'께 드림':title)+tag+'</b><span class="say">'+desc+'</span>'+(orders?'':stampRow(A.piece))+browseUI+'</div>'+
    '<div class="kit">'+btn('spin','물레')+(draft?btn('draft','작업대로'):btn('revise',stored?'본떠 빚기':'더 빚기','palm'))+
    (stored&&!draft?btn('fresh','새 흙','reset'):'')+(orders?btn('shop','도구 가게','next'):'')+'</div><div class="lower">'+act+'</div>'
  }
@@ -223,7 +231,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   if(A.stage==='ready'&&stored&&orders.sold(stored.id)&&mode!=='give'&&!(r&&r.refuse))end='<p class="no">이 그릇은 이미 손님께 드렸어. 새 흙으로 빚어 와요.</p><div class="pair">'+btn('fresh','새 흙으로 빚기','next','fire')+btn('drop','주문 그만두기','back')+'</div>'
   if(mode==='check')end='<p class="wait">맞춰 보는 중…</p>'
-  else if(mode==='give'){const n=orders.stars;end='<p class="starBig">'+starRow(n)+' 별 '+n+'개 · 엽전 '+orders.pay+'닢</p>'+(orders.bonus.length?'<ul class="bonus">'+orders.bonus.map(b=>'<li class="'+(b.ok?'ok':'')+'">'+b.text+'</li>').join('')+'</ul>':'')+'<p class="go">'+(n===3?'주문에 꼭 맞아! 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.':'건네면 별 '+n+'개로 받아 줘. 다시 만들면 이번 흙으로 물레부터 다시 빚어.')+'</p>'+(n<3?'<div class="pair">'+btn('remake','다시 만들기','back')+btn('drop','주문 그만두기','back')+'</div>':'')}
+  else if(mode==='give'){const n=orders.stars;end='<p class="starBig">'+starRow(n)+' 별 '+n+'개 · 엽전 '+orders.pay+'닢</p>'+(orders.bonus.length?'<ul class="bonus">'+orders.bonus.map(b=>'<li class="'+(b.ok?'ok':'')+'">'+b.text+'</li>').join('')+'</ul>':'')+'<p class="go">'+(orders.result?.mercy?'세 번째라 손님이 별 1개로 받아 줄게요. 오른쪽 손님 쪽으로 끌어서 건네 봐. 다음엔 점선 모양을 따라 빚어 봐.':n===3?'주문에 꼭 맞아! 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.':'건네면 별 '+n+'개로 받아 줘. 다시 만들면 이번 흙으로 물레부터 다시 빚어.')+'</p>'+(n<3?'<div class="pair">'+btn('remake','다시 만들기','back')+btn('drop','주문 그만두기','back')+'</div>':'')}
   else if(r&&r.refuse){const k=o.needs.find(([a])=>a==='shape'),name=k?{jar:'항아리',bottle:'병',bowl:'사발'}[k[1]]:'그릇';end='<p class="no">'+o.who+': "'+name+'을(를) 부탁했는데 모양이 달라요. 다시 만들어 주세요."</p><p class="note">엽전을 잃지 않아. 이번 흙으로 물레부터 다시 빚어 보자.</p><div class="pair">'+btn('remake','다시 만들기','next','fire')+btn('drop','주문 그만두기','back')+'</div>'}
   return '<div class="order"><b>'+o.who+price(o)+'</b>'+asks(o,mode==='check'||!!r)+end+'</div>'
  }
@@ -236,10 +244,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   '<rect x="230" y="92" width="150" height="30" fill="#d3cab6" stroke="#8e8573" stroke-width="2"/><path d="M288 122 V106 Q305 92 322 106 V122Z" fill="#3d3a3c"/><rect x="276" y="76" width="58" height="16" fill="#9b3b2c"/><path d="M266 78 L305 62 L344 78Z" fill="#3d3a3c"/><text x="305" y="140" font-size="11" text-anchor="middle" fill="#4a2a12">성문</text>'+
   '<path d="M478 104 q14 -18 28 0 M498 92 q14 -18 28 0 M518 80 q14 -18 28 0" fill="#9a5a3c" stroke="#6b3424" stroke-width="3"/><circle cx="560" cy="48" r="8" fill="#e5e1da"/><circle cx="570" cy="34" r="10" fill="#eeeae4"/><text x="520" y="128" font-size="11" text-anchor="middle" fill="#4a2a12">가마터</text></svg>'
  function tripCard(){
-  const words=TRIP[trip.dir],i=Math.min(2,Math.floor(trip.t/1.1))
+  const words=TRIP[trip.dir],i=Math.min(2,Math.floor(trip.t/.8))
   return '<div class="trip" style="--p:'+tripAt().toFixed(3)+'"><p class="tripNote">가마는 한양 성안이 아니라 성 밖 산비탈 가마터에 있었어.</p><div class="tripRoad">'+road+'<i class="walker"></i></div><b class="tripSay">'+words[i]+'</b>'+btn('skipTrip','건너뛰기','back')+'</div>'
  }
- function tripAt(){const k=Math.min(1,trip.t/3.3);return trip.dir==='out'?k:1-k}
+ function tripAt(){const k=Math.min(1,trip.t/2.4);return trip.dir==='out'?k:1-k}
  function endTrip(){
   const dir=trip.dir;trip=null
   if(dir==='out'){A.stage='load';layout();firing.enter('load');firing.hold?.(false);say('비탈 가마터에 왔어. 내 그릇을 끌어서 가마 칸에 넣어 봐.')}
@@ -249,7 +257,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function revealCard(){
   const f=firing?.result??fireOf(A.piece),good=firing?.good||0
   const name=['살구빛','흰빛','옥빛'][f],fire=['은은한','맑은','센'][f],sw=['#f3c9a0','#fbf6ea','#cfe8dc'][f]
-  return '<div class="reveal"><i style="background:'+sw+'"></i><b>'+name+'</b><span>'+fire+' 불로 구워졌어!'+(good?' 좋은 때 장작 '+good+'번':'')+'</span></div>'
+  return '<div class="reveal"><i style="background:'+sw+'"></i><b>'+name+'</b><span>'+fire+' 불로 구워졌어!'+(good?' 좋은 때 장작 '+good+'번':'')+'</span>'+(orders?'':stampRow(Object.assign({},A.piece,{goodLogs:good})))+'</div>'
  }
  function climbCard(phase){
   // by hand: 그릇 넣기, 입구 막기, 불 지피기, 장작 넣기(불빛 보기), 꺼내기; 식히기만 저절로
@@ -283,7 +291,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  const gauge='<div class="gauge" aria-label="가마 온도"><div class="bar"><span class="hit"></span><i></i></div><div class="marks"><span>은은한 불</span><span>맑은 불</span><span>센 불</span></div></div>'
  // once the time is up, the band where the needle stopped lights up, so a needle on a border is not confusing
  function markBand(){const g=panel.querySelector('.gauge');if(!g)return;const b=firing.clock>WINDOW?String(classify(firing.needle)):'';if(g.dataset.band!==b)g.dataset.band=b}
- let zoom=1
+ let zoom=1,tapped={},hintOn=false,hintStage=''
+ const hintKey=()=>A.stage+(A.stage==='prep'&&prep.kneads>=3?':carry':'')+(orders?.mode==='give'?':give':'')
  function layout(){
   if(A.stage!=='paint'&&A.stage!=='glass')zoom=1
   const changed=panel.dataset.stage!==A.stage
@@ -485,7 +494,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    const sx=p=>{stand.updateMatrixWorld(true);const w=stand.localToWorld(p.clone()).project(c);return (w.x+1)/2*W}
    const potR=S*Math.max(...A.piece.r)+.03
    for(let i=0;i<4;i++){
-    const l=sx(new T.Vector3(0,base+.2,-potR)),r=sx(new T.Vector3(0,base+.6,visitor.spot.z+visitor.reach+.3))
+    const l=sx(new T.Vector3(0,base+.2,-potR)),r=Math.max(sx(new T.Vector3(0,base+.6,visitor.spot.z+visitor.reach+.3)),sx(new T.Vector3(-.15,base+1.15,visitor.spot.z+visitor.reach+.32)))
     if(l>=card-1&&r<=edge+1)break
     const k=Math.min(1,(edge-card)/(r-l));pixels*=k
     const l2=cx+(l-cx)*k;cx+=Math.max(0,card-l2);const r2=cx+(r-cx)*k;if(r2>edge)cx-=r2-edge
@@ -493,6 +502,9 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    }
    unit=pixels*S
   }
+  // 흙 준비 (wide) with a customer waiting at the stall: on a narrower screen (a tablet) the customer stood
+  // half outside the right edge. Step back until the head is in view.
+  if(mode==='wide'&&!portrait&&orders&&visitor?.who){for(let i=0;i<4;i++){stand.updateMatrixWorld(true);const w=stand.localToWorld(v3c.set(-.15,base+1.15,visitor.spot.z+.35)).project(c),r=(w.x+1)/2*W;if(r<=W-16)break;pixels*=Math.max(.6,(W-16-cx)/(r-cx));place()}}
   if(!portrait&&!serve&&!((A.stage==='paint'||A.stage==='glass')&&zoom>1)&&(mode==='tight'||mode==='wide'||mode==='kiln'||mode==='climb'))fitWork(c,mode,place,()=>({cx,pixels}),(x,px)=>{cx=x;pixels=px;if(mode==='tight')unit=px*S})
  }
  // Where the child's hand touches the turning wall, in stand space.
@@ -538,6 +550,18 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // handing over: a gripping hand on the left of the pot pushes it to the customer on the right
    const p=A.piece,t2=.6,r=radius(p.r,t2)
    feel.ghost(1);feel.show('grip',H1.set(-.03,base+S*(foot+p.height*t2),body.position.z-(S*r+.04)),H2.set(0,1,.25),DOWN,HS*1.1,false)
+  }else if(!g&&!tapped[hintKey()]&&(A.stage==='paint'||A.stage==='glass'||A.stage==='prep'||(A.stage==='ready'&&orders?.mode==='give'))){
+   // 첫 사용 안내 (2027-01-02): a faint hand shows what to do in every step where the child has not
+   // touched anything yet; the first touch in that step ends it
+   idle+=dt
+   if(idle>2&&!prep.busy){
+    const s=(t*.7)%1,P=A.piece;feel.ghost(.62);hintOn=true
+    const fr=(tt,dz=0)=>H1.set(-S*radius(P.r,tt)*.98-.01,base+S*(foot+P.height*tt),dz)
+    if(A.stage==='paint'){const w=S*radius(P.r,.5)*.45;feel.show('brush',fr(.5,-w+2*w*s),H2.set(-1,.2,0),DOWN,HS*1.2,false)}
+    else if(A.stage==='glass')feel.show('brush',fr(.78-.42*s),H2.set(-1,.2,0),DOWN,HS*1.2,false)
+    else if(A.stage==='prep'){const l=prep.target('lump');if(l){if(prep.kneads<3)feel.show('press',l.setY(l.y+.06*Math.abs(Math.cos(s*Math.PI))),DOWN,H3.set(1,0,0),HS*1.3);else{const w=prep.target('wheel');if(w)feel.show('grip',l.lerp(w,s),DOWN,H3.set(1,0,0),HS*1.3)}}}
+    else{const r=radius(P.r,.6);feel.show('grip',H1.set(-.03,base+S*(foot+P.height*.6),-(S*r+.04)+.7*s),H2.set(0,1,.25),DOWN,HS*1.1,false)}
+   }else if(hintOn){feel.hide();hintOn=false}
   }else if(A.stage==='shape'&&!g){
    u.press.value.z*=Math.max(0,1-dt*10)
    // a ghost hand shows where to push, until the child has changed the clay once
@@ -563,12 +587,13 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  function kick(amount){wob.amp=amount;wob.t=0;wob.phase=Math.random()*6.28}
  function tick(dt,t,c,calm){
+  if(hintKey()!==hintStage){hintStage=hintKey();idle=0;if(hintOn){feel.hide();hintOn=false}}
   cam=c
   const kilned=kilnStage(A.stage),hot=A.stage==='heating'
   if(trip&&A.stage===(trip.dir==='out'?'travel':'back')){
    trip.t+=dt
-   const box=panel.querySelector('.trip');if(box){box.style.setProperty('--p',tripAt().toFixed(3));const w=TRIP[trip.dir][Math.min(2,Math.floor(trip.t/1.1))],b=box.querySelector('.tripSay');if(b&&b.textContent!==w)b.textContent=w}
-   if(trip.t>=3.3)endTrip()
+   const box=panel.querySelector('.trip');if(box){box.style.setProperty('--p',tripAt().toFixed(3));const w=TRIP[trip.dir][Math.min(2,Math.floor(trip.t/.8))],b=box.querySelector('.tripSay');if(b&&b.textContent!==w)b.textContent=w}
+   if(trip.t>=2.4)endTrip()
   }
   if(kilned&&firing){
    const ev=firing.tick(dt,t,calm)
@@ -601,14 +626,14 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(orders)goalTick(dt)
   // 꺼내기: the pot turns in the light while it comes out; then the walk home starts by itself
   if(climbing&&A.stage==='unload'){A.angle=angleWrap(A.angle+dt*2.2);rotate()}
-  if(climbing&&A.stage==='home'&&!grab){homeT+=dt;if(homeT>3.2){homeT=0;A.stage='back';trip={dir:'back',t:0};layout();firing.enter('back')}}else homeT=0
+  if(climbing&&A.stage==='home'&&!grab){homeT+=dt;if(homeT>1.4){homeT=0;A.stage='back';trip={dir:'back',t:0};layout();firing.enter('back')}}else homeT=0
   const shopping=A.stage==='shop'||A.stage==='uses'
   if(A.stage==='shop')shop.tick(dt,t)
   const reach=orders?.reach||0
   const view=A.stage==='prep'?'wide':kilned?(climbing?'climb':'kiln'):shopping?'shop':reach?'tight:'+reach.toFixed(2):'tight'
   c.layers.set(kilned||shopping?4:0);c.userData.kilnLight=kilned?ink.u.heat.value:0
   serving=!!(orders&&A.stage==='ready'&&visitor?.who)
-  const now=W+'x'+H+'-'+view+(serving?'-serve':'')+((A.stage==='paint'||A.stage==='glass')&&zoom>1?'-z'+zoom.toFixed(2):'')
+  const now=W+'x'+H+'-'+view+(serving?'-serve':'')+(view==='wide'&&orders&&visitor?.who?'-v':'')+((A.stage==='paint'||A.stage==='glass')&&zoom>1?'-z'+zoom.toFixed(2):'')
   if(key!==now){
    if(grab)up(true)
    key=now
@@ -649,7 +674,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    const h=visitor.hands(v3b),R=S*Math.max(...A.piece.r)
    // clearly in front of the hands (they hold it from behind, so no finger pokes through) and higher, so its foot stays on screen
    h.x-=.9*R*.88;h.z-=.43*R*.88
-   body.position.lerp(h.setY(h.y-S*(foot+A.piece.height)*.58),Math.min(1,dt*7));body.visible=true
+   h.setY(h.y-S*(foot+A.piece.height)*.58)
+   // a tall pot held this low can drop below the bottom edge: lift it until its foot is on screen
+   if(c){for(let i=0;i<20;i++){stand.updateMatrixWorld(true);const q=stand.localToWorld(v3c.copy(h)).project(c);if((1-q.y)/2<=1-34/H)break;h.y+=.03}}
+   body.position.lerp(h,Math.min(1,dt*7));body.visible=true
   }
   // the customer walked out with the pot: the wheel stays empty until the next clay
   if(visitor.tick(dt,t,calm,c,open)==='gone'){body.position.set(0,base,0);body.visible=A.stage!=='prep'&&!(stored&&orders.sold(stored.id)&&A.stage==='ready')}
@@ -695,7 +723,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  function tap(u,v){
   if(!cam||grab)return
-  idle=0
+  idle=0;tapped[hintKey()]=true;if(hintOn){feel.hide();hintOn=false}
   if(A.stage==='prep'){if(prep.tap(aim(u,v),u*W,v*H))grab={kind:'prep',u,v};return}
   if(A.stage==='uses')return
   if(A.stage==='shop'){const id=shop.pick(aim(u,v));if(id){shop.select(id);layout()}return}
@@ -923,7 +951,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    return {stage:st,targets:t,rects}
   }
   window.__wheel={
-   stage:()=>A.stage,fire:()=>fireOf(A.piece),marks:()=>A.piece.marks.length,temp:()=>firing?firing.temp:0,clock:()=>firing?firing.clock:0,kneads:()=>prep.kneads,wet:()=>prep.wet,
+   stamps:()=>stampsOf(A.piece).n,stage:()=>A.stage,fire:()=>fireOf(A.piece),marks:()=>A.piece.marks.length,temp:()=>firing?firing.temp:0,clock:()=>firing?firing.clock:0,kneads:()=>prep.kneads,wet:()=>prep.wet,
    busy:()=>!!grab||prep.busy||!!firing?.busy,
    knead:()=>gesture(['lump','lumpPress','lump'],520),
    water:()=>gesture(['bowl','lump'],650),
@@ -948,7 +976,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    skipTrip:()=>{if(!trip)return false;endTrip();return true},
    // the automatic checks read these: the customer's path, and screen points of what the child touches now
    visitor:()=>visitor,stand:()=>stand,pot:()=>({body,S,base,foot,r:Math.max(...A.piece.r),h:A.piece.height}),
-   view:()=>({angle:A.angle,zoom,unit}),kilnKind:()=>climbing?'climb':firing?'small':'',
+   view:()=>({angle:A.angle,zoom,unit}),hint:()=>feel.visible?feel.kind:'',kilnKind:()=>climbing?'climb':firing?'small':'',
    targets:()=>qaTargets()
   }
  }
