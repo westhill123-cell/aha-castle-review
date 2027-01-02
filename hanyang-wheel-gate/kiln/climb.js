@@ -170,7 +170,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
  function firedLook(f){for(const c of chambers)for(const p of c.pots){p.m.color.copy(raw).lerp(p.glaze,f);p.m.roughness=.9-.55*f}}
  function enter(stage){
   group.visible=true;F.stage=stage;F.mode=null;F.anim=null;hand.hide();held.visible=false;veil.hidden=true;F.autoT=0;burst.visible=false
-  if(stage==='load'){Object.assign(F,{temp:0,clock:0,started:false,lit:false,sum:0,n:0,cool:0,idle:0,peak:0,end:0,bands:0,night:0,logs:[],good:0,beat:0,autoT:0});setPot(OUT);showBands(0);firedLook(0)}
+  if(stage==='load'){Object.assign(F,{temp:0,clock:0,started:false,lit:false,sum:0,n:0,cool:0,idle:0,peak:0,end:0,bands:0,night:0,logs:[],good:0,beat:0,autoT:0,sparks:0});setPot(OUT);showBands(0);firedLook(0)}
   else if(stage==='seal'||stage==='light'||stage==='heating'){setPot(tmp.set(0,base,0));F.idle=0;if(stage==='seal'){F.bands=0;showBands(0)}}
   else if(stage==='night'){F.night=0;veil.hidden=false;veil.classList.remove('go');void veil.offsetWidth;veil.classList.add('go')}
   else if(stage==='unseal'){showBands(3);firedLook(1);F.idle=0}
@@ -189,6 +189,9 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
    F.mode='pot';F.idle=0;F.off=[F.potAt.y-p.y,F.potAt.z-p.z];cue('wood',.4);return true
   }
   if(F.stage==='seal'&&F.bands<3&&caster.intersectObjects([brickReach,doorReach],false)[0]){F.mode='brick';F.idle=0;return true}
+  // 불 지피기 by hand too (원장님, 2027-01-02): tap the firebox mouth twice, a spark each time, the
+  // second one catches. It cannot fail.
+  if(F.stage==='light'&&!F.lit&&caster.intersectObjects([mouthReach],false)[0]){F.mode='spark';F.idle=0;return true}
   if(F.stage==='unseal'&&caster.intersectObjects([doorReach],false)[0]){F.mode='open';return true}
   if(F.stage==='heating'&&F.clock<WINDOW&&caster.intersectObjects(pile,false)[0]){F.mode='log';F.pickFlare=flaring();held.visible=true;cue('wood',.7);return true}
   return false
@@ -231,7 +234,12 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
   const mode=F.mode;F.mode=null;hand.hide()
   if(!mode||cancel){held.visible=false;if(mode==='pot')setPot(F.stage==='load'?OUT:tmp.set(0,base,0));return null}
   if(mode==='brick'){F.anim={kind:'brick',t:0};cue('wood',.45);return null}
-  if(mode==='light'){F.lit=true;F.temp=Math.max(F.temp,.1);cue('wood',.6);buzzOn&&buzz(16);F.anim={kind:'lit',t:0}
+  if(mode==='spark'){
+   F.sparks=(F.sparks||0)+1;cue('wood',.4);buzzOn&&buzz(10)
+   for(let i=0;i<7;i++)drops.spawn(tmp.set(MOUTH.x-.08,.58,MOUTH.z),tmp2.set(-.25-Math.random()*.2,.8,(Math.random()-.5)*.5),0xfff0a0,.22)
+   if(F.sparks<2){say('불씨가 튀었어! 한 번 더 눌러 봐.');return null}
+  }
+  if(mode==='light'||mode==='spark'){F.lit=true;F.temp=Math.max(F.temp,.1);cue('wood',.6);buzzOn&&buzz(16);F.anim={kind:'lit',t:0}
    for(let i=0;i<10;i++)drops.spawn(tmp.set(MOUTH.x-.05,.55,MOUTH.z),tmp2.set(-.3,1,(Math.random()-.5)*.5),0xffa032,.3)
    return null}
   if(mode==='open'){F.anim={kind:'open',t:0};cue('wood',.7);buzzOn&&buzz(24);return null}
@@ -257,11 +265,9 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
  }
  function tick(dt,t,calm){
   let out=null
-  // only 불 지피기 plays by itself now; 그릇 넣기 and 입구 막기 are by hand
+  // every kiln step is by hand now; only 식히기 (the night) passes by itself
   if(!F.anim&&!F.mode&&!F.hold){
    F.autoT+=dt
-   if(F.stage==='light'&&!F.lit&&F.autoT>.45){F.lit=true;F.temp=Math.max(F.temp,.1);cue('wood',.6);buzzOn&&buzz(16);F.anim={kind:'lit',t:0}
-    for(let i=0;i<10;i++)drops.spawn(tmp.set(MOUTH.x-.05,.55,MOUTH.z),tmp2.set(-.3,1,(Math.random()-.5)*.5),0xffa032,.3)}
   }
   if(F.anim){
    const A=F.anim;A.t+=dt
@@ -314,7 +320,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
     if(F.idle>3.2&&!F.mode){const s=(t*.9)%1,e=s*s*(3-2*s);hand.ghost(.62);hand.show('point',tmp.set(-.62,.95+.04*Math.sin(Math.PI*s),PILE.z+(STOKE.z-PILE.z)*e),tmp2.set(-.1,.2,-1),DOWN,.22,false)}
    }
    if(!calm&&F.temp>.35&&Math.random()<F.temp*dt*10)drops.spawn(tmp.set(MOUTH.x-.05,.6,MOUTH.z),tmp2.set(-.1,.9+F.temp,0),0xffc058,.25)
-  }else if(F.stage==='unseal'||F.stage==='seal'||F.stage==='load'){
+  }else if(F.stage==='unseal'||F.stage==='seal'||F.stage==='load'||(F.stage==='light'&&!F.lit)){
    F.idle+=dt
    if(F.stage==='load'&&F.idle>.8&&!F.mode&&!F.anim){
     const k=(t*.55)%1;hand.ghost(.62)

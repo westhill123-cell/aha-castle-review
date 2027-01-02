@@ -251,14 +251,14 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   return '<div class="reveal"><i style="background:'+sw+'"></i><b>'+name+'</b><span>'+fire+' 불로 구워졌어!'+(good?' 좋은 때 장작 '+good+'번':'')+'</span></div>'
  }
  function climbCard(phase){
-  // by hand: 그릇 넣기, 입구 막기, 장작 넣기(불빛 보기), 꺼내기; 불 지피기와 식히기는 저절로
-  const steps=['그릇 넣기 ✋','입구 막기 ✋','불 지피기','장작 넣기 ✋','식히기','꺼내기 ✋'],at={load:0,seal:1,light:2,heating:3,night:4,unseal:5,unload:5,home:6,back:6}[phase]
+  // by hand: 그릇 넣기, 입구 막기, 불 지피기, 장작 넣기(불빛 보기), 꺼내기; 식히기만 저절로
+  const steps=['그릇 넣기 ✋','입구 막기 ✋','불 지피기 ✋','장작 넣기 ✋','식히기','꺼내기 ✋'],at={load:0,seal:1,light:2,heating:3,night:4,unseal:5,unload:5,home:6,back:6}[phase]
   const road='<ol class="climbSteps">'+steps.map((w,i)=>'<li class="'+(i<at?'done':i===at?'now':'')+(w.includes('✋')?' hand':'')+'">'+w+'</li>').join('')+'</ol>'
   const legend='<p class="fireKey"><span><i style="background:#c42a12"></i>빨강 은은한 불</span> <span><i style="background:#ff7a18"></i>주황 맑은 불</span> <span><i style="background:#fff0b8"></i>노란 흰빛 센 불</span></p>'
   const card=(title,words,extra='')=>road+'<div class="advice climb"><b>'+title+'</b><span class="say">'+words+'</span>'+extra+'</div>'
   if(phase==='load')return card('오름가마 · 그릇 넣기','산비탈을 따라 칸이 이어진 큰 가마야. 나무판 위 내 그릇을 가마 입구 쪽으로 끌어 넣어.')
   if(phase==='seal')return card('입구 막기','흙벽돌 더미를 눌러 칸 입구를 막아. 한 번 누를 때마다 한 줄씩 쌓여. ('+(firing?.bands||0)+'/3)')
-  if(phase==='light')return card('불 지피기','맨 아래 아궁이에 불을 붙였어.')
+  if(phase==='light')return card('불 지피기','맨 아래 아궁이를 두 번 눌러 불씨를 튀겨 불을 붙여.')
   if(phase==='heating')return card('장작 넣기 · 불빛 보기','장작을 끌어 가마 옆 불구멍에 넣어 봐. 불구멍이 노랗게 환해질 때 넣으면 좋아! 끝날 때 불빛 색이 그릇 빛깔이 돼.',gauge+'<progress max="'+WINDOW+'" value="0"></progress>'+legend)
   if(phase==='night')return card('식히기','하룻밤이 지나도록 가마가 천천히 식어.')
   if(phase==='home')return card('다 구웠어!','그릇을 안고 성안 그릇집으로 돌아가자.',gauge)+revealCard()+'<div class="lower">'+btn('goHome','그릇집으로 돌아가기','next','fire')+'</div>'
@@ -392,7 +392,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  // are what the overlap check (qa-browser.js) judges.
  function uiBoxes(){
   const out=[];if(!ui)return out
-  for(const e of document.querySelectorAll('#turner .order,#turner .advice,#turner .kit,#turner .lower,#turner .shelf,#turner .climbSteps,.purse')){
+  for(const e of document.querySelectorAll('#turner .order,#turner .advice,#turner .kit,#turner .lower,#turner .shelf,#turner .climbSteps,#turner .paints,#turner .strokeTip,.purse')){
    if(e.hidden)continue;const st=window.getComputedStyle(e);if(st.display==='none'||st.visibility==='hidden')continue
    const b=e.getBoundingClientRect();if(b.width>2&&b.height>2)out.push(b)
   }

@@ -239,7 +239,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  // are what the overlap check (qa-browser.js) judges.
  function uiBoxes(){
   const out=[];if(!ui)return out
-  for(const e of document.querySelectorAll('#turner .order,#turner .advice,#turner .kit,#turner .lower,#turner .shelf,#turner .climbSteps,.purse')){
+  for(const e of document.querySelectorAll('#turner .order,#turner .advice,#turner .kit,#turner .lower,#turner .shelf,#turner .climbSteps,#turner .paints,#turner .strokeTip,.purse')){
    if(e.hidden)continue;const st=window.getComputedStyle(e);if(st.display==='none'||st.visibility==='hidden')continue
    const b=e.getBoundingClientRect();if(b.width>2&&b.height>2)out.push(b)
   }
