@@ -192,7 +192,7 @@ function level(p,amount){
 function load(){
  try{
   const s=JSON.parse(localStorage.getItem(KEY))
-  if(s?.v===1&&typeof s.done==='object'&&Number.isSafeInteger(s.coins)&&s.coins>=0)return {v:1,active:byId[s.active]?s.active:null,done:s.done,coins:s.coins,seen:Number.isSafeInteger(s.seen)?s.seen:0,tools:Array.isArray(s.tools)?s.tools.filter(x=>typeof x==='string'):[],dex:s.dex&&typeof s.dex==='object'?s.dex:{},top:Number.isSafeInteger(s.top)&&s.top>=0&&s.top<1000?s.top:0}
+  if(s?.v===1&&typeof s.done==='object'&&Number.isSafeInteger(s.coins)&&s.coins>=0)return {v:1,active:byId[s.active]?s.active:null,done:s.done,coins:s.coins,seen:Number.isSafeInteger(s.seen)?s.seen:0,tools:Array.isArray(s.tools)?s.tools.filter(x=>typeof x==='string'):[],dex:s.dex&&typeof s.dex==='object'?s.dex:{},top:Number.isSafeInteger(s.top)&&s.top>=0&&s.top<1000?s.top:0,showPts:Number.isSafeInteger(s.showPts)&&s.showPts>=0&&s.showPts<10000?s.showPts:0}
  }catch{}
  return {v:1,active:null,done:{},coins:0,seen:0,tools:[],dex:{}}
 }
@@ -271,7 +271,9 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   get reach(){const x=R.mode==='check'&&R.steps[R.i];return x&&(x.k==='tall'||x.k==='low')?foot+(x.k==='tall'?1.25:.75)*2*R.m.rmax+.2:0},
   // the best score ever reached: a title never goes down, even if an order is dropped later
   get rank(){const p=api.points;if(!(st.top>=p)){st.top=p;save(st)}return st.top},
-  get points(){return Object.entries(st.done).reduce((n,[id,d])=>n+(!byId[id]||d?.skipped?0:Number.isSafeInteger(d?.stars)?d.stars:byId[id].needs.length)+(Number.isSafeInteger(d?.bonus)?d.bonus:0),0)},
+  // 솜씨 점수 from works sold to 선비·늙은 도공·화원·동네 아이들 at the stall (limited per day by exhibit.js)
+  addShow(n){if(!Number.isSafeInteger(n)||n<=0)return false;st.showPts=(st.showPts||0)+n;save(st);return true},
+  get points(){return (st.showPts||0)+Object.entries(st.done).reduce((n,[id,d])=>n+(!byId[id]||d?.skipped?0:Number.isSafeInteger(d?.stars)?d.stars:byId[id].needs.length)+(Number.isSafeInteger(d?.bonus)?d.bonus:0),0)},
   get coins(){return purse.balance()},get bonus(){return R.bonus||[]},
   locked(o){return api.points<LEVELS[o.level].at},get stars(){return R.result?.stars||0},get pay(){return R.result?api.order?.pay[R.result.stars-1]||0:0},get lines(){return R.lines||[]},get paid(){return R.paid},get paidTo(){return R.order},get paidStars(){return R.paidStars||0},
   offer,

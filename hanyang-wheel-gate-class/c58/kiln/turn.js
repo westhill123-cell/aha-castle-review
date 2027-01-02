@@ -1,5 +1,5 @@
 import {playWidth as W,playHeight as H} from '../dawn/viewport.js'
-import {list,store,hang,current} from './records.js'
+import {list,store,hang,current,selected as onStand} from './records.js'
 import {makeShow} from './exhibit.js'
 import {rowAdd} from './stall.js'
 import {kiln} from './oven.js'
@@ -111,7 +111,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let spunTold=false,voiceOn=(()=>{try{return localStorage.getItem('han.wheel.voice')==='1'}catch{return false}})(),spoken='',heard='',lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let selling=null,buying=null,spunTold=false,voiceOn=(()=>{try{return localStorage.getItem('han.wheel.voice')==='1'}catch{return false}})(),spoken='',heard='',lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -194,12 +194,42 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const r=show.visit(stored,orig);lastShow=r
   if(r.seenBefore){notify?.(r.note);return}
   if(!calmNow&&visitor&&A.open){parade={r,i:0,phase:'want'};showPurse();layout();say('지나가던 장터 사람들이 '+stored.no+'호를 보러 들렀어. 한 사람씩 별을 줄 거야.');return true}
-  showSummary(r)
+  startSelling(r);return true
  }
  function showSummary(r){
-  const line=r.rows.map(x=>x.name+' '+'★'.repeat(x.stars)+(x.coin&&r.coins?' '+x.coin+'닢':'')).join(' · ')
-  notify?.('장터 손님: '+line+' → 엽전 '+r.coins+'닢 (오늘 '+r.day+'/15닢)'+(r.note?' '+r.note:''))
-  if(r.coins){cue?.('wood',.7);buzzOn&&buzz(20)}
+  const line=r.rows.map(x=>x.name+' '+'★'.repeat(x.stars)).join(' · ')
+  notify?.('장터 손님: '+line+(r.note?' '+r.note:''))
+ }
+ // 팔기 (원장님 2027-01-02 "추천대로"): after the three have looked, the child sells to one of them or keeps the work
+ function startSelling(r){
+  showSummary(r);if(!stored){drop();layout();return}
+  selling={id:stored.id,note:r.note||''};A.stage='ready';showPurse();layout()
+  say('누구에게 팔까? 선비·늙은 도공·화원은 솜씨 점수를, 장사꾼·마님은 엽전을 줘. 간직해도 돼.')
+ }
+ function sellCard(){
+  const offers=show.offers(selling.id)
+  const gift=o=>{const a=[];if(o.pts)a.push('솜씨 '+o.pts+'점');if(o.coins)a.push('엽전 '+o.coins+'닢');return a.length?a.join(' + '):(selling.note?'같은 그릇이라 값 없음':'오늘 한도가 다 찼어')}
+  return '<div class="order sell"><b>누구에게 팔까?</b>'+offers.map(o=>'<div class="sellRow"><span>'+o.name+' '+'★'.repeat(o.stars)+'</span><small>'+gift(o)+'</small>'+btn('sell'+o.i,'팔기','next')+'</div>').join('')+
+   '<p class="skill">오늘 전시로 받은 것: 솜씨 '+(6-show.ptsLeft())+'/6점 · 엽전 '+(15-show.dayLeft())+'/15닢</p><div class="pair">'+btn('keep','간직하기','back')+'</div></div>'
+ }
+ // the buyer comes back in, takes the pot in both hands, bows and walks out with it
+ function buyTick(dt,t,c){
+  const B=buying
+  visitor.quiet(false);visitor.room(false)
+  visitor.want({id:'view-'+B.r.id})
+  if(B.phase==='want'&&visitor.here){visitor.receive();B.phase='recv';B.t=0}
+  if(B.phase==='recv'){B.t+=dt;if(B.t>.7){const a=[];if(B.r.pts)a.push('솜씨 '+B.r.pts+'점');if(B.r.coins)a.push('엽전 '+B.r.coins+'닢');visitor.happy((B.r.name+': 잘 쓸게요!')+(a.length?' '+a.join(' + '):''),3);B.phase='happy';cue?.('wood',.5);buzzOn&&buzz(16)}}
+  if(visitor.carrying){const h=visitor.hands(v3b),R=S*Math.max(...A.piece.r);h.x-=.9*R*.88;h.z-=.43*R*.88;h.setY(h.y-S*(foot+A.piece.height)*.58)
+   if(c){for(let i=0;i<40;i++){stand.updateMatrixWorld(true);const q=stand.localToWorld(v3c.copy(h)).project(c);if((1-q.y)/2<=1-40/H)break;h.y+=.03}}
+   body.position.lerp(h,Math.min(1,dt*7));body.visible=true}
+  const gone=visitor.tick(dt*1.6,t,false,c,true)==='gone'
+  if(B.phase==='happy'&&!visitor.who){
+   buying=null;visitor.want(null);body.position.set(0,base,0)
+   try{if(localStorage.getItem(onStand)===B.id)localStorage.removeItem(onStand)}catch{}
+   const a=[];if(B.r.pts)a.push('솜씨 점수 '+B.r.pts+'점');if(B.r.coins)a.push('엽전 '+B.r.coins+'닢')
+   notify?.(B.r.name+'에게 팔았어'+(a.length?': '+a.join(', '):'')+'.')
+   freshAfterSale();A.goal='show';showPurse();layout();say(B.r.name+'에게 팔았어. 선반에 기록이 남아. 새 흙으로 또 빚어 봐.')
+  }
  }
  // 전시 장면: 행인 셋이 차례로 그릇 앞에 와서 멈추고, 별과 한마디를 남기고 떠난다 (한 명 약 2.5초)
  function paradeTick(dt,t,c){
@@ -213,11 +243,12 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    if(P.phase==='want'&&visitor.here){const coin=P.r.coins&&row.coin?' '+row.coin+'닢':'';visitor.happy(row.name+': '+row.say+coin,row.stars);P.phase='happy';cue?.('tint',.5,.35);if(coin){cue?.('wood',.5);buzzOn&&buzz(12)}}
    else if(P.phase==='happy'&&!visitor.who){P.i++;P.phase='want'}
   }else{
-   parade=null;visitor.want(null);showSummary(P.r);showPurse();drop();layout();return
+   parade=null;visitor.want(null);startSelling(P.r);return
   }
   visitor.tick(dt*2.2,t,false,c,true)
  }
  function exhibit(){
+  if(stored&&show?.soldTo(stored.id)){say('이 그릇은 '+show.soldTo(stored.id)+'에게 팔았어. 새 흙으로 빚어 봐.');return}
   if(stored&&orders?.sold(stored.id)){say('이 그릇은 이미 손님께 드렸어. 새 흙으로 빚어 봐.');return}
   if(!stored){
    const work=store(A.piece,A.angle,parentID)
@@ -234,6 +265,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function stampsOf(p){const g=p.goodLogs||0,m=strokesOf(p);return {n:1+(g>=2?1:0)+(m>=5?1:0),g,m}}
  function stampRow(p){const s=stampsOf(p);return '<p class="stamps"><b>솜씨 도장</b> '+[0,1,2].map(i=>'<i class="'+(i<s.n?'on':'')+'"></i>').join('')+'<small>완성 · 좋은 장작 '+Math.min(s.g,2)+'/2 · 붓질 '+Math.min(s.m,5)+'/5</small></p>'}
  function cabinet(){
+  if(selling&&show)return sellCard()
   const works=list(),n=stored?.no,placed=!!stored&&current()?.id===stored.id
   const parent=works.find(w=>w.id===stored?.recipe.from)
   const title=stored?(n+'호'+(placed?' · 장터 전시 중':' · 내 선반')):'그릇집 주인'
@@ -243,10 +275,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const gone=orders&&stored?orders.gave(stored.id):null
   const act=gone&&USES?btn('visit',gone.who+'에게 가 보기','next','fire'):placed?btn('street','거리에서 보기','next','fire'):btn('hang',stored?'이 작품 전시':'보관하고 전시','next','fire')
   const tag='<em class="fireTag f'+fireOf(A.piece)+'">'+burnt.name+'</em>'
-  const given=orders&&stored?orders.gave(stored.id):null
+  const given=(orders&&stored?orders.gave(stored.id):null)||(show&&stored&&show.soldTo(stored.id)?{who:show.soldTo(stored.id)}:null)
   return (orders?orderCard():'')+'<div class="advice"><b>'+(given?n+'호 · '+given.who+'께 드림':title)+tag+'</b><span class="say">'+desc+'</span>'+(orders?'':stampRow(A.piece))+(show&&!given&&!placed&&!orders.order&&act.includes('data-w="hang"')?viewersLine():'')+browseUI+'</div>'+
    '<div class="kit">'+btn('spin','물레')+(draft?btn('draft','작업대로'):btn('revise',stored?'본떠 빚기':'더 빚기','palm'))+
-   (stored&&!draft?btn('fresh','새 흙','reset'):'')+(orders?btn('shop','도구 가게','next'):'')+'</div><div class="lower">'+act+'</div>'
+   (stored&&!draft?btn('fresh','새 흙','reset'):'')+(show&&stored&&!given&&show.offers(stored.id).length?btn('sellNow','팔기','next'):'')+(orders?btn('shop','도구 가게','next'):'')+'</div><div class="lower">'+act+'</div>'
  }
  // the customer's order slip: who asks, what for, the price in 엽전, and each thing asked for
  function orderCard(){
@@ -748,6 +780,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function visitTick(dt,t,calm,c){
   calmNow=!!calm
   if(parade){paradeTick(dt,t,c);return}
+  if(buying){buyTick(dt,t,c);return}
   const open=A.open&&(A.stage==='ready'||A.stage==='prep')
   const m=orders.mode,who=m==='paying'||m==='paid'?orders.paidTo:orders.order||(offering?orders.offer():null)
   visitor.want(open?who:null)
@@ -918,7 +951,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  panel.onclick=e=>{
   const k=e.target.closest('button')?.dataset.w
   if(k==='voice'){voiceOn=!voiceOn;try{localStorage.setItem('han.wheel.voice',voiceOn?'1':'0')}catch{};for(const b of panel.querySelectorAll('.voiceBtn'))b.remove();spoken='';if(!voiceOn&&voiceOK)speechSynthesis.cancel();voiceTick();return}
-  if(!k||grab||parade)return
+  if(!k||grab||parade||buying)return
   cue?.('tint',.5,.2)
   if(k==='dexClose'){A.dexOpen=false;layout();return}
   if(shop&&k==='shop'){beforeShop=A.stage;A.stage='shop';shop.select(null);layout();return}
@@ -1000,6 +1033,12 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   if(k==='zoom'){zoom=zoom>1?1:1.7;layout();return}
   if(k==='paintsFold'||k==='paintsOpen'){paintsMini=k==='paintsFold';layout();return}
+  if(selling&&k==='keep'){const shelf=selling.shelf;selling=null;if(!shelf)drop();layout();return}
+  if(k==='sellNow'&&show&&stored&&show.offers(stored.id).length){selling={id:stored.id,note:'',shelf:true};layout();say('그때 보고 간 세 사람 중에 누구에게 팔까?');return}
+  if(selling&&/^sell\d$/.test(k)){
+   const r=show.sell(selling.id,+k.slice(4),n=>orders.addShow(n));if(!r)return
+   const id=selling.id;selling=null;buying={r:{...r},id,phase:'want'};showPurse();layout();say(r.name+'이(가) 그릇을 가지러 와.');return
+  }
   if(k==='gup'){
    // 굽칼 (명장 10닢): each press pares the foot a little slimmer, down to the clay's own limit
    // the foot may go down to about half the pot's widest part, less so higher up, so a few presses finish it
@@ -1103,7 +1142,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
    glaze:()=>gesture([front(.7),front(.35)],500),holdBrush:(ms=2000,t=.5)=>gesture([front(t),front(t)],ms),
    uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,points:()=>orders?orders.points:0,rank:()=>orders?orders.rank:0,title:()=>orders?titleOf(orders.rank):'',purseText:()=>purse.textContent,order:()=>orders?.order?.id||'',
-   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,voice:()=>voiceOn,heard:()=>heard,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
+   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,selling:()=>!!selling,buying:()=>!!buying,voice:()=>voiceOn,heard:()=>heard,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',
    log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
