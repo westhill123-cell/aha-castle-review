@@ -1,0 +1,105 @@
+/* Small hands can use a tap or hold a reel button. The central clear
+   area shows the silk and mount in the shop and the open sky outside. */
+#kitesUI{position:absolute;inset:0;pointer-events:none;color:#fff4d8}
+#kitesUI button{pointer-events:auto;touch-action:manipulation}
+#kitesUI svg{pointer-events:none}
+#kitesUI .kiteStack,.kiteStack button,#kiteDock,#skyButtons,#kiteHint,#threadScale,.gaugeTop,#slatCount{
+ display:flex;align-items:center;justify-content:center
+}
+.kiteStack{
+ position:absolute;left:var(--edge);top:47%;flex-direction:column;gap:8px;border-radius:21px;
+ transform:translateY(-50%);padding:8px;
+ background:linear-gradient(#162f37f5,#101e2fef);box-shadow:inset 0 0 0 1px #ffeeae9a,0 4px 17px #24222c45
+}
+.kiteStack>span{font-weight:800;font-size:clamp(14px,1.1vw,19px);color:#ffe78d;line-height:1.24;padding:3px 0}
+.kiteStack button{
+ --key:clamp(74px,6.21vw,97px);width:var(--key);min-height:51px;color:#fff5db;
+ flex-direction:column;gap:3px;border-radius:15px;padding:6px 0;
+ font-size:clamp(15px,1.18vw,19px);letter-spacing:-.16px;
+ font-weight:810;line-height:1.21;white-space:nowrap
+}
+.kiteStack button[aria-pressed=true]{
+ color:#41210f;background:linear-gradient(#ffefb6,#fab145);box-shadow:0 0 0 1.9px #ffefac,0 2px 7px #25150b52
+}
+.kiteStack canvas{pointer-events:none;width:78%;height:auto;filter:drop-shadow(0 1px 3px #21170745)}
+.kiteStack svg{height:34px;width:34px}
+.kiteStack b{font:inherit}
+#viewBox{right:var(--edge);left:auto}
+#toPrinter{position:absolute;right:var(--edge);top:49%;font-size:clamp(15px,1.26vw,20px);min-height:45px;padding:6px 14px}
+#kiteDock{position:absolute;left:50%;bottom:calc(var(--bottom) + 4px);transform:translateX(-50%);max-width:99vw;width:max-content;gap:10px;flex-direction:column}
+#kiteHint{
+ text-align:center;text-wrap:balance;font-weight:785;line-height:1.28;letter-spacing:-.25px;
+ font-size:clamp(16px,1.35vw,22px);padding:10px 20px;min-height:42px;
+ background:linear-gradient(#1c3a3ef2,#142d37f0);box-shadow:0 5px 17px #40180133,inset 0 0 0 1.2px #ffedbb79;border-radius:22px
+}
+#skyButtons{gap:9px;white-space:nowrap}
+#skyButtons .kiteKey,#slatCount{
+ border-radius:32px;padding:7px clamp(16px,1.67vw,27px);font-size:clamp(16px,1.36vw,22px);
+ min-height:51px;line-height:1.27;white-space:nowrap;font-weight:805
+}
+#skyButtons .sunny{background:linear-gradient(#fff5bf,#ffbb4b);color:#4b2310;box-shadow:inset 0 0 0 2px #fff3c2,0 4px #955322,0 6px 13px #3316066e}
+#skyButtons #slatCount{background:#59402aea;color:#fff4d3;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1.5px #ffeaab9f}
+#threadScale{
+ min-height:52px;min-width:125px;gap:4px;padding:4px 16px 7px;flex-direction:column;
+ background:#132d33f2;box-shadow:0 1px 5px #52241555,inset 0 0 0 1.5px #f6e4b3a1;
+ border-radius:20px;color:#ffefb6;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums
+}
+.gaugeTop{gap:7px}
+.gaugeTop svg{width:27px;height:27px;transform:rotate(var(--rotation,0rad))}
+.gaugeLine{width:100%;height:6px;background:#071b20;border-radius:5px;overflow:hidden}
+.gaugeLine i{display:block;width:var(--amount,15%);height:100%;background:#fdb84b;border-radius:6px}
+#reelDown,#reelUp{touch-action:none;-webkit-touch-callout:none}
+#reelDown::before,#reelUp::after{font-weight:950;font-size:1.05em}
+#reelDown::before{content:'− ';color:#ffdd8c}
+#reelUp::after{content:' +'}
+@media (orientation:portrait),(max-width:480px){
+ #kitesUI .kiteStack{flex-direction:row;transform:none;top:calc(var(--top) + 71px);padding:6px;gap:5px}
+ #wingPicks{left:50%;translate:-50%}
+ #wingPicks button{width:clamp(62px,17.8vw,86px)}
+ #flyKeys{position:absolute;display:flex;justify-content:center;align-items:center;width:100%;top:calc(var(--top) + 72px);gap:9px}
+ #flyKeys .kiteStack{position:static;padding:5px}
+ #flyKeys button{font-size:clamp(11.8px,3.22vw,16px);width:clamp(42px,14vw,74px);letter-spacing:-.47px}
+ #flyKeys svg{height:26px;width:26px}
+ #airBox>span{display:none}
+ #toPrinter{top:auto;bottom:calc(var(--bottom) + 127px);left:50%;transform:translateX(-50%);right:auto}
+}
+@media(max-width:575px){
+ #skyButtons{gap:6px}
+ #skyButtons .kiteKey,#slatCount{padding:6px clamp(5px,2.55vw,13px);font-size:clamp(14px,3.76vw,16px);min-height:47px;letter-spacing:-.19px}
+ #kiteDock{gap:8px}
+ #kiteHint{max-width:95vw;font-size:16px;padding:8px 12px}
+ #threadScale{min-width:77px;padding:4px 10px 7px;min-height:48px;font-size:15px}
+ .gaugeTop{gap:4px}
+ .gaugeTop svg{width:21px;height:21px}
+}
+@media(max-width:365px){
+ #skyButtons{gap:5px}
+ #skyButtons .kiteKey,#slatCount{font-size:13px;padding:5px 7px}
+ #flyKeys .kiteStack{gap:3px;padding:4px}
+ #flyKeys button{min-width:40px;max-width:13.9vw}
+ #threadScale{padding:4px 6px 7px;min-width:72px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #kiteDock{flex-direction:row;bottom:var(--bottom);gap:7px}
+ #kiteHint{font-size:15px;width:clamp(176px,30vw,336px);min-height:48px;padding:6px 10px}
+ #skyButtons{gap:6px}
+ #skyButtons .kiteKey,#slatCount{min-height:46px;padding:6px 12px;font-size:15px}
+ #kitesUI .kiteStack{top:50%;padding:6px;gap:4px}
+ #kitesUI .kiteStack button{width:60px;min-height:46px;padding:4px 0;font-size:14px}
+ #kitesUI .kiteStack svg{width:26px;height:26px}
+ .kiteStack>span{display:none}
+ .kiteStack canvas{width:54%}
+ #threadScale{min-width:85px;min-height:46px;padding:4px 9px 6px;font-size:15px}
+ #threadScale svg{width:21px;height:21px}
+ #toPrinter{padding:6px 10px;font-size:14px;right:var(--edge);bottom:auto;top:47%;left:auto;transform:none}
+}
+@media(max-height:385px) and (orientation:landscape),(max-width:710px) and (orientation:landscape){
+ #skyButtons .kiteKey,#slatCount{font-size:13px;padding:5px 8px;letter-spacing:-.16px}
+ #skyButtons{gap:5px}
+ #kiteHint{font-size:14px;padding:6px 9px;max-width:35vw}
+ #kitesUI .kiteStack{top:51%;padding:5px}
+ #kitesUI .kiteStack button{font-size:12px;line-height:1.1;min-height:43px;width:51px;gap:2px}
+ #kitesUI .kiteStack svg{width:23px;height:23px}
+ #kitesUI .kiteStack canvas{width:27px}
+ #threadScale{padding:4px 6px 7px;min-width:72px}
+}

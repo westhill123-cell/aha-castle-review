@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>살아 있는 한양 · 장터 산책</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="./00_Director/fonts/Pilot.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./stroll.css"><link rel="stylesheet" href="./banquet/letters.css"><link rel="stylesheet" href="./shops.css"><link rel="stylesheet" href="./voices.css"><link rel="stylesheet" href="./sunwalk.css"><link rel="stylesheet" href="./almanac.css"><link rel="stylesheet" href="./notebook.css"><link rel="stylesheet" href="./photo.css"><link rel="stylesheet" href="./recovery.css"><link rel="stylesheet" href="./dawn/look.css"><link rel="stylesheet" href="./dawn/ceiling.css"><link rel="stylesheet" href="./dawn/garden.css"><link rel="stylesheet" href="./dawn/impress.css"><link rel="stylesheet" href="./dawn/skies.css"><link rel="stylesheet" href="./dawn/chime.css"><link rel="stylesheet" href="./dawn/scroll.css"><link rel="stylesheet" href="./dawn/reading.css"><link rel="stylesheet" href="./history/entry.css"><link rel="stylesheet" href="./museum/book.css"><link rel="stylesheet" href="./museum/size.css"><link rel="stylesheet" href="./museum/field.css"><link rel="stylesheet" href="./museum/streetLook.css"></head>
+<body data-mode="street">
+<canvas id="world" aria-label="한양 장터와 개울. 화면을 밀어 둘러보고, 길이나 가게를 누르면 걸어가요."></canvas><div class="veil"></div>
+<div id="street">
+ <div id="heading"><b>한양</b><a id="outbound" href="/road/" aria-label="광화문까지 걸어가기"><svg viewBox="0 0 42 34" width="34" aria-hidden="true"><path fill="#e17046" d="M8 10H34V23H8Z"/><path fill="#f9de93" d="M4 22H38V33H4ZM2 13Q17 15 21 7Q25 15 40 13L36 18H6ZM6 3Q20 5 21 1Q23 5 36 3L31 8H11Z"/><path fill="#17393c" d="M9 33v-5a2 2 0 0 1 4 0v5m5 0v-5a3 3 0 0 1 6 0v5m5 0v-5a2 2 0 0 1 4 0v5"/></svg><span>광화문 길</span></a></div>
+ <button class="navy" id="where">산책 지도</button>
+ <button class="navy" id="compose" aria-label="한양 엽서 만들기"><svg viewBox="0 0 30 30" fill="none" stroke-width="2" stroke="#ffe3a0" aria-hidden="true"><path d="M5 9H9L11 5H19L21 9H25Q28 9 28 12V22Q28 25 25 25H5Q2 25 2 22V12Q2 9 5 9Z"/><circle cx="15" cy="16.5" r="5.5"/><circle cx="23.5" cy="12.5" r=".8" fill="#ffe3a0"/></svg>엽서</button>
+ <div id="sights"></div>
+ <button id="raiseEyes" class="navy" data-place="gate" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M5 17l7-6 7 6 M5 10l7-6 7 6" fill="none" stroke="#ffcb6c" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>천장 보기</button>
+ <section id="hello" hidden aria-label="장터 이웃">
+  <div aria-live="polite"><strong></strong><p></p></div>
+  <button id="see" class="see"></button><button id="quiet" aria-label="인사말 닫기">×</button>
+ </section>
+ <div id="pad" aria-label="밀어서 걷기"><i></i></div>
+ <div id="tip">길을 톡 누르면 걸어가요</div>
+ <button id="findCat" class="navy" hidden>고양이 다시 보기</button>
+ <button id="pausePath" class="navy" hidden>잠깐 멈추기</button>
+</div>
+<div id="game" hidden>
+ <button id="exit" class="navy" aria-label="거리로"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7"><path d="M11 4L3 12L11 20M3 12H22"/></svg>거리로</button><div id="readHead"><b id="zone"></b><button type="button" id="readOpen" aria-expanded="false" aria-controls="folio" hidden></button></div>
+ <div id="photoFrame" hidden></div>
+ <div id="cardUI" class="tray craft" hidden></div>
+ <div id="clothUI" class="tray" hidden></div>
+ <div id="sunUI" class="tray craft" hidden></div>
+ <div id="gateUI" hidden></div>
+ <div id="gardenUI" hidden></div>
+ <div id="woodcutUI" hidden></div>
+ <div id="kitesUI" hidden></div>
+ <div id="chimeUI" hidden></div>
+  <div id="gamUI" class="tray craft" hidden></div>
+ <div id="jarUI" class="tray craft" hidden></div>
+ <div id="yardUI" class="tray" hidden></div>
+ <div id="riverUI" class="tray" hidden></div>
+</div>
+<button class="navy" type="button" id="foley" aria-label="장터 소리 켜기" aria-pressed="false">
+ <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25">
+  <path fill="currentColor" d="M4 12H9L16 6V26L9 20H4Z"/>
+  <path class="off" d="M21 13L28 20M28 13L21 20"/>
+  <path class="on" d="M21 12Q25 16 21 20M25 8Q33 16 25 24"/>
+ </svg>
+</button>
+<button id="robot" aria-label="뚝딱봇 부르기" aria-expanded="false"><span id="pal"></span><b>뚝딱봇</b></button>
+<button id="message" hidden></button><p role="status" id="toast" hidden></p>
+<dialog id="plan" aria-labelledby="mapHead" data-view="map">
+ <form method="dialog"><button class="round" aria-label="지도 닫기">×</button></form>
+ <div id="atlas">
+  <button id="lookSettings" aria-label="시선 설정" aria-haspopup="dialog" aria-controls="sight"><svg viewBox="0 0 28 26" aria-hidden="true"><path d="M1 13Q14 -4 27 13Q14 30 1 13Z" stroke="currentColor" stroke-width="2.5" fill="#fff6e0"/><circle cx="14" cy="13" r="5.8" fill="#33594f"/><circle cx="16" cy="11" r="2.1" fill="white"/></svg><span>시선</span></button>
+  <div class="atlasHeader"><h2 id="mapHead">한양 산책 지도</h2><p><a href="/history/atlas/" class="oldMap">옛 한양과 서울 비교하기 ›</a></p></div>
+  <div id="paper"></div>
+  <div id="memories"></div>
+  <div class="atlasGo">
+   <button id="home">처음 자리로</button>
+   <button id="book"><svg aria-hidden="true" viewBox="0 0 40 40" fill="none"><path d="M4 8Q14 4 20 10Q24 4 36 8V33Q27 29 20 35Q13 29 4 33Z" fill="#ffa644"/><path d="M5 6Q13 4 19 9V31Q12 27 5 30ZM21 9Q27 4 35 6V30Q26 27 21 31Z" fill="#fff3ca"/><path d="M9 13l7 2m-7 4 7 2m8-7 7-1m-7 7 7-1" stroke="#c27c4b" stroke-width="2" stroke-linecap="round"/></svg>산책 수첩</button>
+  </div>
+ </div>
+ <section id="entries" hidden>
+  <div id="pagesHead"><button id="toMap">지도로</button><h2 id="bookHead">산책 수첩</h2></div>
+  <div id="pictureFrame"><canvas id="sketch" width="930" height="415" role="img"></canvas></div>
+  <div id="leafText" aria-live="polite"><h3 id="tokenTitle"></h3><p id="tokenBody"></p></div>
+  <div id="flip"><button id="leafBack">‹ 앞장</button><b id="leafNo"></b><button id="leafNext">뒷장 ›</button></div>
+  <div id="leafActions"><button id="moreFriends">다른 이웃</button><button id="tokenGo"></button></div>
+ </section>
+</dialog>
+<dialog id="sight" aria-labelledby="sightHead">
+ <form method="dialog"><button class="round" aria-label="시선 설정 닫기">×</button></form>
+ <h2 id="sightHead">어떻게 둘러볼까요?</h2>
+ <p class="swipeHint">
+  <svg width="61" height="34" viewBox="0 0 61 34" aria-hidden="true">
+   <path d="M5 9H53M46 3L54 9 46 15" fill="none" stroke="#22756a" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M22 30C13 26 9 19 12 17Q14 15 18 19V9C18 5 24 4 24 9V15Q27 13 29 16Q32 14 34 18Q40 16 38 23L35 30Z" fill="#ffd491" stroke="#744024" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>
+  오른쪽으로 밀면
+ </p>
+ <div class="lookOptions">
+  <button data-look="direct" aria-pressed="true">
+   <svg viewBox="0 0 120 42" aria-hidden="true"><use href="#sightEye"/></svg>
+   <strong>오른쪽을 봐요</strong><small>위로 밀면 위를 봐요.</small>
+  </button>
+  <button data-look="scenery" aria-pressed="false">
+   <svg viewBox="0 0 120 42" aria-hidden="true"><use href="#sightEye" transform="translate(120 0) scale(-1 1)"/></svg>
+   <strong>왼쪽을 봐요</strong><small>위로 밀면 아래를 봐요.</small>
+  </button>
+ </div>
+ <form method="dialog"><button id="sightDone">이렇게 볼게요</button></form>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><g id="sightEye">
+   <path d="M5 21 Q31 -13 59 21 Q31 55 5 21Z" stroke="currentColor" stroke-width="3.6" fill="#fffefa"/>
+   <circle cx="40" cy="21" r="10" fill="#173f47"/><circle cx="43" cy="17" r="3.2" fill="white"/>
+   <path d="M72 21H112M99 9L112 21 99 33" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></defs>
+ </svg>
+</dialog>
+<div id="shade"></div><div id="load"><span class="loader"></span><strong>살아 있는 한양</strong><span>장터에 놀러 가요</span></div>
+<script src="./recovery.js"></script>
+<script type="module" src="./stroll.js"></script><div id="gateTag" style="position:fixed;left:50%;bottom:3px;transform:translateX(-50%);z-index:99;pointer-events:none;font:11px/1.2 system-ui,sans-serif;color:#fff;background:#0007;padding:2px 7px;border-radius:8px">검수판 수업판 24차</div></body></html>

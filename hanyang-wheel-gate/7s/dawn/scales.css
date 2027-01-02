@@ -1,0 +1,101 @@
+/* Equal-arm model. Motion is independent of the fixed pan controls. */
+#gardenUI .weighing{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ width:calc(var(--seed) + 5px);height:calc(var(--seed) + 5px);
+ border-radius:50%;gap:0;color:#4c2a12;
+ background:linear-gradient(#fff8d4,#efbd78);box-shadow:inset 0 0 0 2px #fff2bf,0 3px #9f4e1c,0 6px 16px #27130a66;
+ font-size:clamp(13px,1.75vh,17px);line-height:1;font-weight:855
+}
+#gardenUI .weighing svg{width:67%;height:55%}
+#gardenUI #weighNow{height:53px;width:53px;font-size:12px}
+#gardenUI #weighRail{position:absolute;inset:0;pointer-events:none}
+#weighRail[data-moving="yes"],#scaleShelf[data-moving="yes"]{visibility:hidden}
+#armButtons{
+ position:absolute;top:calc(var(--top) + 58px);left:50%;translate:-50% 0;
+ display:flex;align-items:center;gap:10px;white-space:nowrap
+}
+#gardenUI #armButtons .navy{
+ min-height:47px;font-size:clamp(16px,1.35vw,21px);padding:7px 18px;
+ background:#263331e6;box-shadow:inset 0 0 0 1.3px #ffe3acaa,0 4px 9px #34120763
+}
+#gardenUI #armButtons #showGrams[aria-pressed=true]{color:#ffe787;box-shadow:inset 0 0 0 2px #ffdf91}
+#showGrams span:first-child{
+ color:#2a403c;display:grid;place-items:center;font-size:18px;font-family:system-ui,sans-serif;font-weight:860;
+ border-radius:50%;background:#ffe38f;width:26px;height:26px;line-height:19px;padding-bottom:4px
+}
+#gardenUI #scaleShelf{gap:16px}
+#gardenUI #gramBox .loadCrop{touch-action:none;cursor:grab}
+#gardenUI #gramBox .loadCrop:active{cursor:grabbing}
+#gardenUI .loadCrop b{font-size:clamp(13px,1.2vw,19px);font-weight:900;white-space:nowrap}
+#scaleShelf[data-numbers=yes] #gramBox .loadCrop{
+ height:calc(var(--seed) + 24px);
+ border-radius:calc(var(--seed)*.5)
+}
+#scaleShelf[data-numbers=yes] #gramBox .loadCrop svg{height:51%;top:0}
+#scaleShelf[data-numbers=yes] #gramBox .loadCrop span{bottom:30%}
+#scaleShelf[data-numbers=yes] #gramBox .loadCrop b{position:absolute;bottom:10.5%;color:#12443c}
+#gardenUI .weightGroup{
+ position:absolute;display:flex;justify-content:center;align-items:center;
+ gap:7px;transform:translateX(-50%);--shade:#1b6380;--edge:#0b384c;--lit:#6aafc6
+}
+#gardenUI #pan1{--shade:#a9421f;--edge:#6b2915;--lit:#ef9860}
+#gardenUI .weightGroup button{
+ display:flex;align-items:center;justify-content:center;gap:5px;
+ background:linear-gradient(#ffffff17,#0000000d),var(--shade);color:#fffbe3;
+ min-height:50px;border-radius:34px;padding:7px 18px;font-size:clamp(17px,1.48vw,22px);
+ font-weight:860;text-shadow:0 1px 2px #230e0b6b;
+ box-shadow:inset 0 0 0 2px var(--lit),0 3px 0 0 var(--edge),0 4px 16px #43200a64
+}
+#gardenUI .weightGroup .removeWeight{padding:5px;width:50px;color:#fffefa}
+#gardenUI .weightGroup button:disabled,#gardenUI #armButtons button:disabled{opacity:.54;filter:saturate(.4)}
+#gardenUI .weightGroup .addWeight[data-full="true"]{filter:saturate(.68)}
+#gardenUI #pan1 .removeWeight{order:2}
+#gardenUI .weightLabel{
+ display:block;position:absolute;transform:translateX(-50%);min-width:97px;width:max-content;white-space:nowrap;
+ background:#18465be8;border:1.4px solid #f6e4b68c;color:#fff9cf;
+ font-size:clamp(19px,2.3vw,29px);font-variant-numeric:tabular-nums;
+ text-align:center;line-height:1.2;font-weight:900;padding:7px 16px;border-radius:48px;
+ box-shadow:0 3px 16px #23110945
+}
+#gardenUI #mass1{background:#7c2d18ed}
+@media(max-width:530px){
+ #gardenUI #greens{gap:6px}
+ #gardenUI #greens .seedBox{--seed:clamp(43px,12.38vw,58px);padding:4px;gap:3px}
+ #gardenUI #greens #pluck{padding:6px 10px;min-height:47px;font-size:15px}
+ #gardenUI #greens #pluck svg{display:none}
+ #gardenUI #weighBed{width:49px;height:49px;font-size:12px}
+ #gardenUI #weighNow{width:48px;height:48px;font-size:12px}
+ #gardenUI #armButtons{top:calc(var(--top) + 73px)}
+ #gardenUI #armButtons .navy{font-size:15px;min-height:45px}
+ #gardenUI .weightGroup{gap:5px}
+ #gardenUI .weightGroup button{min-height:47px;font-size:16px;padding:7px 15px;gap:2px}
+ #gardenUI .weightGroup button svg{width:22px}
+ #gardenUI .weightGroup .removeWeight{padding:3px;width:47px}
+ #gardenUI .weightLabel{font-size:18px;min-width:72px;padding:6px 14px}
+ #gardenUI #scaleShelf{gap:8px}
+ #gardenUI #leaveScales{padding:8px 13px;min-height:48px}
+ #gardenUI #leaveScales svg{display:none}
+}
+@media(max-width:366px){
+ #gardenUI #greens{gap:5px}
+ #gardenUI #greens .seedBox{--seed:44px}
+ #gardenUI #greens #pluck{padding:5px 9px;font-size:14px}
+ #gardenUI #greens #pluck span{max-width:3.2em;word-break:keep-all;white-space:normal;line-height:1.17}
+ #gardenUI #weighBed{width:45px;height:45px}
+ #gardenUI #gramBox{--seed:48px;gap:3px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #gardenUI #armButtons{top:calc(var(--top) + 2px);left:calc(50% + 47px);translate:-50% 0;gap:6px}
+ #gardenUI #armButtons .navy{min-height:43px;padding:5px 13px;font-size:15px}
+ #gardenUI #showGrams span:first-child{display:none}
+ #gardenUI #weighBed{width:50px;height:50px;font-size:12px}
+ #gardenUI #scaleShelf{gap:8px}
+ #gardenUI #leaveScales svg{display:none}
+ #gardenUI .weightGroup button{font-size:15px;min-height:46px;padding:6px 12px;gap:2px}
+ #gardenUI .weightGroup button svg{width:21px;height:21px}
+ #gardenUI .weightGroup .removeWeight{width:46px}
+ #gardenUI .weightLabel{padding:6px 14px;font-size:16px;min-width:74px}
+ #scaleShelf[data-numbers=yes] #gramBox .loadCrop{height:61px}
+ #scaleShelf[data-numbers=yes] #gramBox .loadCrop span{bottom:29%}
+ #scaleShelf[data-numbers=yes] #gramBox .loadCrop b{bottom:5%}
+}
