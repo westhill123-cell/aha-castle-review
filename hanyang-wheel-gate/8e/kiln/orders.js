@@ -4,7 +4,7 @@
 // Rules kept: clay and wood stay free, prices are fixed and shown before, no chance, no debt,
 // no fines, a finite list of orders so coins cannot be farmed by repeating one pot.
 import * as T from '../lib/three.module.js'
-import {radius,clamp,fireOf} from './clay.js'
+import {radius,clamp,fireOf,strokesOf} from './clay.js'
 import {foot} from './form.js'
 import {purse} from '../purse.js'
 
@@ -104,7 +104,7 @@ export function bonusOf(piece,o,owns,goods){
  // 장작 타이밍: logs put in while the stoke hole flared yellow-white (the kiln counts them)
  const good=piece.goodLogs||0
  out.push({key:'logs',ok:good>=2,text:good>=2?'장작을 좋은 때에 '+good+'번 넣었구나! 덤 1닢':'좋은 때 장작 '+good+'번. (2번부터 덤)'})
- const strokes=piece.marks?.length||0,art=strokes>=ART_STROKES
+ const strokes=strokesOf(piece),art=strokes>=ART_STROKES
  out.push({key:'art',ok:art,text:art?'그림을 정성껏 그렸구나! 붓질 '+strokes+'번. 덤 1닢':'붓질 '+strokes+'번. ('+ART_STROKES+'번부터 덤)'})
  // things bought in the shop, used on this pot: the customer is even more pleased
  const used=(goods||[]).filter(g=>owns(g.id)&&(g.unlock[0]==='ink'?piece.marks?.some(m=>m.ink===g.unlock[1]):g.unlock[0]==='slip'?piece.slip===g.unlock[1]:piece.marks?.some(m=>m.size===.15)))
@@ -174,7 +174,7 @@ export function metrics(p){
   vol+=Math.PI*ri*ri*h*.928/K
  }
  for(let i=0;i<=100;i++)rmax=Math.max(rmax,radius(p.r,i/100))
- return {vol,h,rmax,mouth:radius(p.r,1)/rmax,tall:h/(2*rmax),fire:fireOf(p),marks:p.marks?.length||0}
+ return {vol,h,rmax,mouth:radius(p.r,1)/rmax,tall:h/(2*rmax),fire:fireOf(p),marks:strokesOf(p)}
 }
 // how high (0..1 of the pot) a given amount of water stands inside; >1 means it spills
 function level(p,amount){
@@ -320,7 +320,7 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
      let stars=starsOf(R.steps.map(x=>x.score)),refuse=R.steps.some(x=>x.k==='shape'&&x.score<.5),mercy=false
      // 첫 주문(원장님 2027-01-02): never refused, and the stars follow the child's craft: 1 for a finished pot,
      // +1 when the shape matches the order, +1 for 솜씨 (good logs twice or five brush strokes)
-     if(oid===ORDERS[0].id){const shapeOk=R.steps.filter(x=>x.k==='shape').every(x=>x.score>=.999),g=R.piece.goodLogs||0,mk=R.piece.marks?.length||0,craft=g>=2||mk>=5
+     if(oid===ORDERS[0].id){const shapeOk=R.steps.filter(x=>x.k==='shape').every(x=>x.score>=.999),g=R.piece.goodLogs||0,mk=strokesOf(R.piece),craft=g>=2||mk>=5
       refuse=false;stars=1+(shapeOk?1:0)+(craft?1:0)
       R.lines.push({line:'솜씨',text:craft?'솜씨 별! '+(g>=2?'좋은 때 장작 '+g+'번':'붓질 '+mk+'번')+'.':'좋은 때 장작 2번이나 붓질 5번이면 솜씨 별이 하나 더.',pass:craft,score:craft?1:0})
       for(const l of R.lines)if(l.text)l.text=l.text.replace('손님이 다시 만들어 달래.','그래도 첫 주문이라 받아 준대.')}

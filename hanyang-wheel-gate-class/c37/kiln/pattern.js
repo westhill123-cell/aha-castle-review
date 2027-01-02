@@ -30,7 +30,9 @@ export function stroke(c,p,m,from=0) {
  c.save()
  c.fillStyle=hue;c.strokeStyle=hue
  if(m.tool==='rub')c.globalCompositeOperation='destination-out'
- if(m.tool==='ring'){
+ if(m.tool==='fill'){
+  c.fillRect(0,0,w,h)
+ }else if(m.tool==='ring'){
   c.fillRect(0,y(0)-ry/1.7,w,ry*2/1.7)
  }else if(m.tool==='petal'){
   for(const d of [-w,0,w]){

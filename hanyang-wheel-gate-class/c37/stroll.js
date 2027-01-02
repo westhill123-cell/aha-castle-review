@@ -596,7 +596,13 @@ async function start(){
  loop(performance.now());if(window.hanyangScreen)window.hanyangScreen.ready();else $('load').hidden=true
  const destination=new URLSearchParams(location.search).get('visit')
  const placeToSee=places.find(p=>p.id===destination&&activities[destination])
- if(placeToSee&&!lookAround.active)visit(placeToSee)
+ // 그릇집 바로 열기 (2027-01-02): a page opened with ?visit= starts at that place's door and opens it,
+ // wherever the last walk or a saved 'backHere' spot left the walker, so the camera never shows another street
+ if(placeToSee&&!lookAround.active){
+  const p=placeToSee
+  if(Number.isFinite(p.px)&&Number.isFinite(p.pz)){walk.restore({x:p.px,z:p.pz,yaw:Math.atan2(p.x-p.px,p.pz-p.z),pitch:-.086});$('tip').hidden=true;open(p)}
+  else visit(p)
+ }
 }
 start().catch(e=>{
  console.error(e)
