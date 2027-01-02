@@ -15,7 +15,7 @@ export function addPoint(mark,u,v){
  const x=Math.round(wrap(u)*10000), y=Math.round(clamp(v,0,1)*10000)
  const q=mark.xy
  if(q.length&&Math.abs(x-q.at(-2))+Math.abs(y-q.at(-1))<6)return false
- if(mark.tool==='ring'||mark.tool==='petal')q.length=0
+ if(mark.tool==='ring'||mark.tool==='petal'||mark.tool==='star')q.length=0
  q.push(x,y)
  return true
 }
@@ -34,6 +34,12 @@ export function stroke(c,p,m,from=0) {
   c.fillRect(0,0,w,h)
  }else if(m.tool==='ring'){
   c.fillRect(0,y(0)-ry/1.7,w,ry*2/1.7)
+ }else if(m.tool==='star'){
+  for(const d of [-w,0,w]){
+   c.save();c.translate(q[0]*w/10000+d,y(0));c.scale(rx(0)*3,ry*3);c.beginPath()
+   for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?.38:.95;c.lineTo(r*Math.cos(a),r*Math.sin(a))}
+   c.closePath();c.fill();c.restore()
+  }
  }else if(m.tool==='petal'){
   for(const d of [-w,0,w]){
    c.save();c.translate(q[0]*w/10000+d,y(0))

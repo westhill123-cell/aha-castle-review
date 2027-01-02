@@ -107,14 +107,15 @@ export function bonusOf(piece,o,owns,goods){
  const strokes=strokesOf(piece),art=strokes>=ART_STROKES
  out.push({key:'art',ok:art,text:art?'그림을 정성껏 그렸구나! 붓질 '+strokes+'번. 덤 1닢':'붓질 '+strokes+'번. ('+ART_STROKES+'번부터 덤)'})
  // things bought in the shop, used on this pot: the customer is even more pleased
- const used=(goods||[]).filter(g=>owns(g.id)&&(g.unlock[0]==='ink'?piece.marks?.some(m=>m.ink===g.unlock[1]):g.unlock[0]==='slip'?piece.slip===g.unlock[1]:piece.marks?.some(m=>m.size===.15)))
+ const used=(goods||[]).filter(g=>owns(g.id)&&(g.unlock[0]==='ink'?piece.marks?.some(m=>m.ink===g.unlock[1]):g.unlock[0]==='slip'?piece.slip===g.unlock[1]:g.unlock[0]==='stamp'?piece.marks?.some(m=>m.tool==='petal'||m.tool==='star'):piece.marks?.some(m=>m.size===.15)))
  if(used.length)out.push({key:'tool',ok:true,text:'가게에서 산 '+used[0].name+'(으)로 꾸민 그릇이라 손님이 더 기뻐해. 덤 1닢'})
  return out
 }
 export const BONUS_NOTE='덤(별 2개부터): 좋은 때 장작 2번 1닢, 불 칸 가운데에 바늘을 멈추면 1닢, 붓질 '+ART_STROKES+'번 이상이면 1닢, 가게에서 산 재료를 쓰면 1닢'
 // harder orders and dearer goods open as the child's title grows (their own record only)
 // 칭호 승급: 도제 -> 도공 -> 명장. Each title opens the next step of orders (and the dearer goods).
-export const TITLES=[[0,'도제'],[4,'도공'],[10,'명장']]
+// 2027-01-02 원장님 확정: 도공 10점·명장 30점 (주문 단계 열림 0/4/10은 그대로)
+export const TITLES=[[0,'도제'],[10,'도공'],[30,'명장']]
 // 그릇 도감: the kinds of Joseon pot a child can make on this wheel; each fills the first time one is made
 export const DEX=[
  // story: one line a 7~13 year old can read, the first time the kind is made (well-known facts only)
@@ -191,7 +192,7 @@ function level(p,amount){
 function load(){
  try{
   const s=JSON.parse(localStorage.getItem(KEY))
-  if(s?.v===1&&typeof s.done==='object'&&Number.isSafeInteger(s.coins)&&s.coins>=0)return {v:1,active:byId[s.active]?s.active:null,done:s.done,coins:s.coins,seen:Number.isSafeInteger(s.seen)?s.seen:0,tools:Array.isArray(s.tools)?s.tools.filter(x=>typeof x==='string'):[],dex:s.dex&&typeof s.dex==='object'?s.dex:{}}
+  if(s?.v===1&&typeof s.done==='object'&&Number.isSafeInteger(s.coins)&&s.coins>=0)return {v:1,active:byId[s.active]?s.active:null,done:s.done,coins:s.coins,seen:Number.isSafeInteger(s.seen)?s.seen:0,tools:Array.isArray(s.tools)?s.tools.filter(x=>typeof x==='string'):[],dex:s.dex&&typeof s.dex==='object'?s.dex:{},top:Number.isSafeInteger(s.top)&&s.top>=0&&s.top<1000?s.top:0}
  }catch{}
  return {v:1,active:null,done:{},coins:0,seen:0,tools:[],dex:{}}
 }
@@ -268,6 +269,8 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
   get order(){return st.active?byId[st.active]:null},get extra(){return R.extra||0},
   // while the ruler is out, how tall the view must be (in pot units above the wheel) to show its red band
   get reach(){const x=R.mode==='check'&&R.steps[R.i];return x&&(x.k==='tall'||x.k==='low')?foot+(x.k==='tall'?1.25:.75)*2*R.m.rmax+.2:0},
+  // the best score ever reached: a title never goes down, even if an order is dropped later
+  get rank(){const p=api.points;if(!(st.top>=p)){st.top=p;save(st)}return st.top},
   get points(){return Object.entries(st.done).reduce((n,[id,d])=>n+(!byId[id]||d?.skipped?0:Number.isSafeInteger(d?.stars)?d.stars:byId[id].needs.length)+(Number.isSafeInteger(d?.bonus)?d.bonus:0),0)},
   get coins(){return purse.balance()},get bonus(){return R.bonus||[]},
   locked(o){return api.points<LEVELS[o.level].at},get stars(){return R.result?.stars||0},get pay(){return R.result?api.order?.pay[R.result.stars-1]||0:0},get lines(){return R.lines||[]},get paid(){return R.paid},get paidTo(){return R.order},get paidStars(){return R.paidStars||0},

@@ -2,6 +2,7 @@
 // from orders on things used in the next pot. Every price is shown by a stack of coins in front of
 // the thing; nothing is random, nothing can be bought twice, and there is no debt.
 import * as T from '../lib/three.module.js'
+import {TITLES} from './orders.js'
 
 // what each item unlocks is an index into clay.js slip/inks or a brush size, used by the paint stage
 export const GOODS=[
@@ -12,8 +13,10 @@ export const GOODS=[
  {id:'bigbrush',name:'아주 굵은 붓',price:3,unlock:['tip',3],color:0xc99a55,kind:'brush'},
  // 4단계: two more for the harder orders, so the list ends at seven
  // these two open when the child's title reaches 솜씨 좋은 도공 (8 points)
- {id:'silver',name:'은빛 물감',price:3,unlock:['ink',12],color:0xc3c8cf,kind:'jar',level:4},
- {id:'leaf',name:'연둣빛 바탕흙',price:3,unlock:['slip',8],color:0xcfe3a8,kind:'clay',level:4}
+ {id:'silver',name:'은빛 물감',price:3,unlock:['ink',12],color:0xc3c8cf,kind:'jar',level:TITLES[1][0]},
+ {id:'leaf',name:'연둣빛 바탕흙',price:3,unlock:['slip',8],color:0xcfe3a8,kind:'clay',level:TITLES[1][0]},
+ // 도공 도구 (2027-01-02 원장님 확정 1차): 꽃·별 도장
+ {id:'stamps1',name:'꽃·별 도장',price:5,unlock:['stamp',1],color:0x9a6a44,kind:'stamp',level:TITLES[1][0]}
 ]
 
 export function makeToolshop({stand,T:_}){
@@ -52,7 +55,7 @@ export function makeToolshop({stand,T:_}){
  const coinMat=new T.MeshStandardMaterial({color:0xf0c060,roughness:.28,metalness:.5,emissive:0x4a3000})
  const plate=new T.MeshStandardMaterial({color:0xf1dcb5,roughness:.8})
  // seven things along the counter: spaced evenly and a little smaller than when there were five
- const GAP=.32,SC=1.45,z0=-GAP*(GOODS.length-1)/2
+ const GAP=GOODS.length>7?.28:.32,SC=GOODS.length>7?1.3:1.45,z0=-GAP*(GOODS.length-1)/2
  const items=GOODS.map((g,i)=>{
   const root=new T.Group();root.position.set(.05,.83,z0+i*GAP);root.scale.setScalar(SC);group.add(root)
   const mat=new T.MeshStandardMaterial({color:g.color,roughness:g.kind==='jar'?.35:.8})
@@ -63,6 +66,14 @@ export function makeToolshop({stand,T:_}){
    const paint=new T.Mesh(new T.CylinderGeometry(.058,.058,.012,20),mat);paint.position.y=.108;thing.add(paint)
   }else if(g.kind==='clay'){
    thing=new T.Mesh(new T.BoxGeometry(.14,.09,.12),mat);thing.position.y=.045
+  }else if(g.kind==='stamp'){
+   // two little wooden stamps, one with a flower face and one with a star face
+   thing=new T.Group()
+   for(const [dz,face] of [[-.05,0xd7482e],[.05,0xf7b625]]){
+    const knob=new T.Mesh(new T.CylinderGeometry(.018,.024,.09,12),mat);knob.position.set(0,.065,dz);thing.add(knob)
+    const base=new T.Mesh(new T.CylinderGeometry(.038,.038,.025,16),mat);base.position.set(0,.0125,dz);thing.add(base)
+    const f=new T.Mesh(new T.CylinderGeometry(.03,.03,.004,16),new T.MeshStandardMaterial({color:face,roughness:.6}));f.position.set(0,.027,dz);thing.add(f)
+   }
   }else{
    thing=new T.Group()
    const handle=new T.Mesh(new T.CylinderGeometry(.016,.016,.2,10),mat);handle.rotation.z=Math.PI/2;handle.position.y=.03;thing.add(handle)

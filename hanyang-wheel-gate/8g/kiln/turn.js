@@ -23,8 +23,11 @@ const glyph={zoom:'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21
  palm:'M6 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8q0 7-6 7H9Q7 22 5 18l-3-5q-1-4 4-1z',
  brush:'M7 14L18 3Q22 1 21 5L11 17M11 17Q11 22 3 21Q5 20 5 17Q5 14 8 14Z',
  back:'M14 5l-7 7 7 7', next:'M9 5l7 7-7 7',
+ petal:'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 9C9 2 15 2 12 9M15 12c7-3 7 3 0 0M12 15c3 7-3 7 0 0M9 12c-7 3-7-3 0 0',
+ star:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',
 }
 export const icon=k=>glyph[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>':''
+const STAMPS=['petal','star']
 export const btn=(k,text,art=k,css='')=>'<button type="button" data-w="'+k+'" class="'+css+'">'+icon(art)+text+'</button>'
 export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  const css=document.createElement('link');css.rel='stylesheet';css.href='kiln/turn.css';document.head.append(css)
@@ -77,7 +80,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  // while an order slip is open, it sits above every other card, and on a phone the hint card shrinks
  if(orders&&window.MutationObserver)new window.MutationObserver(()=>panel.classList.toggle('slip',!!panel.querySelector('.order:not(.slim)'))).observe(panel,{childList:true})
  const coin='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#c99645" stroke="#6b4519" stroke-width="2"/><rect x="9" y="9" width="6" height="6" fill="#fff3dc" stroke="#6b4519" stroke-width="1.6"/></svg>'
- function showPurse(){if(A.stage!=='ready'&&A.stage!=='prep')A.dexOpen=false;purse.hidden=!orders||!A.open;if(orders){const n=Object.keys(orders.dex()).length;purse.innerHTML=coin+'<span>엽전 '+orders.coins+'닢</span><small>'+titleOf(orders.points)+'</small>'+(A.stage==='ready'||A.stage==='prep'?'<button type="button" class="dexBtn" data-w="dex" aria-pressed="'+!!A.dexOpen+'">도감 '+n+'/'+DEX.length+'</button>':'')}}
+ function showPurse(){if(A.stage!=='ready'&&A.stage!=='prep')A.dexOpen=false;purse.hidden=!orders||!A.open;if(orders){const n=Object.keys(orders.dex()).length;purse.innerHTML=coin+'<span>엽전 '+orders.coins+'닢</span><small>'+titleOf(orders.rank)+'</small>'+(A.stage==='ready'||A.stage==='prep'?'<button type="button" class="dexBtn" data-w="dex" aria-pressed="'+!!A.dexOpen+'">도감 '+n+'/'+DEX.length+'</button>':'')}}
  // 그릇 도감: the purse carries a small button; the book opens where the order slip sits
  purse.onclick=e=>{if(e.target.closest('[data-w="dex"]')&&!grab){A.dexOpen=!A.dexOpen;layout()}}
  function dexCard(){
@@ -134,7 +137,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function keep(v){stack.push(v);if(stack.length>24)stack.shift();redo.length=0;history()}
  function restore(v){A.piece=v.piece;ink.u.painted.value=A.stage==='shape'&&!A.piece.marks.length?0:1;A.angle=v.angle;mark();rotate();ink.redraw(A.piece);history()}
  // colours and the extra-large brush from the tool shop appear only after the child has bought them
- const owned=(kind,i)=>kind==='slip'?i<6:kind==='ink'?i<10:i<3
+ const owned=(kind,i)=>kind==='slip'?i<6:kind==='ink'?i<10:kind==='tip'?i<3:false
  const have=(kind,i)=>owned(kind,i)||!!orders&&GOODS.some(g=>g.unlock[0]===kind&&g.unlock[1]===i&&orders.owns(g.id))
  const SIZES=[.026,.057,.102,.15]
  const swatches=(key,colors,selected)=>colors.map(([label,color],i)=>!have(key,i)?'':'<button type="button" data-w="'+key+i+'" style="--pigment:'+color+'" aria-label="'+(key==='slip'?'바탕 ':'붓 ')+label+'" aria-pressed="'+(i===selected)+'"></button>').join('')
@@ -145,6 +148,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    el.setAttribute('aria-pressed',String(active))
   }
   get('rub')?.setAttribute('aria-pressed',String(A.pen==='rub'))
+  get('petal')?.setAttribute('aria-pressed',String(A.pen==='petal'))
+  get('star')?.setAttribute('aria-pressed',String(A.pen==='star'))
  }
  let stored=null,parentID=null,draft=null,first=true
  function view(item){
@@ -209,11 +214,11 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const payNote=k=>'<p class="note">별 1개 '+k.pay[0]+'닢 · 2개 '+k.pay[1]+'닢 · 3개 '+k.pay[2]+'닢</p>'
   const asks=(k,done=true)=>'<ul>'+k.lines.map((l,i)=>{const d=done&&orders.lines[i];return '<li class="'+(d?(d.pass?'ok':d.score>=.5?'near':'far'):'')+'">'+(d?d.text:l)+'</li>'}).join('')+'</ul>'
   if(mode==='paid'){
-   const t=orders.paidTo,pts=orders.points,before=pts-orders.paidStars-orders.extra,was=titleOf(before),now=titleOf(pts)
+   const t=orders.paidTo,pts=orders.points,before=pts-orders.paidStars-orders.extra,was=titleOf(before),now=titleOf(Math.max(pts,orders.rank)),newTools=now!==was?GOODS.filter(x=>x.level&&titleOf(x.level)===now).map(x=>x.name):[]
    // the child's own record grows: 솜씨 점수 and a title, compared only with their earlier self
    const extra=orders.bonus.filter(b=>b.ok).map(b=>'<li class="ok">'+b.text+'</li>').join('')
    const lv=LEVELS.findIndex(l=>l&&before<l.at&&pts>=l.at),opens=lv>0?'<p class="skill">새 주문이 열렸어: '+LEVELS[lv].name+' 주문!</p>':''
-   return '<div class="order"><b>'+t.who+'</b>'+starRow(orders.paidStars)+'<p>고마워요! 엽전 '+orders.paid+'닢 받아요.</p>'+(extra?'<ul class="bonus">'+extra+'</ul>':'')+'<p class="skill">솜씨 점수 '+pts+'점'+(now!==was?' · 새 칭호 <b>'+now+'</b>!':' · '+now)+'</p>'+opens+'<div class="pair">'+(USES?btn('visit','쓰이는 모습 보기','next','fire'):'')+btn('order','다음 손님','next')+'</div></div>'}
+   return '<div class="order"><b>'+t.who+'</b>'+starRow(orders.paidStars)+'<p>고마워요! 엽전 '+orders.paid+'닢 받아요.</p>'+(extra?'<ul class="bonus">'+extra+'</ul>':'')+'<p class="skill">솜씨 점수 '+pts+'점'+(now!==was?' · 새 칭호 <b>'+now+'</b>!':' · '+now)+'</p>'+(newTools.length?'<p class="skill">새 도구가 열렸어: '+newTools.join(', ')+'</p>':'')+opens+'<div class="pair">'+(USES?btn('visit','쓰이는 모습 보기','next','fire'):'')+btn('order','다음 손님','next')+'</div></div>'}
   if(!o){
    const k=offering?orders.offer():null
    if(!k)return offering?'<div class="order"><b>손님이 없어요</b><p>주문을 모두 해냈어! 이제 마음껏 빚어 봐.</p></div>':'<div class="order slim">'+btn('order','손님 주문 보기','next')+'</div>'
@@ -315,8 +320,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(phase==='shop'){
    ui.dataset.step='ready'
    const g=GOODS.find(x=>x.id===shop.picked),coins=orders.coins
-   const shut=g&&g.level&&orders.points<g.level
-   const card=g?'<div class="order"><b>'+g.name+'<span class="price">'+coin+g.price+'닢</span></b>'+(shut?'<p>'+titleOf(g.level)+'이 되면 살 수 있어. 솜씨 점수 '+orders.points+'/'+g.level+'점</p>':coins>=g.price?'<p>다음 그릇에서 바로 써 볼 수 있어.</p>'+btn('buy','엽전 '+g.price+'닢 내고 사기','next','fire'):'<p>엽전이 '+(g.price-coins)+'닢 더 있어야 해. 손님 주문을 해내면 모을 수 있어.</p>')+'</div>':''
+   const shut=g&&g.level&&orders.rank<g.level
+   const card=g?'<div class="order"><b>'+g.name+'<span class="price">'+coin+g.price+'닢</span></b>'+(shut?'<p>'+titleOf(g.level)+'이 되면 살 수 있어. 솜씨 점수 '+orders.rank+'/'+g.level+'점</p>':coins>=g.price?'<p>다음 그릇에서 바로 써 볼 수 있어.</p>'+btn('buy','엽전 '+g.price+'닢 내고 사기','next','fire'):'<p>엽전이 '+(g.price-coins)+'닢 더 있어야 해. 손님 주문을 해내면 모을 수 있어.</p>')+'</div>':''
    const mine=GOODS.filter(x=>orders.owns(x.id)).map(x=>x.name)
    panel.innerHTML=card+'<div class="advice"><b>이웃 도구 가게</b><span class="say">'+(mine.length?'산 물건: '+mine.join(', ')+'. ':'')+'물건 앞 엽전 수가 값이야. 사고 싶은 물건을 눌러 봐.</span></div><div class="lower">'+btn('leave','그릇집으로','back')+'</div>'
    return
@@ -361,7 +366,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(A.stage==='paint'){
    const cur=inks[A.ink]||inks[0]
    panel.innerHTML=(paintsMini?'<div class="paints mini"><button type="button" data-w="paintsOpen" style="--pigment:'+(A.pen==='rub'?'#ffffff':cur[1])+'" aria-label="색 고르기 펼치기"></button><small>색</small></div>':'<div class="paints"><button type="button" class="fold" data-w="paintsFold" aria-label="색 고르기 접기">접기</button><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>')+
-   '<div class="kit">'+btn('fill','전체 칠하기','base')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
    '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
   }
@@ -711,9 +716,11 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(!q){g.line=null;return}
   if(!g.line){
    if(g.count>=10000||A.piece.marks.length>=240){say('붓자국이 가득 찼어. 되돌리거나 구워 보자.');return}
+   if(STAMPS.includes(A.pen)&&A.piece.marks.filter(m=>STAMPS.includes(m.tool)).length>=30){say('도장이 너무 많으면 무늬가 어지러워져. 되돌리거나 지워 봐.');g.line=null;return}
    g.line={tool:A.pen,ink:A.ink,size:A.size,xy:[]}
    A.piece.marks.push(g.line)
   }
+  if(STAMPS.includes(g.line.tool)&&g.line.xy.length)return
   g.lastQ=q
   const n=g.line.xy.length
   if(g.count<10000&&addPoint(g.line,q.u,q.v)){
@@ -846,7 +853,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(shop&&k==='leave'){A.stage=beforeShop==='shop'||beforeShop==='uses'?'ready':beforeShop;layout();return}
   if(shop&&k==='buy'){
    const g=GOODS.find(x=>x.id===shop.picked)
-   if(g&&!(g.level&&orders.points<g.level)&&orders.buy(g.id,g.price,g.name)){shop.bought(g.id);showPurse();cue?.('wood',.6);buzzOn&&buzz(16);layout();say(g.name+((g.name.charCodeAt(g.name.length-1)-0xac00)%28?'을':'를')+' 샀어! 그림 그리기에서 써 봐.')}
+   if(g&&!(g.level&&orders.rank<g.level)&&orders.buy(g.id,g.price,g.name)){shop.bought(g.id);showPurse();cue?.('wood',.6);buzzOn&&buzz(16);layout();say(g.name+((g.name.charCodeAt(g.name.length-1)-0xac00)%28?'을':'를')+' 샀어! 그림 그리기에서 써 봐.')}
    return
   }
   if(orders&&(k==='goalShow'||k==='goalOrder')){A.goal=k==='goalShow'?'show':'order';offering=A.goal==='order'&&!orders.order;layout();if(A.goal==='order')say('손님이 찾아왔어. 주문서를 보고 받을지 정해 봐.');return}
@@ -932,6 +939,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    {const nm=inks[A.ink]?.[0]||'고른 색',j=(nm.charCodeAt(nm.length-1)-0xAC00)%28;say('그릇 전체를 '+nm+(j===0||j===8?'로':'으로')+' 칠했어. 붓으로 무늬를 더 그려 봐.')}
    return
   }
+  if(k==='petal'||k==='star'){
+   // 꽃·별 도장 (2027-01-02, 가게 5닢): each touch stamps one flower or star in the chosen ink
+   A.pen=A.pen===k?'brush':k;tools();say(A.pen===k?'그릇을 누르면 '+(k==='petal'?'꽃':'별')+'이 하나 찍혀. 색을 바꿔 찍어도 돼.':'다시 붓으로 그려 봐.');return
+  }
   if(k==='rub'){A.pen=A.pen==='rub'?'brush':'rub';tools();say(A.pen==='rub'?'지울 곳을 문질러 봐.':'다시 붓으로 그려 봐.');return}
   if(k==='old'){classic();return}
   // a press of 물레 turns it even when the device asks for less motion: the child chose it
@@ -996,8 +1007,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // stroke across the widest part of the pot, well inside its outline
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
    glaze:()=>gesture([front(.7),front(.35)],500),
-   uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,order:()=>orders?.order?.id||'',
-   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',tools:()=>orders?orders.state.tools.slice():[],
+   uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,points:()=>orders?orders.points:0,rank:()=>orders?orders.rank:0,title:()=>orders?titleOf(orders.rank):'',purseText:()=>purse.textContent,order:()=>orders?.order?.id||'',
+   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',
    log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
