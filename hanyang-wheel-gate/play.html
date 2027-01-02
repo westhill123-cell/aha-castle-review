@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한양 그릇집 물레 검수판</title>
+<meta name="claude:search" content="한양맵 그릇집 물레 체험을 휴대폰이나 태블릿 브라우저에서 바로 해 보는 시험 페이지. 1단계(흙 준비부터 빚기·그림·가마까지)와 손님 주문·엽전·도구 가게가 켜진 판 중 하나를 골라 시작한다. 가로 방향으로 돌려서 쓴다.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#6b3a1e;color:#fff5e3;font:16px/1.5 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:16px}
+main{width:min(720px,100%);background:#8a4b25;border:3px solid #e9b26e;border-radius:22px;padding:22px;box-shadow:0 10px 30px #0006}
+h1{margin:0 0 6px;font-size:clamp(24px,4vw,34px);line-height:1.1}
+p{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+button{flex:1 1 240px;min-height:64px;border-radius:16px;border:2px solid #ffd59a;background:#fff2d6;color:#4a2410;font:inherit;font-size:18px;font-weight:800;cursor:pointer;padding:10px 14px}
+button.b{background:#a43b1a;color:#fff7e6}
+button small{display:block;font-size:13px;font-weight:600;opacity:.85}
+.turn{display:none;background:#fff2d6;color:#4a2410;border-radius:12px;padding:8px 12px;margin-top:10px;font-weight:700}
+@media(orientation:portrait){.turn{display:block}}
+.note{font-size:13px;opacity:.85;margin-top:14px}
+</style></head><body>
+<main>
+<h1>한양 그릇집 물레 검수판 · 시험판 7n</h1>
+<p>흙을 주무르고, 물레에서 빚고, 그림을 그리고, 가마에 구워 봐요.</p>
+<p class="turn">휴대폰을 가로로 돌려 주세요. 한양맵은 가로 화면이 기본이에요.</p>
+<div class="row">
+ <button id="one">1단계로 시작<small>흙 준비 → 빚기 → 그림·유약 → 가마 → 전시</small></button>
+ <button id="two" class="b">주문·엽전 켜고 시작<small>손님 방문·주문, 엽전, 도구 가게, 성 밖 가마터</small></button>
+</div>
+<p class="note">관문 검사 전 판이에요. 통과하면 해 보기 주소로 옮겨요. 시험용 사본이에요. 만든 작품과 엽전은 이 브라우저에만 남아요. 손 그림: Fluent Emoji © Microsoft, MIT.</p>
+</main>
+<script>
+{
+ const go=orders=>{
+  // fullscreen helps on a phone; a refusal is fine
+  try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen)?.call(d)?.catch?.(()=>{})}catch{}
+  location.href='stroll.html?feast=1&visit=jar&orders='+(orders?1:0)
+ }
+ document.getElementById('one').addEventListener('click',()=>go(false))
+ document.getElementById('two').addEventListener('click',()=>go(true))
+}
+</script>
+</body></html>

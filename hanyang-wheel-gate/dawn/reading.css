@@ -1,0 +1,120 @@
+/* Only the actual scene gets smaller. Controls and ray coordinates share the
+   top left. The separate, fixed page never intercepts a tap on the workbench. */
+body[data-folio]{position:relative;width:var(--playW);height:var(--playH)}
+body[data-folio=side]{--edge:clamp(14px,2vw,38px)}
+#readHead.available{position:absolute;display:flex;align-items:center;justify-content:center;gap:14px;top:var(--top);height:50px;transform:translateX(-50%);left:50%;z-index:4;pointer-events:none}
+body #readHead.available #zone{position:static;transform:none;left:auto;right:auto;height:auto;white-space:nowrap}
+#readOpen{pointer-events:auto;display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px;background:linear-gradient(#fff4cd,#ffdc99);color:#533119;box-shadow:0 2px 0 #ad562d,0 3px 12px #39211538,inset 0 0 0 2px #fff2c8;border-radius:22px;padding:5px 14px 5px 11px;font-size:16px;font-weight:810;white-space:nowrap}
+#readOpen svg{color:#a2451e}
+body[data-folio] #readOpen{display:none}
+#readSheet{position:fixed;inset:0;width:min(612px,calc(100% - 24px));height:min(616px,calc(100% - 24px));max-width:none;max-height:none;margin:auto;background:none;border:0;overflow:hidden;padding:0;box-shadow:0 12px 50px #1f1b22ab;border-radius:24px}
+@media (max-height:589px){
+ body[data-folio=side] #folio{border-left-width:2px}
+ body[data-folio=side] #folio .readTop{padding:3px 6px 3px 10px}
+ body[data-folio=side] #readTitle{font-size:13px}
+ body[data-folio=side] #readClose span{display:none}
+ body[data-folio=side] #readFlow{padding:8px 10px;gap:9px}
+ body[data-folio=side] #readSubject{font-size:17px;margin-bottom:4px}
+ body[data-folio=side] #readLead,body[data-folio=side] #readReason{font-size:15px;line-height:1.38}
+ body[data-folio=side] #folio .readNav{padding:4px;gap:2px}
+ body[data-folio=side] #folio #readNow{padding:3px 4px;font-size:12px}
+ body[data-folio=side] #readNow:before{display:none}
+ body[data-folio=side] #readPage{font-size:12px;min-width:31px}
+ body[data-folio=side] #readHead.available #zone{font-size:15px}
+}
+#readSheet::backdrop{background:#092429ba}
+#folio{position:fixed;z-index:70;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "flow" "nav";justify-content:stretch;
+ color:#4b301f;background:radial-gradient(ellipse at 22% 13%,#fff9de,transparent 54%),linear-gradient(145deg,#fff2d4,#ffedc4);border:0 solid #e19656;box-shadow:0 0 14px #35221055;font:650 17px/1.5 Pilot,"Malgun Gothic",sans-serif;text-align:left;touch-action:pan-y;word-break:keep-all;overflow-wrap:break-word}
+body[data-folio=side] #folio{inset:0 0 0 var(--playW);border-left-width:4px}
+body[data-folio=below] #folio{inset:var(--playH) 0 0;border-top-width:4px}
+#readSheet #folio{position:absolute;inset:0}
+.readTop{display:flex;grid-area:top;justify-content:space-between;align-items:center;gap:5px;background:#14534e;padding:7px 10px 7px 17px;color:#fff4cd;border-bottom:3px solid #e9b36a}
+#readTitle{font-size:16px;line-height:1.3}
+#folio button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;border-radius:18px;font-size:15px;font-weight:800;white-space:nowrap;line-height:1.18}
+#folio button:focus-visible{outline:3px solid #c76523;outline-offset:1px}
+#readClose{box-shadow:0 0 0 1px #fff3d570 inset;color:#ffffed;padding:0 11px}
+#readFlow{grid-area:flow;display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0;padding:clamp(14px,1.65vw,32px) clamp(13px,1.5vw,25px) 19px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b78e61 transparent}
+#readFlow:focus-visible{outline:2px solid #b06832;outline-offset:-3px}
+#readImage{flex:none;aspect-ratio:320/166;align-self:center;width:min(100%,365px);border-radius:24px;background:#fffbeb;box-shadow:0 2px 0 #e4c990,inset 0 0 0 2px #f3dca8}
+#readImage>img,#largeArt>img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+#readImage>svg{display:block;width:100%;height:100%}
+.readWords{min-width:0}
+#readSubject{margin:0 0 9px;font:850 clamp(20px,1.66vw,25px)/1.33 Pilot,"Malgun Gothic",sans-serif;color:#9b3e1a}
+#readLead,#readReason{margin:0;font-size:clamp(17px,1.32vw,21px);line-height:1.6}
+#folio #readJump{margin-top:13px;border-radius:15px;background:#b95022;color:white;padding:8px 14px;font-size:16px}
+#folio #readMore{color:#075c51;margin-top:11px;padding:8px 12px;background:#f1dfb8;border-radius:15px}
+#readMore::after{content:"";margin:0 2px 3px 5px;width:7px;height:7px;transform:rotate(45deg);border:solid currentColor;border-width:0 2px 2px 0}
+#readMore[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-4px}
+#readReason{margin-top:11px;border-top:1px solid #bd8e60aa;padding-top:10px;font-size:clamp(16px,1.24vw,19px);color:#19514a}
+.readNav{grid-area:nav;display:flex;align-items:center;gap:4px;padding:9px 10px max(10px,env(safe-area-inset-bottom));border-top:1px solid #dbb978;background:#f7e4b7}
+#readPage{color:#693f20;font-size:14px;font-weight:850;text-align:center;min-width:40px;white-space:nowrap;flex:none}
+#folio #readPrev,#folio #readNext{background:#186058;border-radius:50%;color:#fff8db}
+#readPrev svg{transform:scaleX(-1)}
+#folio #readNow{margin-right:auto;padding:0 9px;white-space:normal;min-width:0;font-size:14px;background:#ad491f;color:white}
+#folio #readNow[aria-pressed=true]{background:#fffae3;color:#13594c;box-shadow:inset 0 0 0 1.5px #2c76676b}
+#folio #readNow[aria-pressed=true]::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#15876d}
+@media(max-width:700px){
+ #readHead.available{gap:7px;left:48%}
+ #readOpen{font-size:14px;gap:5px;padding:5px 10px}
+ #readOpen svg{width:22px}
+}
+@media(max-width:600px){
+ #readHead.available{height:45px;left:calc(var(--edge) + 93px);right:calc(var(--edge) + 128px);transform:none}
+ body:not([data-folio]) #readHead.available #zone{display:none}
+}
+@media(max-width:348px){#readOpen{white-space:normal;line-height:1.15}#readOpen svg{display:none}}
+@media(max-height:508px){
+ #readSheet #folio{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nav top" "flow flow"}
+ #readSheet #readTitle{display:none}
+ #readSheet .readTop{background:#f7e4b7;color:#4b301f;border:0;padding:5px 8px 5px 0}
+ #readSheet #readClose{box-shadow:none;background:#14554b}
+ #readSheet .readNav{border:0;padding:5px 10px;gap:8px}
+ #readSheet #readFlow{display:grid;grid-template-columns:37% 1fr;gap:13px;align-items:start;padding:12px 15px}
+ #readSheet #readImage{position:sticky;top:0;align-self:start}
+}
+body[data-folio=below] #folio{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nav top" "flow flow"}
+body[data-folio=below] #readTitle{display:none}
+body[data-folio=below] .readTop{background:#f5e1af;border:0;padding:4px 8px 4px 0}
+body[data-folio=below] #readClose{background:#14554b}
+body[data-folio=below] .readNav{padding:4px 11px 4px 9px;gap:6px;background:#f5e1af;border:none}
+body[data-folio=below] #readFlow{display:grid;grid-template-columns:minmax(0,36%) 1fr;gap:16px;padding:14px clamp(11px,3.5vw,25px) max(13px,env(safe-area-inset-bottom));align-items:start}
+body[data-folio=below] #readImage{position:sticky;top:0;align-self:start;max-width:356px}
+@media(max-width:585px){
+ body[data-folio=below] #readFlow{grid-template-columns:minmax(0,30%) 1fr;gap:9px;padding:9px 10px max(12px,env(safe-area-inset-bottom))}
+ body[data-folio=below] #readSubject{font-size:18px;margin-bottom:4px}
+ body[data-folio=below] #readLead,body[data-folio=below] #readReason{font-size:16px;line-height:1.46}
+ body[data-folio=below] #readImage{border-radius:13px}
+ body[data-folio=below] #readClose span{display:none}
+}
+@media(min-width:601px) and (max-width:985px){#folio #readNow[aria-pressed=true]::before{display:none}}
+/* The same vector image can fill a page. Mark-up is moved, not cloned,
+   so nested illustrations retain their unique paint definitions. */
+#folio #readImage{position:relative;display:block;border-radius:20px}
+#readImage::after,#readImage::before{content:"";position:absolute;z-index:1;pointer-events:none}
+#readImage::before{right:-1px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:#14534e;box-shadow:0 0 0 2px #fffaea}
+#readImage::after{right:9px;bottom:8px;width:10px;height:10px;border:2.4px solid white;border-radius:50%;box-shadow:5.4px 5.4px 0 -5px #fff,6.6px 6.6px 0 -5px #fff,7.8px 7.8px 0 -5px #fff}
+#readLarge{width:min(90vw,825px);max-width:none;max-height:none;height:min(calc(100% - 32px),755px);position:fixed;inset:0;margin:auto;background:#fff2cf;box-shadow:0 22px 50px #14252677;overflow:hidden;color:#54341d;border:2px solid #ffc880;border-radius:28px;padding:0;touch-action:pan-y}
+#readLarge[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#readLarge::backdrop{background:#102d33bd}
+#readLarge header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 15px 10px 24px;text-align:left;background:#12524d;color:#fff9e7;font-size:clamp(20px,3vw,27px);font-weight:840}
+#largeClose{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:4px 13px 4px 10px;border:1px solid #fff7ce9c;min-height:44px;font-size:16px;border-radius:17px;white-space:nowrap}
+.largeStory{padding:clamp(15px,3.2vw,34px);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y;text-align:left}
+.largeStory:focus-visible{outline:3px solid #ae5423;outline-offset:-4px}
+#largeArt{width:min(100%,710px);margin:0 auto;box-shadow:0 3px 0 #d4a06355;aspect-ratio:320/166;background:#fffbeb;border-radius:25px}
+#largeArt>svg{width:100%;height:100%;display:block}
+.largeStory p{max-width:704px;margin:23px auto 5px;font-size:clamp(19px,2.35vw,25px);font-weight:740;line-height:1.55}
+.largeStory #largeDetail{font-size:clamp(17px,2vw,21px);margin-top:13px;border-top:1px solid #ccac74;padding-top:15px;color:#21534b;font-weight:630}
+@media(max-width:585px){
+ #readLarge header{font-size:18px;padding:8px 10px 8px 15px;gap:5px}
+ #largeClose{font-size:15px;padding:4px 10px 4px 6px}
+ body[data-folio=below] #folio #readImage{border-radius:13px}
+ body[data-folio=below] #readImage::before,body[data-folio=below] #readImage::after{transform-origin:right bottom;transform:scale(.78) translate(6px,5px)}
+ body[data-folio=below] #readImage::after{right:6px;bottom:6px}
+}
+@media(max-height:585px) and (orientation:landscape){
+ #readLarge{width:93vw}
+ .largeStory{display:grid;grid-template-columns:minmax(0,48%) minmax(0,1fr);gap:18px;align-items:start;padding:16px}
+ #readLarge header{font-size:19px;padding:5px 10px 5px 21px}
+ .largeStory p{font-size:18px;margin-top:0}
+ #largeArt{position:sticky;top:0;align-self:start}
+}

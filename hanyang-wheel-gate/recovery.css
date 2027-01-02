@@ -1,0 +1,8 @@
+#load[data-recovery]{padding:20px;text-align:center;z-index:50}
+#load[data-recovery]>strong{font-size:clamp(23px,4vw,44px)}
+#load[data-recovery]>span:last-of-type{color:#f6e5c8;max-width:24em;font-size:clamp(15px,2.2vw,22px);line-height:1.56}
+.recoveryLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:10px}
+#load .recoveryLinks :is(a,button){display:grid;place-items:center;color:#492d22;background:linear-gradient(#ffe3a5,#ffc264);box-shadow:inset 0 -3px #8e361529;min-height:48px;text-decoration:none;border-radius:24px;padding:10px 19px;font-size:16px;font-weight:830}
+#load .recoveryLinks button{background:#224454;color:white;box-shadow:inset 0 0 0 1px #fffadf92}
+#load :is(.loader,.recoveryLinks)[hidden]{display:none}
+@media(max-height:510px){#load[data-recovery] .loader{width:42px;height:42px}}

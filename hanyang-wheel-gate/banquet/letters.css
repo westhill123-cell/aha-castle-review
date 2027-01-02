@@ -1,0 +1,86 @@
+/* The two existing stops keep the same size, even in the small atlas. */
+#plan #atlas #paper .target[data-supper]{
+ background:linear-gradient(#21665e,#10463e);
+ box-shadow:0 3px 0 #45301b80,0 4px 7px #3624114a,inset 0 0 0 2px #fff1bd,inset 0 0 0 3px #cb994d;
+ color:#fffcf2
+}
+#plan #atlas #paper .target[data-supper=here]{background:#5b5441}
+#plan #atlas #paper .target[data-supper=mine]{background:linear-gradient(#ac432c,#812f1e)}
+#plan #atlas #paper .target[data-supper] svg{background:#fff2c6}
+#plan #atlas #paper .target[data-supper] small{
+ display:block;color:#ffdf8c;line-height:1.15;font-weight:725;letter-spacing:-.04em;
+ font-size:clamp(12px,calc(var(--font)*.78),15.5px);margin-top:.09em
+}
+#plan #atlas #paper [data-supper] small :is(em,strong,i){font-style:normal;font-weight:inherit}
+#plan #atlas #paper [data-supper] small :is(i,strong){display:none}
+#plan #atlas #paper[data-style=full] [data-supper] small :is(i,strong){display:inline}
+#plan #atlas #paper[data-style=full] [data-supper] small em{display:none}
+/* In the local market only, after both guests have been served. */
+#replyOpen{position:absolute;z-index:3;bottom:calc(var(--bottom) + 19px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 18px 5px 10px;min-height:50px;background:#17453eed;border:2px solid #ffe5a4;border-radius:28px;box-shadow:0 4px 20px #21100657;color:#fff9df;font-size:17px;white-space:nowrap}
+#replyOpen svg{width:41px;height:36px}
+#street:has(#pausePath:not([hidden]),#hello:not([hidden])) #replyOpen,body:has(#message:not([hidden])) #replyOpen{visibility:hidden}
+body:has(#marketReply[open]) :is(#robot,#foley,#street,#toast,#message,.veil){visibility:hidden;opacity:0}
+#marketReply{position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:none;overflow:hidden;background:transparent;color:#fffde9;font:inherit;word-break:keep-all;text-wrap:pretty;overscroll-behavior:none;touch-action:none}
+#marketReply::backdrop{background:transparent}
+#letterSheet{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(3px,1.3dvh,14px);position:absolute;inset:var(--top) var(--edge) var(--bottom);justify-items:center}
+#replyHead{width:100%;max-width:1140px;text-align:center;padding:0 96px;position:relative;align-self:start;text-shadow:0 2px 4px #12211585}
+#replyHead small{display:block;font-size:clamp(14px,2.25dvh,19px);color:#ffe9ae}
+#replyHead h2{font-size:clamp(21px,min(4.7dvh,4.3vw),38px);margin:2px 0 0;line-height:1.28}
+#marketReply button:not(#pairNotes){min-height:48px;border-radius:16px;padding:8px 17px;letter-spacing:-.02em;font-size:17px;font-weight:750;line-height:1.26;display:inline-flex;align-items:center;justify-content:center}
+#marketReply #foldExit{position:absolute;top:3px;right:0;color:#fffde6;border:1.5px solid #ffebad;background:#153732}
+#marketReply #pairNotes{display:block;min-width:0;position:relative;align-self:stretch;width:min(100%,1130px);height:100%;touch-action:none;cursor:grab;user-select:none}
+#marketReply #pairNotes:disabled{opacity:1;cursor:default}
+#marketReply #pairNotes:active{scale:1;cursor:grabbing}
+#marketReply #pairNotes:focus-visible{outline:2px dashed #ffe7a6;outline-offset:1px}
+#pairNotes b,#joinMark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;line-height:1.15;white-space:nowrap}
+#pairNotes b{padding:.29em .53em .33em;background:#963f23;color:#fff3da;border-radius:.5em;box-shadow:0 2px 2px #48202333;font-weight:750}
+#pairNotes #rightReply{background:#872543;color:#fff6e0}
+#openingReply{display:inline-block;max-width:400px;border-radius:18px;padding:18px 26px;color:#143930;background:#fff2d5;font-size:18px;line-height:1.45}
+@media(max-height:399px){#openingReply{padding:10px 16px;font-size:16px}}
+#joinMark{border-radius:42px;border:1px solid #ffe2a0;left:50%;background:#19443f;color:white;display:grid;place-items:center;width:clamp(37px,7.8vmin,68px);height:clamp(37px,7.8vmin,68px);letter-spacing:-.08em;font-size:clamp(23px,4.9vmin,45px);font-style:normal;box-shadow:0 6px 13px #20140044}
+#replyWords{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:100%;width:min(926px,96%);background:#fff6df;color:#392c20;border:2px solid #edd19d;border-radius:24px;padding:15px 18px 16px 23px;box-shadow:0 6px 26px #0d150d52;line-height:1.36}
+#replyShort{font-size:clamp(17px,2.9dvh,22px);color:#16483e;font-weight:780}
+#replyGuide{display:block;margin-top:3px;font-size:clamp(15px,2.27dvh,18px);font-weight:560}
+#replyActions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#marketReply #showPair{background:#a6381e;color:#fffdf0}
+#marketReply #toSun{background:#16564b;color:#fffdf0}
+#marketReply #showPair:disabled{opacity:.6}
+#marketReply.plainReply{background:#0b2824d9}
+@media(max-width:745px),(max-aspect-ratio:4/5){
+ #replyHead{text-align:left;padding-left:3px;padding-right:80px}
+ #marketReply #foldExit{font-size:15px;padding:5px 10px;min-height:44px}
+ #replyWords{width:100%;display:grid;grid-template-columns:1fr;gap:11px;padding:15px}
+ #replyActions{display:flex;justify-content:center}
+ #marketReply button:not(#pairNotes){padding:7px 11px;min-height:46px;font-size:16px}
+ #replyActions button{flex:1}
+ #replyHead h2{font-size:clamp(18px,5.1vw,27px)}
+ #replyOpen{gap:4px;font-size:15px;padding:5px 11px 5px 6px;min-height:46px}
+ #replyOpen svg{width:32px;height:32px}
+}
+@media(max-height:495px) and (orientation:landscape){
+ #letterSheet{inset:6px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));gap:1px}
+ #replyHead{padding:0 77px;text-align:center}
+ #replyHead small{font-size:12px}
+ #replyHead h2{font-size:19px;line-height:1.2}
+ #marketReply #foldExit{top:0}
+ #marketReply button:not(#pairNotes){min-height:44px;font-size:14px;padding:5px 10px;border-radius:12px}
+ #replyWords{display:flex;gap:10px;padding:7px 10px 8px 13px;border-radius:16px;width:100%;line-height:1.29}
+ #replyActions{gap:5px}
+ #replyActions button{flex:auto}
+ #replyShort{font-size:15px}
+ #replyGuide{font-size:13px;margin-top:2px}
+ #joinMark{width:32px;height:32px;font-size:20px}
+}
+@media(orientation:portrait) and (min-height:621px){
+ #letterSheet{top:50%;bottom:auto;height:min(90dvh,calc(80vw + 302px));transform:translateY(-50%);gap:5px}
+ #replyWords{padding:17px 16px}
+ #replyHead{text-align:left}
+}
+@media(max-width:354px){
+ #replyOpen{padding-inline:5px 7px;max-width:110px;font-size:14px}
+ #replyOpen svg{width:28px}
+ #replyWords{padding:12px;gap:7px}
+ #replyShort{font-size:16px}
+ #replyGuide{font-size:14px}
+ #marketReply button:not(#pairNotes){font-size:14px;padding:5px}
+}
