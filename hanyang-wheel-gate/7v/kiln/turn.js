@@ -101,7 +101,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  let grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
- const v3=new T.Vector3(),v3b=new T.Vector3(),UP=new T.Vector3(0,1,0)
+ const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
  const H1=new T.Vector3(),H2=new T.Vector3(),H3=new T.Vector3(),DOWN=new T.Vector3(0,-1,0),HS=.15
  const chamber=new T.Group();stand.add(chamber)
@@ -182,7 +182,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const parent=works.find(w=>w.id===stored?.recipe.from)
   const title=stored?(n+'호'+(placed?' · 장터 전시 중':' · 내 선반')):'그릇집 주인'
   const burnt=fires[fireOf(A.piece)]
-  const desc=stored?(parent?parent.no+'호를 본떠 빚었어. 두 점이 모두 남아 있어.':burnt.name+'로 구운 작품이야. 물레를 돌려 뒷면도 봐. 다른 모양으로 빚어도 원작은 남아.'):burnt.say+' 돌려서 앞에 보일 그림을 정한 다음 전시해 봐.'
+  const desc=stored?(parent?parent.no+'호를 본떠 빚었어. 두 점이 모두 남아 있어.':burnt.name+'로 구운 작품이야. 물레를 돌려 뒷면도 봐. 다시 빚어도 지금 그릇은 선반에 남아.'):burnt.say+' 돌려서 앞에 보일 그림을 정한 다음 전시해 봐.'
   const browseUI=stored&&works.length>1?'<div class="pair">'+btn('prev','이전','back')+btn('next','다음','next')+'</div>':''
   const gone=orders&&stored?orders.gave(stored.id):null
   const act=gone&&USES?btn('visit',gone.who+'에게 가 보기','next','fire'):placed?btn('street','거리에서 보기','next','fire'):btn('hang',stored?'이 작품 전시':'보관하고 전시','next','fire')
@@ -331,7 +331,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    ui.dataset.step=glass?'wipe':heating?'kiln':'ready'
    ink.u.painted.value=1
    if(glass){
-    panel.innerHTML='<div class="advice"><b>유약 입히기</b><span class="say">그릇을 짚고 위아래로 밀어 봐. 물빛 유약이 덮인 곳은 불 세기에 따라 빛깔이 달라져. 두 손가락으로 돌리고 크게 볼 수 있어.</span></div><div class="kit">'+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+'</div><div class="lower">'+btn('paint','그리기','back')+btn('bake',orders?'가마터로 가기':'가마에 넣기','next','fire')+'</div>'
+    panel.innerHTML='<div class="advice"><b>유약 입히기</b><span class="say">그릇을 짚고 위아래로 밀어 봐. 유약 덮인 곳은 불에 따라 빛깔이 달라져.</span></div><div class="kit">'+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+'</div><div class="lower">'+btn('paint','그리기','back')+btn('bake',orders?'가마터로 가기':'가마에 넣기','next','fire')+'</div>'
     history()
    }else if(climbing&&heating){
     panel.innerHTML=climbCard(phase)
@@ -352,7 +352,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(A.stage==='paint'){
    panel.innerHTML='<div class="paints"><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>'+
    '<div class="kit">'+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
-   '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락으로 그려. 두 손가락으로 옆으로 밀면 그릇이 돌고, 벌리면 크게 보여. 그릇 밖을 밀어도 돌아가!</span>'
+   '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
   }
   panel.innerHTML='<div class="advice"><b>그릇집 주인</b><span class="say">배를 살짝 밀어 봐. 입구를 위로 당기면 키가 커져!</span></div>'+
@@ -362,7 +362,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const n=list().length
   aux.innerHTML=btn('old','분청 도장')+(n?btn('browse','내 선반 '+n):'')
   panel.append(aux)
-  if(parentID)say('원작은 선반에 있어. 두 번째 그릇은 어디를 바꿔 볼까?')
+  if(parentID)say('처음 그릇은 선반에 그대로 있어. 두 번째 그릇은 어디를 바꿔 볼까?')
   if(orders?.order){const t=document.createElement('span');t.className='orderTip';t.textContent='주문 · '+orders.order.who+': '+orders.order.lines.join(', ');panel.querySelector('.advice')?.append(t)}
   history()
  }
@@ -485,7 +485,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    const sx=p=>{stand.updateMatrixWorld(true);const w=stand.localToWorld(p.clone()).project(c);return (w.x+1)/2*W}
    const potR=S*Math.max(...A.piece.r)+.03
    for(let i=0;i<4;i++){
-    const l=sx(new T.Vector3(0,base+.2,-potR)),r=sx(new T.Vector3(0,base+.6,visitor.spot.z+visitor.reach+.3))
+    const l=sx(new T.Vector3(0,base+.2,-potR)),r=Math.max(sx(new T.Vector3(0,base+.6,visitor.spot.z+visitor.reach+.3)),sx(new T.Vector3(-.15,base+1.15,visitor.spot.z+visitor.reach+.32)))
     if(l>=card-1&&r<=edge+1)break
     const k=Math.min(1,(edge-card)/(r-l));pixels*=k
     const l2=cx+(l-cx)*k;cx+=Math.max(0,card-l2);const r2=cx+(r-cx)*k;if(r2>edge)cx-=r2-edge
@@ -493,6 +493,9 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    }
    unit=pixels*S
   }
+  // 흙 준비 (wide) with a customer waiting at the stall: on a narrower screen (a tablet) the customer stood
+  // half outside the right edge. Step back until the head is in view.
+  if(mode==='wide'&&!portrait&&orders&&visitor?.who){for(let i=0;i<4;i++){stand.updateMatrixWorld(true);const w=stand.localToWorld(v3c.set(-.15,base+1.15,visitor.spot.z+.35)).project(c),r=(w.x+1)/2*W;if(r<=W-16)break;pixels*=Math.max(.6,(W-16-cx)/(r-cx));place()}}
   if(!portrait&&!serve&&!((A.stage==='paint'||A.stage==='glass')&&zoom>1)&&(mode==='tight'||mode==='wide'||mode==='kiln'||mode==='climb'))fitWork(c,mode,place,()=>({cx,pixels}),(x,px)=>{cx=x;pixels=px;if(mode==='tight')unit=px*S})
  }
  // Where the child's hand touches the turning wall, in stand space.
@@ -608,7 +611,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const view=A.stage==='prep'?'wide':kilned?(climbing?'climb':'kiln'):shopping?'shop':reach?'tight:'+reach.toFixed(2):'tight'
   c.layers.set(kilned||shopping?4:0);c.userData.kilnLight=kilned?ink.u.heat.value:0
   serving=!!(orders&&A.stage==='ready'&&visitor?.who)
-  const now=W+'x'+H+'-'+view+(serving?'-serve':'')+((A.stage==='paint'||A.stage==='glass')&&zoom>1?'-z'+zoom.toFixed(2):'')
+  const now=W+'x'+H+'-'+view+(serving?'-serve':'')+(view==='wide'&&orders&&visitor?.who?'-v':'')+((A.stage==='paint'||A.stage==='glass')&&zoom>1?'-z'+zoom.toFixed(2):'')
   if(key!==now){
    if(grab)up(true)
    key=now
@@ -649,7 +652,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    const h=visitor.hands(v3b),R=S*Math.max(...A.piece.r)
    // clearly in front of the hands (they hold it from behind, so no finger pokes through) and higher, so its foot stays on screen
    h.x-=.9*R*.88;h.z-=.43*R*.88
-   body.position.lerp(h.setY(h.y-S*(foot+A.piece.height)*.58),Math.min(1,dt*7));body.visible=true
+   h.setY(h.y-S*(foot+A.piece.height)*.58)
+   // a tall pot held this low can drop below the bottom edge: lift it until its foot is on screen
+   if(c){for(let i=0;i<20;i++){stand.updateMatrixWorld(true);const q=stand.localToWorld(v3c.copy(h)).project(c);if((1-q.y)/2<=1-34/H)break;h.y+=.03}}
+   body.position.lerp(h,Math.min(1,dt*7));body.visible=true
   }
   // the customer walked out with the pot: the wheel stays empty until the next clay
   if(visitor.tick(dt,t,calm,c,open)==='gone'){body.position.set(0,base,0);body.visible=A.stage!=='prep'&&!(stored&&orders.sold(stored.id)&&A.stage==='ready')}
