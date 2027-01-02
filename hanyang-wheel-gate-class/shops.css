@@ -1,0 +1,44 @@
+.craft{max-width:524px;width:min(calc(100vw - 18px),524px)}
+.craft .bench{display:grid;gap:8px;box-shadow:0 5px 18px #42201345,0 2px 0 #93602f;outline:1px solid #bc87436b;outline-offset:-5px;background:linear-gradient(#fff5db,#ffedc9);border-radius:24px;padding:13px 15px;color:#422718}
+.craft .action{display:flex;gap:7px;justify-content:center}
+.craft button{background:#f3dcb5;border-radius:14px;box-shadow:inset 0 -2px 0 #7e4c241f;min-height:46px;min-width:44px;padding:3px 10px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;flex:auto;gap:5px;font-weight:780;white-space:nowrap}
+.craft button[aria-pressed=true]{background:#fffbeb;box-shadow:inset 0 0 0 2.5px #bd522b;color:#8a3113}
+.craft button.next{background:#106663;color:#fff9df;box-shadow:inset 0 -3px 0 #1635364a;font-weight:850;flex-grow:2}
+.craft button.edit{background:#f0c68c}
+.craft button svg,.craft button canvas{width:36px;height:36px}
+.craft .cue{display:block;width:fit-content;max-width:100%;font-size:clamp(15px,1.38vw,21px);text-align:center;margin:0 auto 9px;background:linear-gradient(180deg,#152e36f5,#11393df0);padding:7px 17px;border:1px solid #ffefbbb3;border-radius:24px;box-shadow:0 2px 7px #46281338;color:white}
+.craft .cue b{color:#ffde86}
+.craft .cue span{display:block;color:#fff4c6;font-size:.92em;margin-top:3px}
+.craft .process{display:flex;align-items:center;justify-content:space-evenly;gap:4px;min-height:48px;font-size:16px}
+.craft .process b{color:#875839}.craft .process .now{background:#be4721;color:#fff5c6;padding:6px;border-radius:10px}
+#paper .target[data-place=jar]{top:62%;left:76%}
+#paper .target[data-place=gam]{top:35%;left:24%}
+@media (max-width:460px),(max-height:470px),(min-aspect-ratio:13/10) and (max-height:570px) and (max-width:744px){
+ .craft button{font-size:14px;padding:4px 6px;gap:3px}
+ .craft .action{gap:5px}
+ .craft .bench{padding:10px;gap:6px}
+ .craft button svg,.craft button canvas{width:31px;height:31px}
+ .craft .cue{font-size:15px;padding:7px 11px}
+ .craft .process{font-size:14px}
+}
+@media(max-width:360px),(min-aspect-ratio:13/10) and (max-height:570px) and (max-width:630px){
+ .craft button{font-size:13.5px;padding:3px;min-height:44px}
+ .craft button svg,.craft button canvas{width:28px;height:28px}
+ .craft .cue{font-size:14px}
+}
+@media (min-aspect-ratio:13/10) and (max-height:570px){
+ .craft{left:auto;right:var(--edge);width:min(51vw,392px);bottom:var(--bottom);transform:none}
+ .craft .cue{margin-bottom:7px}
+}
+.time-row{display:flex;align-items:center;gap:10px;font-size:15px}
+.time-row span{white-space:nowrap}
+#gamTime{--pct:0%;flex:auto;width:0;appearance:none;display:block;border:0;background:transparent;min-width:100px;min-height:44px;cursor:ew-resize;margin:0;touch-action:none}
+#gamTime::-webkit-slider-runnable-track{border-radius:20px;height:13px;background:linear-gradient(to right,#208880 0 var(--pct),#dfb780 var(--pct) 100%)}
+#gamTime::-moz-range-track{border-radius:20px;height:13px;background:#dfb780}#gamTime::-moz-range-progress{background:#208880;height:13px}
+#gamTime::-webkit-slider-thumb{appearance:none;border:3px solid #fff5dc;box-shadow:0 1px 0 1px #933a21,0 2px 4px #6023056b;border-radius:50%;width:31px;height:31px;background:radial-gradient(circle at 30% 25%,#ffbe46,#dd5519 72%);margin-top:-9px}
+#gamTime:focus-visible{outline:3px solid #157873;border-radius:10px}
+@media(max-width:405px){body[data-mode="gam"] #zone{font-size:clamp(14px,4.23vw,17px)}}
+#gamUI[data-step="tale"] .cue{line-height:1.51;background:#251d37f2;border-color:#efc080}
+#gamUI .action button[data-gam="folk"].edit{background:#ac401f;color:#fff9ea}
+@media(max-width:360px){.time-row{gap:6px;font-size:14px}}
+

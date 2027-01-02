@@ -1,0 +1,57 @@
+#hanBook .hbPlate>img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;pointer-events:none;transition:scale .23s}
+#hanBook .hbHead.hbArrange{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px;padding:10px 0}
+#hanBook .hbArrange h1,#hanBook .hbArrange h2{margin:0 auto 0 0}
+#hanBook .hbHead.hbBrowse{position:sticky;top:0;z-index:3;background:linear-gradient(180deg,#fff9eafc,#f9efddf7);border-radius:12px 12px 0 0;margin-inline:-8px;padding-inline:8px}
+#hanBook .hbHead.hbBrowse :is(h1,h2){margin-right:0}
+#hanBook #hbTotal{margin-right:auto;font-weight:700;font-size:16px;color:#88391c;white-space:nowrap}
+#hanBook .hbPair,#hanBook .hbFilters{display:flex;gap:6px;align-items:center}
+#hanBook .hbPair{padding:2px;border-radius:16px;border:1px solid #b3bda5;background:#eceede}
+#hanBook .hbPair button{min-height:44px;border-radius:13px;padding:6px 18px;background:none;box-shadow:none;font-size:17px;color:#345548;white-space:nowrap}
+#hanBook .hbPair button[aria-pressed=true]{background:#16564c;color:#fff6de}
+#hanBook .hbPair button[aria-pressed=true]::before{content:none}
+@media(max-width:490px){
+ #hanBook .hbHead .hbPair{gap:2px;max-width:100%}
+ #hanBook .hbHead .hbPair button{padding:4px clamp(5px,1.83vw,10px);font-size:clamp(14px,3.5vw,16px)}
+}
+#hanBook #hbSection,#hanBook .hbSearch{border:1.5px solid #b5b493;border-radius:13px;background:#fffcf3;font:700 16px/1.1 Pilot,"Malgun Gothic",sans-serif;min-height:44px;color:var(--pine);display:flex;align-items:center}
+#hanBook #hbSection{min-width:137px;padding:5px 10px;cursor:pointer}
+#hanBook .hbSearch{gap:5px;padding:0 10px;cursor:text}
+#hanBook .hbSearch input{height:40px;color:var(--pine);font:inherit;min-width:0;max-width:165px;width:12vw;background:none;outline:0;padding:0;border:0;user-select:text;touch-action:manipulation}
+#hanBook .hbSearch:focus-within,#hanBook #hbSection:focus-visible{outline:3px solid #ffaa51;outline-offset:1px}
+#hanBook .hbSearch input::placeholder{color:#716750;opacity:1}
+#hanBook .hbGrid{min-height:24px;padding-bottom:8px}
+#hanBook #hbEmpty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:19px 0 36px;text-align:center}
+#hanBook #hbEmpty[hidden]{display:none}
+#hanBook #hbEmpty button{background:var(--pine);color:white}
+#hanBook input[type="search"]::-webkit-search-cancel-button{cursor:pointer;width:22px;height:22px}
+#hanBook .hbGrid .hbCard{scroll-margin-top:99px}
+@media(hover:hover){#hanBook .hbCard:hover .hbPlate>img{scale:1.047}#hanBook .hbPair button[aria-pressed=false]:hover{background:#fffdea}}
+@media(max-width:760px){
+ #hanBook .hbHead.hbArrange{gap:5px 7px}
+ #hanBook .hbPair{border-radius:14px}
+ #hanBook .hbPair button{font-size:15px;padding:5px 11px}
+ #hanBook .hbSearch{gap:3px;padding:0 7px}
+ #hanBook #hbTotal{font-size:14px}
+ #hanBook .hbArrange :is(h1,h2){font-size:19px}
+ #hanBook #hbSection{min-width:105px;font-size:15px;padding:4px}
+}
+@media(max-width:560px){
+ #hanBook .hbHead.hbArrange{padding-block:8px}
+ #hanBook .hbFilters{width:100%;display:grid;grid-template-columns:minmax(115px,1fr) minmax(113px,1fr);gap:6px}
+ #hanBook .hbSearch input{width:100%;max-width:none}
+ #hanBook .hbGrid .hbCard{scroll-margin-top:112px}
+ #hanBook .hbArrange :is(h1,h2){font-size:18px}
+}
+@media(max-width:370px){
+ #hanBook .hbPair button{font-size:14px;padding:4px 8px}
+ #hanBook .hbArrange :is(h1,h2){font-size:16px}
+ #hanBook .hbBrowse{margin-inline:-4px;padding-inline:4px}
+ #hanBook #hbSection{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #hanBook .hbHead.hbArrange{padding-block:5px}
+ #hanBook .hbHead.hbBrowse{position:relative}
+ #hanBook .hbArrange :is(h1,h2){font-size:18px}
+ #hanBook .hbPair button{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){#hanBook .hbPlate>img{transition:none}}
