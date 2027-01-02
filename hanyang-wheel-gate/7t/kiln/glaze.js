@@ -58,7 +58,7 @@ const fragment=`
  varying vec3 nn,pt;
  uniform vec3 base,colEye;
  uniform sampler2D pigment,stone;
- uniform float fired,painted,heat,guide,height,coated,boundary,burn;
+ uniform float fired,painted,heat,guide,height,coated,boundary,burn,see;
  float sat(float x){return clamp(x,0.,1.);}
  float win(vec3 a,vec3 b,float p){return pow(sat(dot(a,normalize(b))),p);}
  void main(){
@@ -125,7 +125,8 @@ const fragment=`
    float band=abs(v.y-height);
    c+=vec3(.36,.32,.15)*guide*(.51*exp(-band*34.)+.62*(1.-smoothstep(.003,.008,band)));
   }
-  gl_FragColor=vec4(c,1.);
+  // see: the pot turns see-through while a customer's water is poured in (orders only)
+  gl_FragColor=vec4(c,1.-.6*see);
  }`
 export function glaze(stone){
  const ctx=surface()
@@ -133,7 +134,7 @@ export function glaze(stone){
  skin.wrapS=T.RepeatWrapping;skin.minFilter=skin.magFilter=T.LinearFilter;skin.generateMipmaps=false
  const u={
   pigment:{value:skin},stone:{value:stone},colEye:{value:new T.Vector3(0,0,1)},
-  fired:{value:0},coated:{value:0},burn:{value:1},press:{value:new T.Vector4(0,0,0,.08)},wobble:{value:new T.Vector2(0,0)},boundary:{value:.18},painted:{value:0},base:{value:new T.Color()},heat:{value:0},guide:{value:0},height:{value:0}
+  fired:{value:0},coated:{value:0},burn:{value:1},press:{value:new T.Vector4(0,0,0,.08)},wobble:{value:new T.Vector2(0,0)},boundary:{value:.18},painted:{value:0},base:{value:new T.Color()},heat:{value:0},guide:{value:0},height:{value:0},see:{value:0}
  }
  const material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:u})
  function tint(p){

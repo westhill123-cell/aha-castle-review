@@ -119,11 +119,13 @@ export function makeFiring({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true
   if(mode==='pot'){
    if(cancel){setPot(F.stage==='load'?OUT:tmp.set(0,base,0));return null}
    if(F.stage==='load'){
-    if(inside(F.potAt)){F.anim={kind:'in',t:0,from:F.potAt.clone()};return null}
+    // a wide catch (2027-01-02): a drag that takes the pot a good way toward the kiln mouth counts;
+    // the pot then slides in by itself
+    if(inside(F.potAt)||F.potAt.z>OUT.z+.35){F.anim={kind:'in',t:0,from:F.potAt.clone()};return null}
     F.anim={kind:'back',t:0,from:F.potAt.clone(),to:OUT.clone()};say('그릇을 가마 안 받침까지 밀어 넣어 봐.');return null
    }
    if(F.stage==='unload'){
-    if(Math.abs(F.potAt.z)>.6){F.anim={kind:'out',t:0,from:F.potAt.clone()};return null}
+    if(Math.abs(F.potAt.z)>.45){F.anim={kind:'out',t:0,from:F.potAt.clone()};return null}
     F.anim={kind:'back',t:0,from:F.potAt.clone(),to:tmp.set(0,base,0).clone()};say('그릇을 가마 밖 나무판까지 꺼내 봐.');return null
    }
   }

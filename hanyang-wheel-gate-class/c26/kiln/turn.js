@@ -285,7 +285,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function markBand(){const g=panel.querySelector('.gauge');if(!g)return;const b=firing.clock>WINDOW?String(classify(firing.needle)):'';if(g.dataset.band!==b)g.dataset.band=b}
  let zoom=1
  function layout(){
-  if(A.stage!=='paint')zoom=1
+  if(A.stage!=='paint'&&A.stage!=='glass')zoom=1
   const changed=panel.dataset.stage!==A.stage
   if(orders&&changed&&A.stage!=='ready'){orders.reset();offering=offering&&A.stage==='prep'&&A.goal==='order'&&!orders.order}
   showPurse()
@@ -331,7 +331,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    ui.dataset.step=glass?'wipe':heating?'kiln':'ready'
    ink.u.painted.value=1
    if(glass){
-    panel.innerHTML='<div class="advice"><b>유약 입히기</b><span class="say">그릇을 짚고 위아래로 밀어 봐. 물빛 유약이 덮인 곳은 불 세기에 따라 빛깔이 달라져.</span></div><div class="kit">'+btn('spin','물레')+'</div><div class="lower">'+btn('paint','그리기','back')+btn('bake',orders?'가마터로 가기':'가마에 넣기','next','fire')+'</div>'
+    panel.innerHTML='<div class="advice"><b>유약 입히기</b><span class="say">그릇을 짚고 위아래로 밀어 봐. 물빛 유약이 덮인 곳은 불 세기에 따라 빛깔이 달라져. 두 손가락으로 돌리고 크게 볼 수 있어.</span></div><div class="kit">'+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+'</div><div class="lower">'+btn('paint','그리기','back')+btn('bake',orders?'가마터로 가기':'가마에 넣기','next','fire')+'</div>'
     history()
    }else if(climbing&&heating){
     panel.innerHTML=climbCard(phase)
@@ -453,7 +453,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   unit=pixels*S
   let pitch=.354,y=base+.322
   // 그림 그리기 close-up: two fingers or the 크게 button bring the pot nearer, centred on its belly
-  if(mode==='tight'&&A.stage==='paint'&&zoom>1){pixels*=zoom;unit=pixels*S;y=base+S*(foot+A.piece.height*.5);cy=H*.52}
+  if(mode==='tight'&&(A.stage==='paint'||A.stage==='glass')&&zoom>1){pixels*=zoom;unit=pixels*S;y=base+S*(foot+A.piece.height*.5);cy=H*.52}
   if(mode==='wide'){pixels=Math.min(pixels*.78,(portrait?W*.47:W*.4)/.93);pitch=.5;y=.86;cy=H*(portrait?.56:H<600?.61:.58)}
   // the tool shop counter, seen from the front, all seven things in view
   // landscape: the counter sits right of centre so the hint card at the lower left covers no price
@@ -493,7 +493,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    }
    unit=pixels*S
   }
-  if(!portrait&&!serve&&!(A.stage==='paint'&&zoom>1)&&(mode==='tight'||mode==='wide'||mode==='kiln'||mode==='climb'))fitWork(c,mode,place,()=>({cx,pixels}),(x,px)=>{cx=x;pixels=px;if(mode==='tight')unit=px*S})
+  if(!portrait&&!serve&&!((A.stage==='paint'||A.stage==='glass')&&zoom>1)&&(mode==='tight'||mode==='wide'||mode==='kiln'||mode==='climb'))fitWork(c,mode,place,()=>({cx,pixels}),(x,px)=>{cx=x;pixels=px;if(mode==='tight')unit=px*S})
  }
  // Where the child's hand touches the turning wall, in stand space.
  function contact(t,side,out=v3){
@@ -608,7 +608,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const view=A.stage==='prep'?'wide':kilned?(climbing?'climb':'kiln'):shopping?'shop':reach?'tight:'+reach.toFixed(2):'tight'
   c.layers.set(kilned||shopping?4:0);c.userData.kilnLight=kilned?ink.u.heat.value:0
   serving=!!(orders&&A.stage==='ready'&&visitor?.who)
-  const now=W+'x'+H+'-'+view+(serving?'-serve':'')+(A.stage==='paint'&&zoom>1?'-z'+zoom.toFixed(2):'')
+  const now=W+'x'+H+'-'+view+(serving?'-serve':'')+((A.stage==='paint'||A.stage==='glass')&&zoom>1?'-z'+zoom.toFixed(2):'')
   if(key!==now){
    if(grab)up(true)
    key=now
@@ -938,7 +938,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,order:()=>orders?.order?.id||'',
    pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
-   load:()=>gesture(['pot','plate'],700),
+   load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',
    log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
    unload:()=>gesture(['pot','outside'],700),
    seal:()=>A.stage==='seal'&&gesture(['bricks','bricks'],120),
@@ -959,8 +959,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  // fingers then steer the view.
  const fingers=new Map();let pinch=null
  const two=()=>{const [a,b]=[...fingers.values()];return {x:(a.x+b.x)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}
- document.addEventListener('pointerdown',e=>{if(panel.hidden||A.stage!=='paint'||e.pointerType==='mouse')return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){const m=two();pinch={x:m.x,d:Math.max(m.d,24),angle:A.angle,zoom}}},true)
- document.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&fingers.size===2&&A.stage==='paint'){const m=two();A.angle=angleWrap(pinch.angle+(m.x-pinch.x)/Math.max(unit,1)*1.28);rotate();const z=clamp(pinch.zoom*m.d/pinch.d,1,2.4);if(Math.abs(z-zoom)>.02){zoom=z<1.05?1:z;const zb=panel.querySelector('[data-w="zoom"]');if(zb)zb.lastChild.textContent=zoom>1?'작게':'크게'}}},true)
+ document.addEventListener('pointerdown',e=>{if(panel.hidden||!(A.stage==='paint'||A.stage==='glass')||e.pointerType==='mouse')return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){const m=two();pinch={x:m.x,d:Math.max(m.d,24),angle:A.angle,zoom}}},true)
+ document.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&fingers.size===2&&(A.stage==='paint'||A.stage==='glass')){const m=two();A.angle=angleWrap(pinch.angle+(m.x-pinch.x)/Math.max(unit,1)*1.28);rotate();const z=clamp(pinch.zoom*m.d/pinch.d,1,2.4);if(Math.abs(z-zoom)>.02){zoom=z<1.05?1:z;const zb=panel.querySelector('[data-w="zoom"]');if(zb)zb.lastChild.textContent=zoom>1?'작게':'크게'}}},true)
  const lift=e=>{fingers.delete(e.pointerId);if(fingers.size<2)pinch=null}
  document.addEventListener('pointerup',lift,true);document.addEventListener('pointercancel',lift,true)
  return {enter,exit,tick,tap,move,up,hint:()=>'물레가 돌 때 그릇의 옆을 눌러 봐요. 입구를 위로 당기면 키가 커져요.'}
