@@ -2,7 +2,7 @@
 // 장터 행인 3명이 차례로 보고 각자 취향 하나로 별 1~3개를 매긴다. 별 2개 1닢, 별 3개 2닢, 작품당 한 번,
 // 하루 15닢(기기 날짜). 누가 올지는 걸기 전에 보이고, 같은 작품은 늘 같은 별이다. 칭호 점수에는 넣지 않는다.
 import {metrics,kindsOf,SABAL,FIRE_MIDDLE,FIRE_NEAR} from './orders.js'
-import {fireOf} from './clay.js'
+import {fireOf,preview} from './clay.js'
 import {purse} from '../purse.js'
 export const KEY='han.wheel.market.v1.show',PER_PIECE=3,COIN=[0,0,1,2],DAY_CAP=15,DAY_PTS=6
 // 팔기 (2027-01-02 원장님 "추천대로"): 구경은 별과 한마디만. 아이가 고른 한 사람에게 팔 때 그 사람이 주는 것
@@ -19,7 +19,7 @@ export const VIEWERS=[
   low:'장작은 불구멍이 환할 때 넣어 보게.',good:'불을 잘 다뤘구먼.'},
  {id:'merchant',gives:'coin',name:'장사꾼',likes:'크고 쓸모 있는 그릇을 좋아해요',score:p=>{const v=metrics(p).vol;return v>=3*SABAL?3:v>=2*SABAL?2:1},
   low:'조금 더 크면 팔기 좋겠어.',good:'많이 담기겠는걸!'},
- {id:'painter',gives:'skill',name:'도화서 화원',likes:'모양의 멋을 봐요',score:p=>{const k=kindsOf(p);return k.some(x=>['moon','maebyeong','onggi'].includes(x))?3:k.length?2:1},
+ {id:'painter',gives:'skill',name:'도화서 화원',likes:'모양의 멋을 봐요',score:p=>{const k=kindsOf(p),s=k.some(x=>['moon','maebyeong','onggi'].includes(x))?3:k.length?2:1;return preview&&p.parts?.length?Math.min(3,s+1):s},// 미리보기 권장안 8: 손잡이·귀때·귀 그릇에 별 +1
   low:'사발이나 항아리 모양을 닮게 빚어 보렴.',good:'모양이 멋지구나.'},
  {id:'kids',gives:'both',name:'동네 아이들',likes:'처음 보는 그릇을 좋아해요',score:(p,seen)=>{const f=facts(p);if(!seen.any)return 3;let n=0
    if(f.kinds.some(k=>!seen.kinds.includes(k)))n++;if(!seen.slips.includes(f.slip))n++;if(!seen.fires.includes(f.fire))n++;if(f.inks.some(i=>!seen.inks.includes(i)))n++;return n>=2?3:n===1?2:1},

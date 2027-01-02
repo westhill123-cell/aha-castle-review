@@ -194,3 +194,9 @@
 #turner .order.sell .sellRow small{flex:1 1 auto;font-size:12px;color:#7a4a1c}
 #turner .order.sell .sellRow button{min-height:44px;padding:4px 12px}
 #turner .advice .dryTag{display:block;margin-top:3px;font-size:12px;color:#8a4a1c;font-weight:700}
+#turner .rollTag{background:#fff1dbf2;border:2px dashed #c98a5a;color:#673113;opacity:1}
+/* 도감 카드(2027-01-03, 검사 세션 9l): 휴대폰에서 칸이 많아도 카드가 화면 안에 머물고, 목록만 밀어서 보며 '닫기'는 늘 보임 */
+#turner .order.dex{max-height:calc(100% - 84px);overflow:hidden}
+#turner .order.dex ul{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0;pointer-events:auto}
+#turner .order.dex>b,#turner .order.dex>p,#turner .order.dex .pair{flex:0 0 auto}
+@media(max-height:430px){#turner .order.dex{max-height:calc(100% - 74px)}#turner .order.dex li small{font-size:.82em}}

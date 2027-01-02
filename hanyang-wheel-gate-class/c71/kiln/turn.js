@@ -6,7 +6,7 @@ import {kiln} from './oven.js'
 import {addPoint} from './pattern.js'
 import {counts,inks,slip} from './clay.js'
 import {simpleStand} from '../shops.js'
-import {blank,push,clamp,radius,copy,smooth,HMIN,HMAX,angleWrap,bounds,N,fireOf,strokesOf,tau,setBig,hmax,clean} from './clay.js'
+import {blank,push,clamp,radius,copy,smooth,HMIN,HMAX,angleWrap,bounds,N,fireOf,strokesOf,tau,setBig,hmax,clean,preview} from './clay.js'
 import {makeDrops,buzz} from './feel.js'
 import {makeSticker} from './sticker.js'
 import {makePrep} from './prep.js'
@@ -45,6 +45,12 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  body.name='그릇집 · 손물레';body.scale.setScalar(S);body.position.y=base;stand.add(body)
  // 흙가래 붙이기 (3차 1단계): handles ride on the pot as its children, so they turn, fire and travel with it
  const parts=makeParts();body.add(parts.group)
+ // 미리보기 권장안 9 (?preview=1): before the first part, the child rolls a coil of clay by rubbing sideways;
+ // the coil lies in front of the wheel and grows with each rub
+ const PV=()=>preview&&!!orders
+ const rope=new T.Mesh(new T.CylinderGeometry(.016,.016,1,10),new T.MeshStandardMaterial({color:0xd9a37a,roughness:.85}))
+ rope.rotation.x=Math.PI/2;rope.position.set(-.34,base+.02,0);rope.visible=false;stand.add(rope)
+ let rolled=0
  let hearth,firing=null
  // the trial's 오름가마 adds closing the door, lighting the firebox, a night of cooling and opening the door
  const KILN_STAGES=['travel','load','seal','light','heating','night','unseal','unload','home','back']
@@ -386,6 +392,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  let zoom=1,tapped={},hintOn=false,hintStage=''
  const hintKey=()=>A.stage+(A.stage==='prep'&&prep.kneads>=3?':carry':'')+(orders?.mode==='give'?':give':'')
  function layout(){
+  if(A.stage==='prep'&&rolled){rolled=0}
+  if(A.stage!=='shape'||!partsOpen)rope.visible=false
   if(A.stage!=='paint'&&A.stage!=='glass')zoom=1
   const changed=panel.dataset.stage!==A.stage
   if(orders&&changed&&A.stage!=='ready'){orders.reset();offering=offering&&A.stage==='prep'&&A.goal==='order'&&!orders.order}
@@ -458,7 +466,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    history();tools();return
   }
   panel.innerHTML='<div class="advice"><b>그릇집 주인</b><span class="say">배를 살짝 밀어 봐. 입구를 위로 당기면 키가 커져!</span></div>'+
-  '<div class="kit">'+(partsOpen&&have('tool','coil')?['loop','spout','ear'].map(k=>btn(k,(A.piece.parts||[]).some(q=>q.kind===k)?NAME[k]+' 떼기':NAME[k],'smooth')).join('')+(A.piece.parts?.length?btn('psize','크기 '+SIZE[A.piece.parts[Math.min(partSel,A.piece.parts.length-1)].s],'smooth'):'')+btn('undo','되돌리기')+btn('redo','다시','undo')+btn('coilDone','다 붙였어','smooth'):btn('palm','손바닥')+(have('tool','gupkal')?btn('gup','굽 깎기','smooth'):'')+(have('tool','coil')?btn('coil','흙가래 붙이기','smooth'):'')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo'))+'</div>'+
+  '<div class="kit">'+(partsOpen&&have('tool','coil')?(PV()&&rolled<1?'<button type="button" class="rollTag" disabled>흙가래 '+Math.round(rolled*100)+'%</button>':'')+['loop','spout','ear'].filter(()=>!(PV()&&rolled<1)).map(k=>btn(k,(A.piece.parts||[]).some(q=>q.kind===k)?NAME[k]+' 떼기':NAME[k],'smooth')).join('')+(A.piece.parts?.length?btn('psize','크기 '+SIZE[A.piece.parts[Math.min(partSel,A.piece.parts.length-1)].s],'smooth'):'')+btn('undo','되돌리기')+btn('redo','다시','undo')+btn('coilDone','다 붙였어','smooth'):btn('palm','손바닥')+(have('tool','gupkal')?btn('gup','굽 깎기','smooth'):'')+(have('tool','coil')?btn('coil','흙가래 붙이기','smooth'):'')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo'))+'</div>'+
   (partsOpen?'':'<div class="lower">'+btn('reset','새 흙')+btn('paint','그림 그리기','brush','fire')+'</div>')
   const aux=document.createElement('div');aux.className='shelf'
   const n=list().length
@@ -880,6 +888,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const kind=A.stage==='ready'?'turn':A.stage==='glass'?(hit||edge?'glaze':'turn'):A.stage==='paint'?(hit?'brush':'turn'):hit||edge?(h>.80?'lip':'side'):'turn'
   // the clay changes shape only while the wheel turns: on a still wheel a touch leaves it as it is, says so,
   // and makes the 물레 button blink
+  if(A.stage==='shape'&&partsOpen&&PV()&&rolled<1){grab={kind:'roll',px,last:px,start:snapshot(),spin:A.spin};A.spin=false;return}
   if(A.stage==='shape'&&partsOpen&&p.parts?.length){
    // the nearest part under the finger, only while the coil menu is open, so pushing the turning wall never
    // catches a handle going by; the pouring lip stays on the rim, a touch only picks it for 크기
@@ -909,6 +918,12 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(g.kind==='prep'){g.u=u;g.v=v;prep.move(aim(u,v),u*W,v*H,scale);return}
   if(g.kind==='kiln'){g.u=u;g.v=v;firing.move(aim(u,v));return}
   if(g.kind==='give'){orders.giveMove((u*W-g.px)*S/unit);return}
+  if(g.kind==='roll'){
+   const d=Math.abs(u*W-g.last);g.last=u*W
+   if(d>0&&rolled<1){rolled=Math.min(1,rolled+d/(unit*7));rope.visible=true;rope.scale.set(1+rolled*.5,.15+rolled*.55,1);if(Math.random()<.2)cue?.('rub',u,.3)
+    if(rolled>=1){buzzOn&&buzz(16);cue?.('wood',.6);say('흙가래가 다 됐어! 붙일 것을 골라 봐.');layout()}}
+   return
+  }
   if(g.kind==='part'){
    const q=A.piece.parts?.[g.i];if(!q||g.fixed)return
    const t=Math.min(.9,Math.max(.2,g.t0-(v*H-g.py)/(unit*A.piece.height)))
@@ -955,6 +970,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(g.kind==='center'){if(!cancel){centre.n=Math.min(3,centre.n+1);buzzOn&&buzz(14);cue?.('rub',.5);layout()}return}
   if(g.kind==='prep'){prep.up(aim(g.u,g.v),cancel);return}
   if(g.kind==='kiln'){firing.up(aim(g.u,g.v),cancel);return}
+  if(g.kind==='roll'){A.spin=g.spin;if(rolled<1){const b=panel.querySelector('.rollTag');if(b)b.textContent='흙가래 '+Math.round(rolled*100)+'%'}return}
   if(g.kind==='part'){
    A.spin=g.spin
    if(cancel){restore(g.start);return}
@@ -1044,6 +1060,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(k==='draft'){bring();return}
   if(k==='browse'||k==='next'||k==='prev'){browse(k==='prev'?-1:1);return}
   if(k==='paint'||k==='fresh'||k==='reset')partsOpen=false
+  if(k==='fresh'||k==='reset'){rolled=0;rope.visible=false}
   if(k==='fresh'||k==='revise'){
    if(stored)parentID=stored.id
    stored=null
@@ -1080,9 +1097,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    say('그릇을 말려 두었어. 하나 더 빚어 같이 구워 봐!');cue?.('wood',.4);return
   }
   // the coil parts live behind one button, so the phone's button column stays short (at most 7)
-  if(k==='coil'&&have('tool','coil')&&A.stage==='shape'){partsOpen=true;A.spin=false;say('붙일 것을 골라 봐. 붙인 건 끌어서 옮겨.');layout();return}
+  if(k==='coil'&&have('tool','coil')&&A.stage==='shape'){partsOpen=true;A.spin=false;say(PV()&&rolled<1?'먼저 흙가래를 밀어 봐. 화면을 옆으로 쓱쓱 문질러!':'붙일 것을 골라 봐. 붙인 건 끌어서 옮겨.');layout();return}
   if(k==='coilDone'){partsOpen=false;say(A.piece.parts?.length?'다 붙였어! 그림을 그리거나 더 빚어 봐.':'다음에 붙여도 돼.');layout();return}
   if((k==='loop'||k==='spout'||k==='ear')&&have('tool','coil')&&A.stage==='shape'){
+   rope.visible=false
    // 흙가래 붙이기 (명장 12닢): a rolled coil becomes a ring handle on the right side, a pouring lip on the rim at
    // the left, or a pair of lugs on the shoulder. The child drags a handle or lug up and down; pressing again takes it off.
    const before=snapshot(),list2=A.piece.parts||[],has=list2.findIndex(q=>q.kind===k)
@@ -1211,7 +1229,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
    glaze:()=>gesture([front(.7),front(.35)],500),holdBrush:(ms=2000,t=.5)=>gesture([front(t),front(t)],ms),
    uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,points:()=>orders?orders.points:0,rank:()=>orders?orders.rank:0,title:()=>orders?titleOf(orders.rank):'',purseText:()=>purse.textContent,order:()=>orders?.order?.id||'',
-   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,parts:()=>A.piece.parts?.length||0,pieceNow:()=>copy(A.piece),partT:(i=0)=>A.piece.parts?.[i]?.t??-1,partList:()=>JSON.parse(JSON.stringify(A.piece.parts||[])),partMeshes:()=>parts.count(),width:()=>widthOf(A.piece),bodyScale:()=>body.scale.x/S,
+   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,preview:()=>PV(),rolled:()=>rolled,rollRub:n=>{const a=new T.Vector3(-.34,base+.3,-.25),b=new T.Vector3(-.34,base+.3,.25),pts=[];for(let i=0;i<n;i++)pts.push(i%2?a:b);return gesture([a,...pts],250*n)},parts:()=>A.piece.parts?.length||0,pieceNow:()=>copy(A.piece),partT:(i=0)=>A.piece.parts?.[i]?.t??-1,partList:()=>JSON.parse(JSON.stringify(A.piece.parts||[])),partMeshes:()=>parts.count(),width:()=>widthOf(A.piece),bodyScale:()=>body.scale.x/S,
    partDrag:(dt,i=0)=>{const q=A.piece.parts?.[i];if(!q)return false;const P=A.piece,th=tau*q.a,pt=tt=>{const r=Math.max(radius(P.r,tt),radius(P.r,Math.min(.98,Math.max(.05,tt+.13))))+.38;body.updateWorldMatrix(true,false);return stand.worldToLocal(body.localToWorld(new T.Vector3(Math.sin(th)*r,foot+P.height*tt,Math.cos(th)*r)))};return gesture([pt(q.t),pt(Math.min(.9,Math.max(.2,q.t+dt)))],500)},drying:()=>!!drying,dried:()=>dried,selling:()=>!!selling,buying:()=>!!buying,voice:()=>voiceOn,heard:()=>heard,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',

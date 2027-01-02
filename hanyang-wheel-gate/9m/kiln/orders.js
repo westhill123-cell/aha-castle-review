@@ -4,7 +4,7 @@
 // Rules kept: clay and wood stay free, prices are fixed and shown before, no chance, no debt,
 // no fines, a finite list of orders so coins cannot be farmed by repeating one pot.
 import * as T from '../lib/three.module.js'
-import {radius,clamp,fireOf,strokesOf} from './clay.js'
+import {radius,clamp,fireOf,strokesOf,preview} from './clay.js'
 import {foot} from './form.js'
 import {purse} from '../purse.js'
 
@@ -124,7 +124,12 @@ export const DEX=[
  {id:'bottle',name:'병',hint:'키 크고 입은 좁게',story:'병은 입이 좁아. 술이나 기름이 잘 안 날아가. 조금씩 따르기도 좋아.'},
  {id:'moon',name:'달항아리',hint:'보름달처럼 둥글게',story:'달항아리는 보름달처럼 둥근 흰 백자야. 너무 커서 위아래를 따로 빚어 붙였어.'},
  {id:'maebyeong',name:'매병',hint:'어깨는 넓고 아래는 날씬, 입은 작게',story:'매병은 어깨가 넓고 입이 작은 병이야. 고려 때부터 술이나 꿀을 담았어.'},
- {id:'onggi',name:'옹기',hint:'아주 크게, 물 네 사발 넘게',story:'옹기에는 아주 작은 숨구멍이 있어. 그래서 "숨 쉬는 그릇"이라고 해. 김치와 장이 잘 익어.'}
+ {id:'onggi',name:'옹기',hint:'아주 크게, 물 네 사발 넘게',story:'옹기에는 아주 작은 숨구멍이 있어. 그래서 "숨 쉬는 그릇"이라고 해. 김치와 장이 잘 익어.'},
+ // 미리보기(?preview=1) 권장안 7: 흙가래를 붙인 그릇 세 칸
+ ...(preview?[
+  {id:'loopjar',name:'손잡이 단지',hint:'고리 손잡이를 붙여',story:'손잡이가 있으면 들기 쉬워. 뜨거운 것도 옮겨.'},
+  {id:'spoutbowl',name:'귀때 사발',hint:'귀때를 붙여',story:'귀때는 물을 따르는 주둥이야. 흘리지 않고 따라.'},
+  {id:'lugjar',name:'귀 달린 항아리',hint:'항아리 귀를 붙여',story:'귀에 끈을 꿰어 들거나 매달았어.'}]:[])
 ]
 // which kinds this pot counts as (a pot can fill more than one: a big jar is also an 옹기)
 export function kindsOf(piece){
@@ -135,6 +140,7 @@ export function kindsOf(piece){
  if(m.tall>=.8&&m.tall<=1.0&&m.mouth>=.42&&m.mouth<=.7&&top>=.35&&top<=.62&&foot<=.7)out.push('moon')
  if(m.tall>=1.15&&m.mouth<=.4&&top>=.45&&foot<=.68)out.push('maebyeong')
  if(m.vol>=4*SABAL&&m.mouth>=.4)out.push('onggi')
+ if(preview)for(const [k,id] of [['loop','loopjar'],['spout','spoutbowl'],['ear','lugjar']])if(piece.parts?.some(q=>q.kind===k))out.push(id)
  return out
 }
 export const titleOf=pts=>TITLES.filter(([n])=>pts>=n).pop()[1]
