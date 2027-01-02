@@ -181,6 +181,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function viewersLine(){const v=show.upcoming(),left=show.dayLeft();return '<p class="viewers"><b>전시하면 지나갈 사람</b> '+v.map(x=>x.name+'('+x.likes.replace(/를 좋아해요|을 좋아해요|을 봐요|를 봐요/,'')+')').join(' · ')+(left<=0?' · 오늘 장터 엽전은 다 받았어':'')+'</p>'}
  function showReward(){
   if(!show||!stored)return
+  // 주문 그릇은 손님 몫: 전시 보상은 자유 작품에만 (엽전을 두 번 받지 않게)
+  if(orders.order){notify?.('주문받은 그릇은 손님께 드려요. 장터 손님 별은 자유 작품에만 있어요.');return}
   const orig=stored.recipe?.from?list().find(w=>w.id===stored.recipe.from)?.piece:null
   const r=show.visit(stored,orig);lastShow=r
   if(r.seenBefore){notify?.(r.note);return}
@@ -214,7 +216,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const act=gone&&USES?btn('visit',gone.who+'에게 가 보기','next','fire'):placed?btn('street','거리에서 보기','next','fire'):btn('hang',stored?'이 작품 전시':'보관하고 전시','next','fire')
   const tag='<em class="fireTag f'+fireOf(A.piece)+'">'+burnt.name+'</em>'
   const given=orders&&stored?orders.gave(stored.id):null
-  return (orders?orderCard():'')+'<div class="advice"><b>'+(given?n+'호 · '+given.who+'께 드림':title)+tag+'</b><span class="say">'+desc+'</span>'+(orders?'':stampRow(A.piece))+(show&&!given&&!placed&&act.includes('data-w="hang"')?viewersLine():'')+browseUI+'</div>'+
+  return (orders?orderCard():'')+'<div class="advice"><b>'+(given?n+'호 · '+given.who+'께 드림':title)+tag+'</b><span class="say">'+desc+'</span>'+(orders?'':stampRow(A.piece))+(show&&!given&&!placed&&!orders.order&&act.includes('data-w="hang"')?viewersLine():'')+browseUI+'</div>'+
    '<div class="kit">'+btn('spin','물레')+(draft?btn('draft','작업대로'):btn('revise',stored?'본떠 빚기':'더 빚기','palm'))+
    (stored&&!draft?btn('fresh','새 흙','reset'):'')+(orders?btn('shop','도구 가게','next'):'')+'</div><div class="lower">'+act+'</div>'
  }
