@@ -104,7 +104,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -206,7 +206,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const o=orders.order,r=orders.result,mode=orders.mode
   const price=k=>'<span class="price">'+coin+k.pay[0]+'~'+k.pay[2]+'닢</span>'
   const starRow=n=>'<span class="starRow" aria-label="별 '+n+'개">'+'★'.repeat(n)+'<span class="e">'+'☆'.repeat(3-n)+'</span></span>'
-  const payNote=k=>'<p class="note">별 1개 '+k.pay[0]+'닢 · 2개 '+k.pay[1]+'닢 · 3개 '+k.pay[2]+'닢. 어떻게 빚어도 받아 줘요. 주문에 가까울수록 별이 늘어요.</p>'
+  const payNote=k=>'<p class="note">별 1개 '+k.pay[0]+'닢 · 2개 '+k.pay[1]+'닢 · 3개 '+k.pay[2]+'닢</p>'
   const asks=(k,done=true)=>'<ul>'+k.lines.map((l,i)=>{const d=done&&orders.lines[i];return '<li class="'+(d?(d.pass?'ok':d.score>=.5?'near':'far'):'')+'">'+(d?d.text:l)+'</li>'}).join('')+'</ul>'
   if(mode==='paid'){
    const t=orders.paidTo,pts=orders.points,before=pts-orders.paidStars-orders.extra,was=titleOf(before),now=titleOf(pts)
@@ -586,8 +586,27 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   drops.tick(calm?dt*3:dt)
  }
  function kick(amount){wob.amp=amount;wob.t=0;wob.phase=Math.random()*6.28}
+ // 다음 단계 반짝 (2027-01-02): once the child has done this step and then rests 4 s, the button
+ // for the next step pulses, again every 8 s while nothing is touched
+ function nextBtn(){
+  if(panel.hidden||trip||grab)return null
+  const q=k=>{const b=panel.querySelector('[data-w="'+k+'"]');return b&&!b.disabled?b:null}
+  if(A.stage==='shape')return hinted?q('paint'):null
+  if(A.stage==='paint')return tapped.paint?q('glass'):null
+  if(A.stage==='glass')return tapped.glass?q('bake'):null
+  if(A.stage==='ready'&&!(orders&&(orders.mode==='check'||orders.mode==='give')))return q('check')||q('order')||q('hang')||q('visit')||q('street')
+  return null
+ }
+ function nudge(dt,t){
+  const b=nextBtn()
+  if(!b){still=0;return}
+  still+=dt
+  if(still>4&&t-nudgedAt>8){nudgedAt=t;b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
+ }
+ document.addEventListener('pointerdown',()=>{still=0},true)
  function tick(dt,t,c,calm){
-  if(hintKey()!==hintStage){hintStage=hintKey();idle=0;if(hintOn){feel.hide();hintOn=false}}
+  if(hintKey()!==hintStage){hintStage=hintKey();idle=0;still=0;if(hintOn){feel.hide();hintOn=false}}
+  nudge(dt,t)
   cam=c
   const kilned=kilnStage(A.stage),hot=A.stage==='heating'
   if(trip&&A.stage===(trip.dir==='out'?'travel':'back')){
@@ -723,7 +742,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  function tap(u,v){
   if(!cam||grab)return
-  idle=0;tapped[hintKey()]=true;if(hintOn){feel.hide();hintOn=false}
+  idle=0;still=0;tapped[hintKey()]=true;if(hintOn){feel.hide();hintOn=false}
   if(A.stage==='prep'){if(prep.tap(aim(u,v),u*W,v*H))grab={kind:'prep',u,v};return}
   if(A.stage==='uses')return
   if(A.stage==='shop'){const id=shop.pick(aim(u,v));if(id){shop.select(id);layout()}return}
@@ -771,7 +790,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    for(let i=1;i<=n;i++)dab(g,point((a+d*i/n)/W,(b+e*i/n)/H))
    g.prev=[u*W,v*H];return
   }
-  if(!g.changed&&Math.hypot(dx,dy)<3)return
+  if(!g.changed&&Math.hypot(dx,dy)<1.5)return
   if(g.kind==='lip')g.kind=Math.abs(dy)>.74*Math.abs(dx)?'height':'side'
   if(g.kind==='turn'){A.angle=angleWrap(g.start.angle+dx/unit*1.28);rotate();g.changed=true;return}
   const before=g.last??[dx,dy];g.force=Math.min(1,(g.force||0)+Math.hypot(dx-before[0],dy-before[1])/(unit*.12));g.last=[dx,dy];g.pan=u
@@ -976,7 +995,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    skipTrip:()=>{if(!trip)return false;endTrip();return true},
    // the automatic checks read these: the customer's path, and screen points of what the child touches now
    visitor:()=>visitor,stand:()=>stand,pot:()=>({body,S,base,foot,r:Math.max(...A.piece.r),h:A.piece.height}),
-   view:()=>({angle:A.angle,zoom,unit}),hint:()=>feel.visible?feel.kind:'',kilnKind:()=>climbing?'climb':firing?'small':'',
+   view:()=>({angle:A.angle,zoom,unit}),hint:()=>feel.visible?feel.kind:'',pulsed:()=>[...panel.querySelectorAll('button.pulse')].map(b=>b.dataset.w).join(','),kilnKind:()=>climbing?'climb':firing?'small':'',
    targets:()=>qaTargets()
   }
  }
