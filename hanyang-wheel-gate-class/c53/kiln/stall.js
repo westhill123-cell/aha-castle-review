@@ -3,10 +3,28 @@ import * as T from '../lib/three.module.js'
 import {lathe} from './form.js'
 import {surface,poster} from './pattern.js'
 import {slip,fireOf} from './clay.js'
-import {current as shown} from './records.js'
+import {current as shown,list} from './records.js'
+// 전시대 두 칸 (도공 도구 6닢, 시험판): with it the stall shows up to three works side by side, the one
+// just hung in the middle. Showing only: no more coins.
+const ROW='han.wheel.market.v1.stall'
+function owns(){try{return JSON.parse(localStorage.getItem('han.wheel.market.v1.orders')).tools.includes('stand2')}catch{return false}}
+export function rowAdd(id){try{const old=JSON.parse(localStorage.getItem(ROW)||'[]').filter(x=>typeof x==='string'&&x!==id);localStorage.setItem(ROW,JSON.stringify([id,...old].slice(0,3)))}catch{}}
+export function shownRow(){
+ const main=shown();if(!main)return []
+ if(!owns())return [main]
+ let ids=[];try{ids=JSON.parse(localStorage.getItem(ROW)||'[]')}catch{}
+ const all=list(),more=ids.filter(id=>id!==main.id).map(id=>all.find(w=>w.id===id)).filter(Boolean).slice(0,2)
+ return [main,...more]
+}
 export function exhibit(scene){
- const choice=shown()
- if(!choice)return null
+ const row=shownRow()
+ if(!row.length)return null
+ // one group, so the street's show/hide of 'the pot' covers every work on the stall
+ const group=new T.Group();group.name='그릇집 · 전시대';scene.add(group)
+ const parts=row.map((w,i)=>one(group,w,i))
+ return {pot:group,no:row[0].no,dispose(){for(const p of parts)p.dispose();group.removeFromParent()}}
+}
+function one(scene,choice,slot){
  const {piece,angle,no}=choice
  const ink=surface(256)
  poster(ink,piece)
@@ -44,7 +62,9 @@ export function exhibit(scene){
  // pink beige: pull the colour part way back to the glaze colour itself (cream white), brighter too.
  // Only on the light ground: the child's painted marks are darker and keep their own colour.
  mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.42;\n#ifdef USE_COLOR\n outgoingLight=mix(outgoingLight,vColor.rgb*vec3(.97,.95,.9),.38*smoothstep(.42,.78,dot(diffuseColor.rgb,vec3(.299,.587,.114))));\n#endif\n#include <opaque_fragment>')}
- pot.position.set(4.47,.748+.21*pot.scale.y,11.62)
+ // slot 0 in the middle as before; slots 1 and 2 to either side along the counter, a little smaller
+ if(slot)pot.scale.multiplyScalar(.85)
+ pot.position.set(4.47,.748+.21*pot.scale.y,11.62+[0,-.36,.36][slot])
  pot.rotation.y=angle+Math.atan2(1.91-pot.position.x,12.46-pot.position.z)
  pot.receiveShadow=true
  scene.add(pot)

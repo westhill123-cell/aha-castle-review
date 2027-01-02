@@ -45,16 +45,16 @@ export function starsOf(scores){if(scores.every(x=>x>=.999))return 3;const a=sco
 // 주문 단계: 1 모양, 2 모양·크기, 3 모양·크기·색. Coins = stars x level, shown on the slip beforehand.
 export const LEVELS=[null,{name:'모양',at:0},{name:'모양·크기',at:4},{name:'모양·크기·색',at:10}]
 export const ORDERS=[
- {id:'jumak',level:1,who:'주막 주인',say:'손님들 마실 물을 담을 항아리 하나 부탁해요.',needs:[['shape','jar']]},
- {id:'yakbang',level:1,who:'약방 의원',say:'약물을 담아 둘 병 하나 부탁해요.',needs:[['shape','bottle']]},
- {id:'seodang',level:1,who:'서당 훈장',say:'아이들 먹 갈 물을 떠 둘 사발 하나 부탁해요.',needs:[['shape','bowl']]},
- {id:'tteok',level:2,who:'떡집 아주머니',say:'떡을 담을 사발이에요. 물이 두 사발은 담길 만큼 커야 해요.',needs:[['shape','bowl'],['cap',2]]},
+ {id:'jumak',level:1,who:'주막 주인',say:'물 항아리 하나 부탁해요. 손님들이 마실 물이에요.',needs:[['shape','jar']]},
+ {id:'yakbang',level:1,who:'약방 의원',say:'병 하나 부탁해요. 약물을 담아 둘 거예요.',needs:[['shape','bottle']]},
+ {id:'seodang',level:1,who:'서당 훈장',say:'사발 하나 부탁해요. 먹 갈 물을 떠 둘 거예요.',needs:[['shape','bowl']]},
+ {id:'tteok',level:2,who:'떡집 아주머니',say:'떡 담을 사발이에요. 물 두 사발이 담겨야 해요.',needs:[['shape','bowl'],['cap',2]]},
  {id:'naru',level:2,who:'나루 뱃사공',say:'배에 싣고 갈 병이에요. 키가 커야 해요.',needs:[['shape','bottle'],['tall']]},
  {id:'daegam',level:2,who:'대감댁 찬모',say:'장을 담을 항아리예요. 물 세 사발이 담겨야 해요.',needs:[['shape','jar'],['cap',3]]},
- {id:'hwawon',level:3,who:'도화서 화원',say:'매화 가지를 꽂을 키 큰 병을 옥빛으로 구워 주세요.',needs:[['shape','bottle'],['tall'],['fire',2]]},
- {id:'seunim',level:3,who:'절 스님',say:'공양 때 쓸 낮은 사발을 살구빛으로 구워 주세요.',needs:[['shape','bowl'],['low'],['fire',0]]},
- {id:'janchi',level:3,who:'잔칫집 숙수',say:'잔칫날 국을 담을 큰 사발을 흰빛으로 구워 주세요.',needs:[['shape','bowl'],['cap',4],['fire',1]]},
- {id:'suldo',level:3,who:'술도가 주인',say:'술을 익힐 큰 항아리를 옥빛으로 단단하게 구워 주세요.',needs:[['shape','jar'],['cap',4],['fire',2]]}
+ {id:'hwawon',level:3,who:'도화서 화원',say:'키 큰 병을 옥빛으로 구워 주세요. 매화를 꽂을 거예요.',needs:[['shape','bottle'],['tall'],['fire',2]]},
+ {id:'seunim',level:3,who:'절 스님',say:'낮은 사발을 살구빛으로 구워 주세요. 공양 때 써요.',needs:[['shape','bowl'],['low'],['fire',0]]},
+ {id:'janchi',level:3,who:'잔칫집 숙수',say:'큰 사발을 흰빛으로 구워 주세요. 잔칫날 국을 담아요.',needs:[['shape','bowl'],['cap',4],['fire',1]]},
+ {id:'suldo',level:3,who:'술도가 주인',say:'큰 항아리를 옥빛으로 구워 주세요. 술을 익힐 거예요.',needs:[['shape','jar'],['cap',4],['fire',2]]}
 ].map(o=>({...o,ask:o.say.split(/(?<=[.!?요])\s/)[0],pay:[1,2,3].map(n=>n*o.level),price:3*o.level,lines:o.needs.map(([k,n])=>NEED[k](n)[0])}))
 // the target shape drawn as a faint line while shaping (pot units: t from foot to lip, radius)
 export const TARGETS={
@@ -107,7 +107,7 @@ export function bonusOf(piece,o,owns,goods){
  const strokes=strokesOf(piece),art=strokes>=ART_STROKES
  out.push({key:'art',ok:art,text:art?'그림을 정성껏 그렸구나! 붓질 '+strokes+'번. 덤 1닢':'붓질 '+strokes+'번. ('+ART_STROKES+'번부터 덤)'})
  // things bought in the shop, used on this pot: the customer is even more pleased
- const used=(goods||[]).filter(g=>owns(g.id)&&(g.unlock[0]==='ink'?piece.marks?.some(m=>m.ink===g.unlock[1]):g.unlock[0]==='slip'?piece.slip===g.unlock[1]:g.unlock[0]==='stamp'?piece.marks?.some(m=>m.tool==='petal'||m.tool==='star'):piece.marks?.some(m=>m.size===.15)))
+ const used=(goods||[]).filter(g=>owns(g.id)&&(g.unlock[0]==='ink'?piece.marks?.some(m=>m.ink===g.unlock[1]):g.unlock[0]==='slip'?piece.slip===g.unlock[1]:g.unlock[0]==='stamp'?piece.marks?.some(m=>m.tool==='petal'||m.tool==='star'):g.unlock[0]==='tool'?(g.unlock[1]==='stand2'?false:g.unlock[1]==='bigwheel'?piece.height>2.58||Math.max(...piece.r)>1.37:piece.marks?.some(m=>m.tool===g.unlock[1])):piece.marks?.some(m=>m.size===.15)))
  if(used.length)out.push({key:'tool',ok:true,text:'가게에서 산 '+used[0].name+'(으)로 꾸민 그릇이라 손님이 더 기뻐해. 덤 1닢'})
  return out
 }
@@ -119,12 +119,12 @@ export const TITLES=[[0,'도제'],[10,'도공'],[30,'명장']]
 // 그릇 도감: the kinds of Joseon pot a child can make on this wheel; each fills the first time one is made
 export const DEX=[
  // story: one line a 7~13 year old can read, the first time the kind is made (well-known facts only)
- {id:'bowl',name:'사발',hint:'낮고 입이 넓게',story:'사발은 밥이나 국을 담아 먹던 그릇이야. 조선 사람들 밥상에 늘 있었어.'},
- {id:'jar',name:'항아리',hint:'배가 불룩, 입은 알맞게',story:'항아리는 물, 곡식, 장을 담아 두던 그릇이야. 배가 불룩해서 많이 담겨.'},
- {id:'bottle',name:'병',hint:'키 크고 입은 좁게',story:'병은 입이 좁아서 술이나 기름이 잘 날아가지 않고, 조금씩 따르기 좋아.'},
- {id:'moon',name:'달항아리',hint:'보름달처럼 둥글게',story:'달항아리는 보름달처럼 둥근 조선의 흰 백자야. 너무 커서 위아래를 따로 빚어 이어 붙였어.'},
+ {id:'bowl',name:'사발',hint:'낮고 입이 넓게',story:'사발은 밥이나 국을 담던 그릇이야. 조선 밥상에 늘 있었어.'},
+ {id:'jar',name:'항아리',hint:'배가 불룩, 입은 알맞게',story:'항아리는 물과 곡식, 장을 담았어. 배가 불룩해서 많이 담겨.'},
+ {id:'bottle',name:'병',hint:'키 크고 입은 좁게',story:'병은 입이 좁아. 술이나 기름이 잘 안 날아가. 조금씩 따르기도 좋아.'},
+ {id:'moon',name:'달항아리',hint:'보름달처럼 둥글게',story:'달항아리는 보름달처럼 둥근 흰 백자야. 너무 커서 위아래를 따로 빚어 붙였어.'},
  {id:'maebyeong',name:'매병',hint:'어깨는 넓고 아래는 날씬, 입은 작게',story:'매병은 어깨가 넓고 입이 작은 병이야. 고려 때부터 술이나 꿀을 담았어.'},
- {id:'onggi',name:'옹기',hint:'아주 크게, 물 네 사발 넘게',story:'옹기는 아주 작은 숨구멍이 있어 "숨 쉬는 그릇"이라고 불러. 그래서 김치와 장이 잘 익어.'}
+ {id:'onggi',name:'옹기',hint:'아주 크게, 물 네 사발 넘게',story:'옹기에는 아주 작은 숨구멍이 있어. 그래서 "숨 쉬는 그릇"이라고 해. 김치와 장이 잘 익어.'}
 ]
 // which kinds this pot counts as (a pot can fill more than one: a big jar is also an 옹기)
 export function kindsOf(piece){

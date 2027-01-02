@@ -17,7 +17,14 @@ const LOOK={
  hwawon:{female:false,dress:0x47537b,coat:0x7cbbb5,hat:1,seed:2},
  seunim:{female:false,dress:0x8d8a80,coat:0xa8a49a,hat:-1,seed:1},
  janchi:{female:true,dress:0xb72e47,coat:0x8fd5be,seed:6},
- suldo:{female:false,dress:0x6e4a2f,coat:0xd8c6a4,hat:3,seed:1}
+ suldo:{female:false,dress:0x6e4a2f,coat:0xd8c6a4,hat:3,seed:1},
+ // 장터 행인 (전시 보상): 선비, 양반댁 마님, 늙은 도공, 장사꾼, 도화서 화원, 동네 아이들
+ 'view-seonbi':{female:false,dress:0x3b4a5e,coat:0xeae4d2,hat:1,seed:4},
+ 'view-madam':{female:true,dress:0x5a3a6e,coat:0xf0dcc8,seed:5},
+ 'view-potter':{female:false,dress:0x5a4636,coat:0x9c8468,hat:3,seed:2},
+ 'view-merchant':{female:false,dress:0x4d3a26,coat:0xc7a25e,hat:2,seed:3},
+ 'view-painter':{female:false,dress:0x2f4b5a,coat:0x8fb8c8,hat:1,seed:0},
+ 'view-kids':{female:true,dress:0xe06a4a,coat:0xffe2a8,seed:1}
 }
 // in front of the back shelf, right of the wheel, so no jar on the shelf stands in front of the customer
 // open floor only (checked by the automatic collision check against the market stall, its people and the
