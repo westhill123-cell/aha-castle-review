@@ -188,3 +188,8 @@
 #turner .advice>b .voiceBtn{position:relative;pointer-events:auto;margin-left:6px;min-height:28px;min-width:34px;padding:0 6px;border-radius:12px;border:2px solid #c98b4a;background:#fff;font-size:15px;line-height:1;vertical-align:middle;box-shadow:none}
 #turner .advice>b .voiceBtn[aria-pressed=true]{background:#ffe9b8;border-color:#a8641f}
 #turner .advice>b .voiceBtn:after{content:"";position:absolute;inset:-9px -6px}
+/* 팔기 카드 */
+#turner .order.sell .sellRow{display:flex;align-items:center;gap:6px;margin:3px 0}
+#turner .order.sell .sellRow span{flex:0 0 auto;font-weight:800;font-size:14px}
+#turner .order.sell .sellRow small{flex:1 1 auto;font-size:12px;color:#7a4a1c}
+#turner .order.sell .sellRow button{min-height:44px;padding:4px 12px}
