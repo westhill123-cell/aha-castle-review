@@ -253,7 +253,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
   }
   if(mode==='pot'){
    if(F.stage==='load'){
-    if(inside(F.potAt)||F.potAt.z>OUT.z+.22){F.anim={kind:'in',t:0,from:F.potAt.clone()};return null}
+    if(inside(F.potAt)||F.potAt.z>OUT.z+.22){F.anim={kind:'in',t:0,from:F.potAt.clone()};buzzOn&&buzz(14);return null}
     F.anim={kind:'back',t:0,from:F.potAt.clone(),to:OUT.clone()};say('그릇을 가마 칸 안, 다른 그릇들 앞 빈자리에 놓아 봐.');return null
    }
    if(F.stage==='unload'){

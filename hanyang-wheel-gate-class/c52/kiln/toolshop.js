@@ -16,7 +16,14 @@ export const GOODS=[
  {id:'silver',name:'은빛 물감',price:3,unlock:['ink',12],color:0xc3c8cf,kind:'jar',level:TITLES[1][0]},
  {id:'leaf',name:'연둣빛 바탕흙',price:3,unlock:['slip',8],color:0xcfe3a8,kind:'clay',level:TITLES[1][0]},
  // 도공 도구 (2027-01-02 원장님 확정 1차): 꽃·별 도장
- {id:'stamps1',name:'꽃·별 도장',price:5,unlock:['stamp',1],color:0x9a6a44,kind:'stamp',level:TITLES[1][0]}
+ {id:'gwiyal',name:'귀얄 붓',price:5,unlock:['tool','ring'],color:0xd8c39a,kind:'brush',level:TITLES[1][0]},
+ {id:'stand2',name:'전시대 두 칸',price:6,unlock:['tool','stand2'],color:0xa4642f,kind:'clay',level:TITLES[1][0]},
+ {id:'bigwheel',name:'큰 물레판',price:7,unlock:['tool','bigwheel'],color:0x8a5a34,kind:'wheel',level:TITLES[1][0]},
+ {id:'stampband',name:'국화 도장 띠',price:6,unlock:['tool','band'],color:0xb07a4a,kind:'stamp',level:TITLES[1][0]},
+ {id:'stamps1',name:'꽃·별 도장',price:5,unlock:['stamp',1],color:0x9a6a44,kind:'stamp',level:TITLES[1][0]},
+ // 명장 재료 (1차): 철화 안료, 백자 흙
+ {id:'iron',name:'철화 안료',price:9,unlock:['ink',13],color:0x6b2e1a,kind:'jar',level:TITLES[2][0]},
+ {id:'baekja',name:'백자 흙',price:12,unlock:['slip',9],color:0xf8f6f0,kind:'clay',level:TITLES[2][0]}
 ]
 
 export function makeToolshop({stand,T:_}){
@@ -55,9 +62,13 @@ export function makeToolshop({stand,T:_}){
  const coinMat=new T.MeshStandardMaterial({color:0xf0c060,roughness:.28,metalness:.5,emissive:0x4a3000})
  const plate=new T.MeshStandardMaterial({color:0xf1dcb5,roughness:.8})
  // seven things along the counter: spaced evenly and a little smaller than when there were five
- const GAP=GOODS.length>7?.28:.32,SC=GOODS.length>7?1.3:1.45,z0=-GAP*(GOODS.length-1)/2
+ // a low wooden step at the back of the counter, so the back row shows above the front row
+ if(GOODS.length>7){const step=new T.Mesh(new T.BoxGeometry(.3,.07,2.2),new T.MeshStandardMaterial({color:0xb87a45,roughness:.7}));step.position.set(.4,.865,0);group.add(step)}
+ // two rows on the counter: the seven first things in front, the 도공·명장 things behind them (seven a row fits the counter)
+ const ROW=7,GAP=.3,SC=GOODS.length>ROW?1.2:1.45,rowZ=n=>-GAP*(Math.min(ROW,n)-1)/2
  const items=GOODS.map((g,i)=>{
-  const root=new T.Group();root.position.set(.05,.83,z0+i*GAP);root.scale.setScalar(SC);group.add(root)
+  const back=i>=ROW,n=back?GOODS.length-ROW:Math.min(ROW,GOODS.length),k=back?i-ROW:i
+  const root=new T.Group();root.position.set(back?.37:(GOODS.length>ROW?-.02:.05),back?.9:.83,rowZ(n)+k*GAP);root.scale.setScalar(SC);group.add(root)
   const mat=new T.MeshStandardMaterial({color:g.color,roughness:g.kind==='jar'?.35:.8})
   let thing
   if(g.kind==='jar'){
@@ -66,6 +77,11 @@ export function makeToolshop({stand,T:_}){
    const paint=new T.Mesh(new T.CylinderGeometry(.058,.058,.012,20),mat);paint.position.y=.108;thing.add(paint)
   }else if(g.kind==='clay'){
    thing=new T.Mesh(new T.BoxGeometry(.14,.09,.12),mat);thing.position.y=.045
+  }else if(g.kind==='wheel'){
+   // a wide wooden wheel head on a short stand
+   thing=new T.Group()
+   const top=new T.Mesh(new T.CylinderGeometry(.1,.1,.02,24),mat);top.position.y=.06;thing.add(top)
+   const post=new T.Mesh(new T.CylinderGeometry(.018,.025,.05,10),new T.MeshStandardMaterial({color:0x4a2a18,roughness:.8}));post.position.y=.025;thing.add(post)
   }else if(g.kind==='stamp'){
    // two little wooden stamps, one with a flower face and one with a star face
    thing=new T.Group()
@@ -85,7 +101,9 @@ export function makeToolshop({stand,T:_}){
   // the price: a little plate in front with one coin for each 엽전
   const p=new T.Mesh(new T.BoxGeometry(.12,.012,.22),plate);p.position.set(-.2,0,0);root.add(p)
   // coins side by side, so the price can be counted at a glance
-  for(let k=0;k<g.price;k++){const c=new T.Mesh(coinGeo,coinMat);c.position.set(-.2,.01,(k-(g.price-1)/2)*.066);c.rotation.y=k*.6;root.add(c)}
+  // up to five coins in a row; dearer things get a second row behind, so a price of 12 still fits its place
+  const per=Math.min(5,g.price),gap=g.price>5?.044:.066
+  for(let k=0;k<g.price;k++){const c=new T.Mesh(coinGeo,coinMat);c.position.set(-.2+.07*Math.floor(k/5),.01+.004*Math.floor(k/5),(k%5-(per-1)/2)*gap);c.rotation.y=k*.6;root.add(c)}
   // an invisible box that is easy to tap
   const hit=new T.Mesh(new T.BoxGeometry(.32,.3,.21),new T.MeshBasicMaterial({visible:false}));hit.position.set(-.08,.1,0);hit.userData.good=g.id;root.add(hit)
   return {g,root,thing,hit}

@@ -1,11 +1,12 @@
 import {playWidth as W,playHeight as H} from '../dawn/viewport.js'
 import {list,store,hang,current} from './records.js'
 import {makeShow} from './exhibit.js'
+import {rowAdd} from './stall.js'
 import {kiln} from './oven.js'
 import {addPoint} from './pattern.js'
 import {counts,inks,slip} from './clay.js'
 import {simpleStand} from '../shops.js'
-import {blank,push,clamp,radius,copy,smooth,HMIN,HMAX,angleWrap,bounds,N,fireOf,strokesOf,tau} from './clay.js'
+import {blank,push,clamp,radius,copy,smooth,HMIN,HMAX,angleWrap,bounds,N,fireOf,strokesOf,tau,setBig,hmax} from './clay.js'
 import {makeDrops,buzz} from './feel.js'
 import {makeSticker} from './sticker.js'
 import {makePrep} from './prep.js'
@@ -25,10 +26,11 @@ const glyph={zoom:'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21
  brush:'M7 14L18 3Q22 1 21 5L11 17M11 17Q11 22 3 21Q5 20 5 17Q5 14 8 14Z',
  back:'M14 5l-7 7 7 7', next:'M9 5l7 7-7 7',
  petal:'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 9C9 2 15 2 12 9M15 12c7-3 7 3 0 0M12 15c3 7-3 7 0 0M9 12c-7 3-7-3 0 0',
+ ring:'M3 14c4-3 14-3 18 0M3 10c4-3 14-3 18 0M6 18l2-8M12 18V9M18 18l-2-8',
  star:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',
 }
 export const icon=k=>glyph[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>':''
-const STAMPS=['petal','star']
+const STAMPS=['petal','star','band']
 export const btn=(k,text,art=k,css='')=>'<button type="button" data-w="'+k+'" class="'+css+'">'+icon(art)+text+'</button>'
 export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  const css=document.createElement('link');css.rel='stylesheet';css.href='kiln/turn.css';document.head.append(css)
@@ -109,7 +111,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let lastShow=null,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let spunTold=false,lastShow=null,parade=null,calmNow=false,paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -139,7 +141,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function keep(v){stack.push(v);if(stack.length>24)stack.shift();redo.length=0;history()}
  function restore(v){A.piece=v.piece;ink.u.painted.value=A.stage==='shape'&&!A.piece.marks.length?0:1;A.angle=v.angle;mark();rotate();ink.redraw(A.piece);history()}
  // colours and the extra-large brush from the tool shop appear only after the child has bought them
- const owned=(kind,i)=>kind==='slip'?i<6:kind==='ink'?i<10:kind==='tip'?i<3:false
+ // 바탕 고르기에서 황토색(흙빛, 4번)은 뺌 (원장님 2027-01-02). 예전에 흙빛으로 만든 작품은 그대로 열림
+ const owned=(kind,i)=>kind==='slip'?i<6&&i!==4:kind==='ink'?i<10:kind==='tip'?i<3:false
  const have=(kind,i)=>owned(kind,i)||!!orders&&GOODS.some(g=>g.unlock[0]===kind&&g.unlock[1]===i&&orders.owns(g.id))
  const SIZES=[.026,.057,.102,.15]
  const swatches=(key,colors,selected)=>colors.map(([label,color],i)=>!have(key,i)?'':'<button type="button" data-w="'+key+i+'" style="--pigment:'+color+'" aria-label="'+(key==='slip'?'바탕 ':'붓 ')+label+'" aria-pressed="'+(i===selected)+'"></button>').join('')
@@ -152,6 +155,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   get('rub')?.setAttribute('aria-pressed',String(A.pen==='rub'))
   get('petal')?.setAttribute('aria-pressed',String(A.pen==='petal'))
   get('star')?.setAttribute('aria-pressed',String(A.pen==='star'))
+  get('ring')?.setAttribute('aria-pressed',String(A.pen==='ring'))
+  get('band')?.setAttribute('aria-pressed',String(A.pen==='band'))
  }
  let stored=null,parentID=null,draft=null,first=true
  function view(item){
@@ -181,12 +186,31 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function viewersLine(){const v=show.upcoming(),left=show.dayLeft();return '<p class="viewers"><b>전시하면 지나갈 사람</b> '+v.map(x=>x.name+'('+x.likes.replace(/를 좋아해요|을 좋아해요|을 봐요|를 봐요/,'')+')').join(' · ')+(left<=0?' · 오늘 장터 엽전은 다 받았어':'')+'</p>'}
  function showReward(){
   if(!show||!stored)return
+  // 주문 그릇은 손님 몫: 전시 보상은 자유 작품에만 (엽전을 두 번 받지 않게)
+  if(orders.order){notify?.('주문받은 그릇은 손님께 드려요. 장터 손님 별은 자유 작품에만 있어요.');return}
   const orig=stored.recipe?.from?list().find(w=>w.id===stored.recipe.from)?.piece:null
   const r=show.visit(stored,orig);lastShow=r
   if(r.seenBefore){notify?.(r.note);return}
+  if(!calmNow&&visitor&&A.open){parade={r,i:0,phase:'want'};showPurse();layout();say('장터 손님들이 '+stored.no+'호를 보러 와. 한 사람씩 별을 줄 거야.');return true}
+  showSummary(r)
+ }
+ function showSummary(r){
   const line=r.rows.map(x=>x.name+' '+'★'.repeat(x.stars)+(x.coin&&r.coins?' '+x.coin+'닢':'')).join(' · ')
   notify?.('장터 손님: '+line+' → 엽전 '+r.coins+'닢 (오늘 '+r.day+'/15닢)'+(r.note?' '+r.note:''))
   if(r.coins){cue?.('wood',.7);buzzOn&&buzz(20)}
+ }
+ // 전시 장면: 행인 셋이 차례로 그릇 앞에 와서 멈추고, 별과 한마디를 남기고 떠난다 (한 명 약 2.5초)
+ function paradeTick(dt,t,c){
+  const P=parade,row=P.r.rows[P.i]
+  visitor.quiet(false);visitor.room(false);panel.classList.remove('giving')
+  if(row){
+   visitor.want({id:'view-'+row.id})
+   if(P.phase==='want'&&visitor.here){const coin=P.r.coins&&row.coin?' '+row.coin+'닢':'';visitor.happy(row.say+coin,row.stars);P.phase='happy';if(coin){cue?.('wood',.5);buzzOn&&buzz(12)}}
+   else if(P.phase==='happy'&&!visitor.who){P.i++;P.phase='want'}
+  }else{
+   parade=null;visitor.want(null);showSummary(P.r);showPurse();drop();layout();return
+  }
+  visitor.tick(dt*2.2,t,false,c,true)
  }
  function exhibit(){
   if(stored&&orders?.sold(stored.id)){say('이 그릇은 이미 손님께 드렸어. 새 흙으로 빚어 봐.');return}
@@ -196,7 +220,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    stored=work;parentID=work.id
   }
   const ok=hang(stored.id)
-  if(ok)showReward()
+  if(ok&&have('tool','stand2'))rowAdd(stored.id)
+  if(ok&&showReward())return
   drop();layout()
   if(!ok)say(stored.no+'호는 보관했어. 전시 자리는 바꾸지 못했어.')
  }
@@ -334,7 +359,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    ui.dataset.step='ready'
    const g=GOODS.find(x=>x.id===shop.picked),coins=orders.coins
    const shut=g&&g.level&&orders.rank<g.level
-   const card=g?'<div class="order"><b>'+g.name+'<span class="price">'+coin+g.price+'닢</span></b>'+(shut?'<p>'+titleOf(g.level)+'이 되면 살 수 있어. 솜씨 점수 '+orders.rank+'/'+g.level+'점</p>':coins>=g.price?'<p>다음 그릇에서 바로 써 볼 수 있어.</p>'+btn('buy','엽전 '+g.price+'닢 내고 사기','next','fire'):'<p>엽전이 '+(g.price-coins)+'닢 더 있어야 해. 손님 주문을 해내면 모을 수 있어.</p>')+'</div>':''
+   const card=g?'<div class="order"><b>'+g.name+'<span class="price">'+coin+g.price+'닢</span></b>'+(orders.owns(g.id)?'<p>이미 산 물건이야. 그림 단계에서 써 봐.</p>':shut?'<p>'+titleOf(g.level)+'이 되면 살 수 있어. 솜씨 점수 '+orders.rank+'/'+g.level+'점</p>':coins>=g.price?'<p>다음 그릇에서 바로 써 볼 수 있어.</p>'+btn('buy','엽전 '+g.price+'닢 내고 사기','next','fire'):'<p>엽전이 '+(g.price-coins)+'닢 더 있어야 해. 손님 주문을 해내면 모을 수 있어.</p>')+'</div>':''
    const mine=GOODS.filter(x=>orders.owns(x.id)).map(x=>x.name)
    panel.innerHTML=card+'<div class="advice"><b>이웃 도구 가게</b><span class="say">'+(mine.length?'산 물건: '+mine.join(', ')+'. ':'')+'물건 앞 엽전 수가 값이야. 사고 싶은 물건을 눌러 봐.</span></div><div class="lower">'+btn('leave','그릇집으로','back')+'</div>'
    return
@@ -379,7 +404,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(A.stage==='paint'){
    const cur=inks[A.ink]||inks[0]
    panel.innerHTML=(paintsMini?'<div class="paints mini"><button type="button" data-w="paintsOpen" style="--pigment:'+(A.pen==='rub'?'#ffffff':cur[1])+'" aria-label="색 고르기 펼치기"></button><small>색</small></div>':'<div class="paints"><button type="button" class="fold" data-w="paintsFold" aria-label="색 고르기 접기">접기</button><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>')+
-   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('tool','ring')?btn('ring','귀얄 붓'):'')+(have('tool','band')?btn('band','국화 띠','petal'):'')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
    '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
   }
@@ -474,7 +499,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // landscape: the tallest pot (2.57) with the pinching hand above its lip must stay below the
    // top bar (back, title and the picture-book button, about 64px). Lower the wheel first,
    // then step back if lowering alone is not enough.
-   const bar=72,reach=Math.max(foot+HMAX+.25,need)-.322/S,far=H*.64
+   const bar=72,reach=Math.max(foot+hmax()+.25,need)-.322/S,far=H*.64
    cy=Math.min(far,Math.max(cy,bar+pixels*S*reach))
    pixels=Math.min(pixels,(cy-bar)/(S*reach))
   }
@@ -601,6 +626,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   if(glow>0&&!g){glow=Math.max(0,glow-dt*1.3);u.guide.value=glow}
   if(A.stage==='center')centring(dt,t,calm)
+  // a pot made on the big wheel is shown a little smaller inside the kiln chamber, so it never pokes through
+  if((kilnStage(A.stage)||visitor?.carrying)&&grow>=1){const p=A.piece,k=Math.min(1,1.365/Math.max(...p.r),2.57/p.height);body.scale.setScalar(S*k)}else if(grow>=1&&body.scale.x!==S)body.scale.setScalar(S)
   if(grow<1){grow=Math.min(1,grow+dt/.45);const e=1-(1-grow)**3;body.scale.set(S*(1.25-.25*e),S*(.25+.75*e),S*(1.25-.25*e))}
   drops.tick(calm?dt*3:dt)
  }
@@ -624,6 +651,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  document.addEventListener('pointerdown',()=>{still=0},true)
  function tick(dt,t,c,calm){
+  setBig(have('tool','bigwheel'))
   if(hintKey()!==hintStage){hintStage=hintKey();idle=0;still=0;if(hintOn){feel.hide();hintOn=false}}
   nudge(dt,t)
   cam=c
@@ -679,7 +707,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   apply()
   const drag=grab&&A.stage==='shape'&&grab.kind!=='turn'
-  if(A.spin&&(!calm||A.asked)&&!kilned&&A.stage!=='prep'&&(!grab||drag))A.angle=angleWrap(A.angle+dt*1.18*(drag?.48:1)*(calm?.6:1))
+  if(A.spin&&(!calm||A.asked)&&!kilned&&A.stage!=='prep'&&(!grab||drag||grab.spinning))A.angle=angleWrap(A.angle+dt*1.18*(drag?.48:grab?.spinning?1.35:1)*(calm?.6:1))
+  if(grab?.spinning&&A.stage==='paint'){rotate();const [a,b]=grab.prev;dab(grab,point(a/W,b/H))}
   rotate()
   feelTick(dt,t,calm)
   if(orders&&A.stage==='ready'){
@@ -695,6 +724,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  // the customer in the shop follows the order: offered or taken, paid, then leaving with the pot
  function visitTick(dt,t,calm,c){
+  calmNow=!!calm
+  if(parade){paradeTick(dt,t,c);return}
   const open=A.open&&(A.stage==='ready'||A.stage==='prep')
   const m=orders.mode,who=m==='paying'||m==='paid'?orders.paidTo:orders.order||(offering?orders.offer():null)
   visitor.want(open?who:null)
@@ -714,7 +745,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    h.x-=.9*R*.88;h.z-=.43*R*.88
    h.setY(h.y-S*(foot+A.piece.height)*.58)
    // a tall pot held this low can drop below the bottom edge: lift it until its foot is on screen
-   if(c){for(let i=0;i<20;i++){stand.updateMatrixWorld(true);const q=stand.localToWorld(v3c.copy(h)).project(c);if((1-q.y)/2<=1-34/H)break;h.y+=.03}}
+   if(c){for(let i=0;i<40;i++){stand.updateMatrixWorld(true);const q=stand.localToWorld(v3c.copy(h)).project(c);if((1-q.y)/2<=1-40/H)break;h.y+=.03}}
    body.position.lerp(h,Math.min(1,dt*7));body.visible=true
   }
   // the customer walked out with the pot: the wheel stays empty until the next clay
@@ -732,12 +763,13 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    if(STAMPS.includes(A.pen)&&A.piece.marks.filter(m=>STAMPS.includes(m.tool)).length>=30){say('도장이 너무 많으면 무늬가 어지러워져. 되돌리거나 지워 봐.');g.line=null;return}
    g.line={tool:A.pen,ink:A.ink,size:A.size,xy:[]}
    A.piece.marks.push(g.line)
+   cue?.(A.pen==='rub'||A.pen==='ring'?'rub':STAMPS.includes(A.pen)?'wood':'ink',q.u);buzzOn&&buzz(STAMPS.includes(A.pen)||A.pen==='ring'?12:6)
   }
   if(STAMPS.includes(g.line.tool)&&g.line.xy.length)return
   g.lastQ=q
   const n=g.line.xy.length
   if(g.count<10000&&addPoint(g.line,q.u,q.v)){
-   ink.draw(A.piece,g.line,n);g.count++;g.changed=true
+   ink.draw(A.piece,g.line,n);g.count++;g.changed=true;if(g.count%6===0)cue?.(g.line.tool==='rub'?'rub':'ink',q.u)
   }
  }
  function guide(h){ink.u.height.value=h;ink.u.guide.value=1}
@@ -787,10 +819,13 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   grab={px,py,h,kind,side:px>=cx?1:-1,start:snapshot(),spin:A.spin}
   if(kind==='glaze'){
-   A.piece.line=clamp(h,.015,.93);ink.u.boundary.value=A.piece.line;guide(A.piece.line)
+   A.piece.line=clamp(h,.015,.93);ink.u.boundary.value=A.piece.line;guide(A.piece.line);cue?.('water',u,.6);buzzOn&&buzz(8)
   }else if(kind==='brush'){
    grab.prev=[px,py];grab.count=counts(p)
-   A.spin=false;dab(grab,hit)
+   // 물레 띠 (원장님 2027-01-02): if the wheel is turning, it keeps turning under the still brush and draws a line round the pot
+   grab.spinning=!!A.spin&&A.stage==='paint'&&A.pen==='brush'
+   if(grab.spinning&&!spunTold){spunTold=true;say('물레가 도니까 붓을 대고 있으면 한 바퀴 띠가 그려져. 위아래로 움직이면 나선이 돼!')}
+   if(!grab.spinning)A.spin=false;dab(grab,hit)
   }else if(kind!=='turn')guide(h)
  }
  function move(u,v){
@@ -803,6 +838,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(g.kind==='glaze'){
    const line=point(u,v)?.v??g.h-dy/unit/old.height
    A.piece.line=clamp(line,.015,.93);guide(A.piece.line);ink.u.boundary.value=A.piece.line
+   if(Math.abs(line-(g.lastSound??g.h))>.08){g.lastSound=line;cue?.('water',u,.4)}
    return
   }
   if(g.kind==='brush'){
@@ -818,8 +854,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   let limit=''
   if(g.kind==='height'){
    const want=old.height-dy/unit
-   A.piece.height=clamp(want,HMIN,HMAX);guide(1)
-   if(want>HMAX+.02)limit='high';else if(want<HMIN-.02)limit='low'
+   A.piece.height=clamp(want,HMIN,hmax());guide(1)
+   if(want>hmax()+.02)limit='high';else if(want<HMIN-.02)limit='low'
   }else{
    const t=clamp(g.h-dy/(unit*old.height)*.44,0,1),by=dx/unit*g.side*.92*(.86+.28*Math.min(1,A.wet))
    A.piece.r=push(old.r,t,by,A.palm?.395:.193);guide(t);g.t=t
@@ -859,7 +895,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  panel.onclick=e=>{
   const k=e.target.closest('button')?.dataset.w
-  if(!k||grab)return
+  if(!k||grab||parade)return
+  cue?.('tint',.5,.2)
   if(k==='dexClose'){A.dexOpen=false;layout();return}
   if(shop&&k==='shop'){beforeShop=A.stage;A.stage='shop';shop.select(null);layout();return}
   if(uses&&k==='visit'){const o=orders.paidTo&&orders.mode==='paid'?orders.paidTo:stored?orders.gave(stored.id):null;if(!o)return;usesFor=o.id;beforeShop='ready';A.stage='uses';layout();return}
@@ -952,6 +989,15 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    {const nm=inks[A.ink]?.[0]||'고른 색',j=(nm.charCodeAt(nm.length-1)-0xAC00)%28;say('그릇 전체를 '+nm+(j===0||j===8?'로':'으로')+' 칠했어. 붓으로 무늬를 더 그려 봐.')}
    return
   }
+  if(k==='ring'){
+   // 귀얄 붓 (2027-01-02, 도공 5닢): one sweep lays a wide band of slip all round the pot at that height
+   A.pen=A.pen==='ring'?'brush':'ring';if(A.pen==='ring'&&A.ink!==1&&have('ink',1))A.ink=1
+   tools();say(A.pen==='ring'?'그릇의 한 높이를 누르면 흰 흙물 띠가 한 바퀴 둘러져. 분청사기는 이렇게 꾸몄어.':'다시 붓으로 그려 봐.');return
+  }
+  if(k==='band'){
+   // 국화 도장 띠 (도공 6닢): one press stamps twelve little chrysanthemums all round at that height (인화)
+   A.pen=A.pen==='band'?'brush':'band';tools();say(A.pen==='band'?'그릇의 한 높이를 누르면 작은 국화가 한 바퀴 촘촘히 찍혀. 이걸 인화라고 해.':'다시 붓으로 그려 봐.');return
+  }
   if(k==='petal'||k==='star'){
    // 꽃·별 도장 (2027-01-02, 가게 5닢): each touch stamps one flower or star in the chosen ink
    A.pen=A.pen===k?'brush':k;tools();say(A.pen===k?'그릇을 누르면 '+(k==='petal'?'꽃':'별')+'이 하나 찍혀. 색을 바꿔 찍어도 돼.':'다시 붓으로 그려 봐.');return
@@ -1019,9 +1065,9 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    lip:(rise=.12)=>gesture([wall(1,1,.04),wall(1,1,.04).setY(base+S*(foot+A.piece.height)+rise)],600),
    // stroke across the widest part of the pot, well inside its outline
    paint:()=>{const r=A.piece.r,k=r.indexOf(Math.max(...r.slice(4,N-3))),t=k/N,w=S*radius(r,t)*.38;return gesture([front(t,-w),front(t+.06,0),front(t,w)],600)},
-   glaze:()=>gesture([front(.7),front(.35)],500),
+   glaze:()=>gesture([front(.7),front(.35)],500),holdBrush:(ms=2000,t=.5)=>gesture([front(t),front(t)],ms),
    uses:()=>uses?.shown||'',useAs:id=>{if(!uses||!PLACES[id])return false;usesFor=id;beforeShop='ready';const was=A.stage;A.stage='uses';layout();if(was==='uses'){uses.show(A.piece,id,A.angle);uses.group.traverse(m=>m.layers.enable(4))}return true},orderMode:()=>orders?orders.mode:'off',metrics:()=>metrics(A.piece),coins:()=>orders?orders.coins:0,points:()=>orders?orders.points:0,rank:()=>orders?orders.rank:0,title:()=>orders?titleOf(orders.rank):'',purseText:()=>purse.textContent,order:()=>orders?.order?.id||'',
-   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
+   pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',pickGood:id=>{if(shop){shop.select(id);layout()}},lastShow:()=>lastShow,shapeNow:()=>({height:A.piece.height,r:A.piece.r.slice(),slip:A.piece.slip,marks:A.piece.marks.slice()}),parade:()=>parade?parade.i+':'+parade.phase:'',visitorWho:()=>visitor?.who||'',viewers:()=>show?show.upcoming().map(v=>v.id).join(','):'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),loadPart:(dz=.5)=>gesture(['pot',firing.target('pot').add(new T.Vector3(0,0,dz))],700),kiln:()=>firing?.stage||'',
    log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
