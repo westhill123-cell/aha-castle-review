@@ -1,4 +1,6 @@
 // Dimensions are local wheel units. A shape is a continuous meridian, not a shape ID.
+// 미리보기 스위치(2027-01-03): 주소 끝 ?preview=1 일 때만 원장님께 여쭐 권장안(7·8·9)이 켜짐. 시험판(주문판)에서만 씀
+export const preview=(()=>{try{return /[?&]preview=1(&|$)/.test(location.search)&&/[?&]orders=1(&|$)/.test(location.search)}catch{return false}})()
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
 export const wrap=x=>x-Math.floor(x)
 export const tau=Math.PI*2
