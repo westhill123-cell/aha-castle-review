@@ -145,6 +145,25 @@ const byId=Object.fromEntries([...ORDERS,...REGULARS].map(o=>[o.id,o]))
 // does this pot meet every line of an order (used by tests and the probe)
 export function fits(piece,id){const m=metrics(piece);return byId[id].needs.map(([k,n])=>NEED[k](n)[1](m)>=.999)}
 // closeness of the things the hands decide (shape and size), for the live target line while shaping
+// 빚는 중 한 줄 힌트 (2027-01-02): the first thing that does not match the order yet, in words a child can act on
+export function shapeHint(piece,id){
+ const m=metrics(piece),o=byId[id];if(!o)return ''
+ const lo=(x,a)=>x<a,hi=(x,b)=>x>b
+ const say={narrow:'입이 넓어. 입 가까운 옆을 안쪽으로 밀어 좁혀 봐.',wide:'입이 좁아. 입 옆을 바깥쪽으로 밀어 넓혀 봐.',up:'키가 작아. 입을 위로 당겨 키를 키워 봐.',down:'키가 커. 입을 아래로 눌러 낮춰 봐.',big:'조금 더 커야 해. 배를 바깥으로 밀어 키워 봐.'}
+ for(const [k,n] of o.needs){
+  if(k==='shape'){
+   if(n==='jar'){if(hi(m.mouth,.86))return say.narrow;if(lo(m.mouth,.45))return say.wide;if(lo(m.tall,.68))return say.up;if(hi(m.tall,1.55))return say.down}
+   if(n==='bottle'){if(hi(m.mouth,.53))return say.narrow;if(lo(m.tall,.95))return say.up}
+   if(n==='bowl'){if(hi(m.tall,.82))return say.down;if(lo(m.mouth,.76))return say.wide}
+  }
+  if(k==='narrow'&&hi(m.mouth,.55))return say.narrow
+  if(k==='wide'&&lo(m.mouth,.8))return say.wide
+  if(k==='tall'&&lo(m.tall,1.1))return say.up
+  if(k==='low'&&hi(m.tall,.86))return say.down
+  if(k==='cap'&&lo(m.vol,n*SABAL*.9))return say.big
+ }
+ return ''
+}
 export function shapeScores(piece,id){const m=metrics(piece);return byId[id].needs.filter(([k])=>k!=='fire'&&k!=='art').map(([k,n])=>NEED[k](n)[1](m))}
 export function starsFor(piece,id){const m=metrics(piece);return starsOf(byId[id].needs.map(([k,n])=>NEED[k](n)[1](m)))}
 export function metrics(p){
@@ -295,9 +314,15 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
     const s=R.steps[R.i];if(!s){
      // a pot of another shape altogether (a bowl for a bottle order) is not taken: the customer asks for
      // it to be made again. Otherwise the child chooses: hand it over (fewer stars) or make it again.
-     const stars=starsOf(R.steps.map(x=>x.score)),refuse=R.steps.some(x=>x.k==='shape'&&x.score<.5)
+     // 원장님 (2027-01-02): after two refusals of the same order the third pot is taken with 1 star, so a
+     // child is never stuck on one customer
+     const oid=api.order?.id,tries=(st.tries||={})[oid]||0
+     let stars=starsOf(R.steps.map(x=>x.score)),refuse=R.steps.some(x=>x.k==='shape'&&x.score<.5),mercy=false
+     if(refuse&&tries>=2){refuse=false;mercy=true;stars=1;for(const l of R.lines)if(l.text)l.text=l.text.replace('손님이 다시 만들어 달래.','세 번째라 이번엔 받아 준대.')}
+     if(refuse)st.tries[oid]=tries+1;else if(oid)delete st.tries[oid]
+     save(st)
      R.bonus=!refuse&&stars>=2?bonusOf(R.piece,api.order,id=>st.tools.includes(id),goods):[]
-     R.mode=refuse?'idle':'give';R.result={pass:!refuse,refuse,stars,all:stars===3,lines:R.lines.slice()};hideRig();return 'done'}
+     R.mode=refuse?'idle':'give';R.result={pass:!refuse,refuse,stars,all:stars===3,mercy,lines:R.lines.slice()};hideRig();return 'done'}
     R.t+=dt;const p=R.piece,m=R.m,top=base+S*(foot+p.height),rimR=S*radius(p.r,1)
     for(const x of parts)x.visible=false
     if(s.k==='cap'){

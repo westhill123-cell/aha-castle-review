@@ -314,7 +314,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
    if(F.started){
     F.clock+=dt
     if(F.clock<=WINDOW){if(F.temp>.12){F.sum+=F.temp*dt;F.n+=dt}F.peak=Math.max(F.peak,F.temp);F.end=F.temp}
-    else{if(F.cool===0)F.result=classify(F.end);F.cool+=dt;if(F.cool>1.4&&F.temp<.12){out='cooled';F.logs.length=0}}
+    else{if(F.cool===0)F.result=classify(F.end);F.cool+=dt;if(F.cool>.8&&F.temp<.12){out='cooled';F.logs.length=0}}
    }else{
     F.idle+=dt
     if(F.idle>1.2&&!F.mode){const s=(t*.9)%1,e=s*s*(3-2*s);hand.ghost(.62);hand.show('point',tmp.set(-.62,.95+.04*Math.sin(Math.PI*s),PILE.z+(STOKE.z-PILE.z)*e),tmp2.set(-.1,.2,-1),DOWN,.22,false)}
@@ -330,7 +330,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
     const at=F.stage==='seal'?tmp.set(BRICKS.x,BRICKS.y+.62+.04*Math.sin(Math.PI*2*s),BRICKS.z):F.stage==='light'?tmp.set(MOUTH.x-.1,.62+.04*Math.sin(Math.PI*2*s),MOUTH.z):tmp.set(FACE-.1,FLOOR+.5+.04*Math.sin(Math.PI*2*s),0)
     hand.show(F.stage==='unseal'?'press':'point',at,away,DOWN,.22,false)
    }
-  }else if(F.stage==='night'){F.night+=dt;if(F.night>1.8){veil.hidden=true;out='morning'}}
+  }else if(F.stage==='night'){F.night+=dt;if(F.night>1.4){veil.hidden=true;out='morning'}}
   // glows: the firebox, the stoke hole, every peep hole and the chamber insides show the fire's colour
   const heat=F.stage==='heating'?F.temp:F.stage==='light'&&F.lit?.1:0
   fireColour(Math.min(1,heat),col)

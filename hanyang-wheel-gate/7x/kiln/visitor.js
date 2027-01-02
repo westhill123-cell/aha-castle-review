@@ -116,8 +116,8 @@ export function makeVisitor({stand,host}){
    if(S.mode==='happy'&&S.t>2.6){S.mode='leave';S.t=0;S.served=S.id}
    let walk=0
    // walking in faces the way it goes (toward -Z), then turns to the wheel and the viewer
-   if(S.mode==='arrive'){const k=Math.min(1,S.t/2.2);walkAt(1-(1-k)**2,false);if(k>.92)root.rotation.y=-.45;walk=k<1?1:0;if(k>=1){S.mode='wait';S.t=0}}
-   else if(S.mode==='leave'){const k=Math.min(1,S.t/2.2);walkAt(k*k,true);walk=1;if(k>=1){root.visible=false;S.mode='gone';S.id=null;const had=S.carry;S.carry=false;if(had)S.dropped=true}}
+   if(S.mode==='arrive'){const k=Math.min(1,S.t/1.7);walkAt(1-(1-k)**2,false);if(k>.92)root.rotation.y=-.45;walk=k<1?1:0;if(k>=1){S.mode='wait';S.t=0}}
+   else if(S.mode==='leave'){const k=Math.min(1,S.t/1.7);walkAt(k*k,true);walk=1;if(k>=1){root.visible=false;S.mode='gone';S.id=null;const had=S.carry;S.carry=false;if(had)S.dropped=true}}
    // during a height check the customer steps back and aside, out from behind the ruler
    else if(S.mode!=='gone'){S.aside+=((S.quiet?1:0)-S.aside)*Math.min(1,dt*4);S.back+=((S.room&&!S.carry?1:0)-S.back)*Math.min(1,dt*4);place(tmp.copy(SPOT).addScaledVector(ASIDE,S.aside).addScaledVector(BACK,S.back),-.45)}
    const reachTo=S.carry||S.mode==='receive'?1:0;S.reach+=(reachTo-S.reach)*Math.min(1,dt*6)
