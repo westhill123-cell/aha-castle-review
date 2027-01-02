@@ -35,7 +35,7 @@ button small{display:block;font-size:13px;font-weight:600;opacity:.85}
   location.href='stroll.html?feast=1&visit=jar&orders='+(orders?1:0)
  }
  document.getElementById('one').addEventListener('click',()=>go(false))
- document.getElementById('two').addEventListener('click',()=>go(true))
+ document.getElementById('two')?.addEventListener('click',()=>go(true))
 }
 </script>
 </body></html>
