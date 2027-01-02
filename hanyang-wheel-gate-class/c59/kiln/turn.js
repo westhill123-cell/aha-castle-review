@@ -156,6 +156,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   get('petal')?.setAttribute('aria-pressed',String(A.pen==='petal'))
   get('star')?.setAttribute('aria-pressed',String(A.pen==='star'))
   get('ring')?.setAttribute('aria-pressed',String(A.pen==='ring'))
+  get('inlay')?.setAttribute('aria-pressed',String(A.pen==='inlay'))
   get('band')?.setAttribute('aria-pressed',String(A.pen==='band'))
   get('fish')?.setAttribute('aria-pressed',String(A.pen==='fish'))
   get('lotus')?.setAttribute('aria-pressed',String(A.pen==='lotus'))
@@ -278,7 +279,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const given=(orders&&stored?orders.gave(stored.id):null)||(show&&stored&&show.soldTo(stored.id)?{who:show.soldTo(stored.id)}:null)
   return (orders?orderCard():'')+'<div class="advice"><b>'+(given?n+'호 · '+given.who+'께 드림':title)+tag+'</b><span class="say">'+desc+'</span>'+(orders?'':stampRow(A.piece))+(show&&!given&&!placed&&!orders.order&&act.includes('data-w="hang"')?viewersLine():'')+browseUI+'</div>'+
    '<div class="kit">'+btn('spin','물레')+(draft?btn('draft','작업대로'):btn('revise',stored?'본떠 빚기':'더 빚기','palm'))+
-   (stored&&!draft?btn('fresh','새 흙','reset'):'')+(orders?btn('shop','도구 가게','next'):'')+'</div><div class="lower">'+act+'</div>'
+   (stored&&!draft?btn('fresh','새 흙','reset'):'')+(show&&stored&&!given&&show.offers(stored.id).length?btn('sellNow','팔기','next'):'')+(orders?btn('shop','도구 가게','next'):'')+'</div><div class="lower">'+act+'</div>'
  }
  // the customer's order slip: who asks, what for, the price in 엽전, and each thing asked for
  function orderCard(){
@@ -441,7 +442,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(A.stage==='paint'){
    const cur=inks[A.ink]||inks[0]
    panel.innerHTML=(paintsMini?'<div class="paints mini"><button type="button" data-w="paintsOpen" style="--pigment:'+(A.pen==='rub'?'#ffffff':cur[1])+'" aria-label="색 고르기 펼치기"></button><small>색</small></div>':'<div class="paints"><button type="button" class="fold" data-w="paintsFold" aria-label="색 고르기 접기">접기</button><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>')+
-   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('tool','ring')?btn('ring','귀얄 붓'):'')+(have('tool','band')?btn('band','국화 띠','petal'):'')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+(have('stamp',2)?btn('fish','물고기 도장','petal')+btn('lotus','연꽃 도장','petal'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('tool','ring')?btn('ring','귀얄 붓'):'')+(have('tool','inlay')?btn('inlay','상감 칼','brush'):'')+(have('tool','band')?btn('band','국화 띠','petal'):'')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+(have('stamp',2)?btn('fish','물고기 도장','petal')+btn('lotus','연꽃 도장','petal'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
    '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
   }
@@ -1033,7 +1034,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   if(k==='zoom'){zoom=zoom>1?1:1.7;layout();return}
   if(k==='paintsFold'||k==='paintsOpen'){paintsMini=k==='paintsFold';layout();return}
-  if(selling&&k==='keep'){selling=null;drop();layout();return}
+  if(selling&&k==='keep'){const shelf=selling.shelf;selling=null;if(!shelf)drop();layout();return}
+  if(k==='sellNow'&&show&&stored&&show.offers(stored.id).length){selling={id:stored.id,note:'',shelf:true};layout();say('그때 보고 간 세 사람 중에 누구에게 팔까?');return}
   if(selling&&/^sell\d$/.test(k)){
    const r=show.sell(selling.id,+k.slice(4),n=>orders.addShow(n));if(!r)return
    const id=selling.id;selling=null;buying={r:{...r},id,phase:'want'};showPurse();layout();say(r.name+'이(가) 그릇을 가지러 와.');return
@@ -1063,6 +1065,11 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // 귀얄 붓 (2027-01-02, 도공 5닢): one sweep lays a wide band of slip all round the pot at that height
    A.pen=A.pen==='ring'?'brush':'ring';if(A.pen==='ring'&&A.ink!==1&&have('ink',1))A.ink=1
    tools();say(A.pen==='ring'?'그릇의 한 높이를 누르면 흰 흙물 띠가 한 바퀴 둘러져. 분청사기는 이렇게 꾸몄어.':'다시 붓으로 그려 봐.');return
+  }
+  if(k==='inlay'){
+   // 상감 칼 (명장 10닢): the line is cut into the clay and filled with white (or black) clay, so it shows crisp and clear
+   A.pen=A.pen==='inlay'?'brush':'inlay';if(A.pen==='inlay'&&A.ink!==0&&A.ink!==1)A.ink=1
+   tools();say(A.pen==='inlay'?'그릇에 선을 긋면 칼로 파고 흰 흙을 메운 것처럼 또렷해. 먹빛을 고르면 검은 흙으로 메워.':'다시 붓으로 그려 봐.');return
   }
   if(k==='band'){
    // 국화 도장 띠 (도공 6닢): one press stamps twelve little chrysanthemums all round at that height (인화)
