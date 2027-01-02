@@ -182,7 +182,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const parent=works.find(w=>w.id===stored?.recipe.from)
   const title=stored?(n+'호'+(placed?' · 장터 전시 중':' · 내 선반')):'그릇집 주인'
   const burnt=fires[fireOf(A.piece)]
-  const desc=stored?(parent?parent.no+'호를 본떠 빚었어. 두 점이 모두 남아 있어.':burnt.name+'로 구운 작품이야. 물레를 돌려 뒷면도 봐. 다른 모양으로 빚어도 원작은 남아.'):burnt.say+' 돌려서 앞에 보일 그림을 정한 다음 전시해 봐.'
+  const desc=stored?(parent?parent.no+'호를 본떠 빚었어. 두 점이 모두 남아 있어.':burnt.name+'로 구운 작품이야. 물레를 돌려 뒷면도 봐. 다시 빚어도 지금 그릇은 선반에 남아.'):burnt.say+' 돌려서 앞에 보일 그림을 정한 다음 전시해 봐.'
   const browseUI=stored&&works.length>1?'<div class="pair">'+btn('prev','이전','back')+btn('next','다음','next')+'</div>':''
   const gone=orders&&stored?orders.gave(stored.id):null
   const act=gone&&USES?btn('visit',gone.who+'에게 가 보기','next','fire'):placed?btn('street','거리에서 보기','next','fire'):btn('hang',stored?'이 작품 전시':'보관하고 전시','next','fire')
@@ -331,7 +331,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    ui.dataset.step=glass?'wipe':heating?'kiln':'ready'
    ink.u.painted.value=1
    if(glass){
-    panel.innerHTML='<div class="advice"><b>유약 입히기</b><span class="say">그릇을 짚고 위아래로 밀어 봐. 물빛 유약이 덮인 곳은 불 세기에 따라 빛깔이 달라져. 두 손가락으로 돌리고 크게 볼 수 있어.</span></div><div class="kit">'+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+'</div><div class="lower">'+btn('paint','그리기','back')+btn('bake',orders?'가마터로 가기':'가마에 넣기','next','fire')+'</div>'
+    panel.innerHTML='<div class="advice"><b>유약 입히기</b><span class="say">그릇을 짚고 위아래로 밀어 봐. 유약 덮인 곳은 불에 따라 빛깔이 달라져.</span></div><div class="kit">'+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+'</div><div class="lower">'+btn('paint','그리기','back')+btn('bake',orders?'가마터로 가기':'가마에 넣기','next','fire')+'</div>'
     history()
    }else if(climbing&&heating){
     panel.innerHTML=climbCard(phase)
@@ -352,7 +352,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(A.stage==='paint'){
    panel.innerHTML='<div class="paints"><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>'+
    '<div class="kit">'+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
-   '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락으로 그려. 두 손가락으로 옆으로 밀면 그릇이 돌고, 벌리면 크게 보여. 그릇 밖을 밀어도 돌아가!</span>'
+   '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
   }
   panel.innerHTML='<div class="advice"><b>그릇집 주인</b><span class="say">배를 살짝 밀어 봐. 입구를 위로 당기면 키가 커져!</span></div>'+
@@ -362,7 +362,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const n=list().length
   aux.innerHTML=btn('old','분청 도장')+(n?btn('browse','내 선반 '+n):'')
   panel.append(aux)
-  if(parentID)say('원작은 선반에 있어. 두 번째 그릇은 어디를 바꿔 볼까?')
+  if(parentID)say('처음 그릇은 선반에 그대로 있어. 두 번째 그릇은 어디를 바꿔 볼까?')
   if(orders?.order){const t=document.createElement('span');t.className='orderTip';t.textContent='주문 · '+orders.order.who+': '+orders.order.lines.join(', ');panel.querySelector('.advice')?.append(t)}
   history()
  }

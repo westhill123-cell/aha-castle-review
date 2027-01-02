@@ -317,7 +317,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
     else{if(F.cool===0)F.result=classify(F.end);F.cool+=dt;if(F.cool>1.4&&F.temp<.12){out='cooled';F.logs.length=0}}
    }else{
     F.idle+=dt
-    if(F.idle>3.2&&!F.mode){const s=(t*.9)%1,e=s*s*(3-2*s);hand.ghost(.62);hand.show('point',tmp.set(-.62,.95+.04*Math.sin(Math.PI*s),PILE.z+(STOKE.z-PILE.z)*e),tmp2.set(-.1,.2,-1),DOWN,.22,false)}
+    if(F.idle>1.2&&!F.mode){const s=(t*.9)%1,e=s*s*(3-2*s);hand.ghost(.62);hand.show('point',tmp.set(-.62,.95+.04*Math.sin(Math.PI*s),PILE.z+(STOKE.z-PILE.z)*e),tmp2.set(-.1,.2,-1),DOWN,.22,false)}
    }
    if(!calm&&F.temp>.35&&Math.random()<F.temp*dt*10)drops.spawn(tmp.set(MOUTH.x-.05,.6,MOUTH.z),tmp2.set(-.1,.9+F.temp,0),0xffc058,.25)
   }else if(F.stage==='unseal'||F.stage==='seal'||F.stage==='load'||(F.stage==='light'&&!F.lit)){
@@ -341,7 +341,7 @@ export function makeClimb({stand,body,base:wheel,hand,drops,cue,say,buzzOn=true,
   for(const c of chambers){c.peep.material.color.copy(on&&F.stage==='heating'?col:DARK);c.inner.emissive.copy(col);c.inner.emissiveIntensity=F.stage==='heating'?heat*1.2:0}
   bark.emissiveIntensity=0
   if(F.stubT>0){F.stubT-=dt;stub.visible=F.stubT>0;stub.material.emissiveIntensity=1.5*(1-F.stubT/.7);stub.position.x=FACE-.08+(.7-F.stubT)*.15}else stub.visible=false
-  if(F.stage!=='heating'||F.mode||F.idle<=3.2)if(F.stage==='heating'||F.stage==='load'||F.stage==='unload')hand.ghost(1)
+  if(F.stage!=='heating'||F.mode||F.idle<=1.2)if(F.stage==='heating'||F.stage==='load'||F.stage==='unload')hand.ghost(1)
   return out
  }
  return {group,enter,leave,tap,move,up:upEnd,tick,
