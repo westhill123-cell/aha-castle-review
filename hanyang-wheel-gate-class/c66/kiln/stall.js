@@ -57,7 +57,7 @@ function one(scene,choice,slot){
  pot.name='그릇집 · 내 도자기 '+no+'호'
  // a little smaller than before so a tall pot stays below the potter's chin, and a soft glow of its own
  // colours so it looks as bright on the street as on the finished-pot screen
- pot.scale.setScalar(Math.min(.172,.2/Math.max(...piece.r),.2*1.18/widthOf(piece)))
+ pot.scale.setScalar(Math.min(.172,.2/Math.max(...piece.r),.2/widthOf(piece)))
  // 흙가래 붙이기: the handle, pouring lip or lugs go on the stall pot too
  if(piece.parts?.length){const pp=makeParts();pp.sync(piece);pot.add(pp.group);pot.userData.parts=pp.count()}
  // the street is lit more dimly than the pottery: lift this pot's own light so it shows as bright as on the finished-pot screen
