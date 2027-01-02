@@ -6,11 +6,11 @@
 #turner progress{width:100%;height:12px;accent-color:#ac3c1f}
 #turner button.fire{background:#a43b1a;color:#fff9ea;border:1px solid #ffd395}
 #turner button:disabled{opacity:1}
-#turner .paints{pointer-events:auto;position:absolute;left:var(--edge2);top:52%;transform:translateY(-50%);width:284px;padding:10px;background:#fff1dbf7;border-radius:20px;border:2px solid #e3ba81;box-shadow:0 3px 16px #3b17084d}
+#turner .paints{pointer-events:auto;position:absolute;left:var(--edge2);top:52%;transform:translateY(-50%);width:248px;padding:10px;background:#fff1dbf7;border-radius:20px;border:2px solid #e3ba81;box-shadow:0 3px 16px #3b17084d}
 #turner .paints b{display:block;font-size:14px;color:#673113;margin:3px 6px}
 #turner .paints>div{display:flex;flex-wrap:wrap;justify-content:center}
 #turner .paints button{position:relative;min-height:44px;min-width:0;width:20%;border-radius:50%;background:none;box-shadow:none;padding:0;border:0}
-#turner .paints div:first-of-type button{width:16.66%}
+#turner .paints div:first-of-type button{width:20%}
 #turner .paints button:before{content:"";width:76%;max-width:33px;aspect-ratio:1;border-radius:50%;background:var(--pigment);box-shadow:0 0 0 1px #62431755,inset 0 1px 3px #4238244f}
 #turner .paints [aria-pressed=true]:before{box-shadow:0 0 0 2px #fff7dc,0 0 0 5px #136156}
 #turner .paints .tips{margin-top:5px;gap:8px;border-top:1px solid #9c76484a;padding-top:6px}
@@ -19,7 +19,7 @@
 #turner .paints .tips button[aria-pressed=true]{background:var(--pine)}
 #turner i{background:currentColor;border-radius:50%;aspect-ratio:1}
 #turner .strokeTip{position:absolute;left:var(--edge2);bottom:12px;max-width:28%;font-size:14px;border-radius:12px;color:#fff4df;background:#173f3bf5;padding:9px 13px}
-@media(max-height:422px),(max-width:900px){#turner .paints{width:276px;padding:6px}#turner .paints button{min-height:44px}#turner .strokeTip{font-size:13px;bottom:6px;padding:6px 9px}}
+@media(max-height:422px),(max-width:900px){#turner .paints{width:244px;padding:6px}#turner .paints button{min-height:44px}#turner .strokeTip{font-size:13px;bottom:6px;padding:6px 9px}}
 @media(max-aspect-ratio:1/1){#turner .strokeTip{display:none}#turner .paints{width:calc(100% - 18px);left:9px;top:85px;transform:none;display:grid;grid-template-columns:1fr 1fr;padding:5px 10px;gap:8px}#turner .paints b{display:none}#turner .paints>div:nth-of-type(2){grid-area:2/1/3/3}#turner .paints .tips{margin:0;padding:0;gap:3px;border:none}#turner .paints>div:nth-of-type(2) button{width:10%}}
 #turner{position:absolute;inset:0;pointer-events:none;z-index:3;color:#422915;--pine:#12524e;--edge2:clamp(10px,2.1vw,30px)}
 #turner button{min-height:46px;min-width:48px;touch-action:manipulation;pointer-events:auto;padding:8px 13px;display:flex;justify-content:center;align-items:center;gap:7px;color:#44270f;background:#ffefd0;border:1px solid #a4784a66;border-radius:14px;box-shadow:0 3px 0 #70452773;font:inherit;font-size:16px;cursor:pointer}
@@ -175,3 +175,11 @@
 #turner .reveal .stamps i.on:nth-of-type(2){animation-delay:.35s}
 #turner .reveal .stamps i.on:nth-of-type(3){animation-delay:.7s}
 @media(prefers-reduced-motion:reduce){#turner .reveal .stamps i.on{animation:none}}
+
+/* 팔레트 접기·펼치기 (2027-01-02) */
+#turner .paints .fold{position:absolute;right:6px;top:4px;width:auto!important;min-width:56px;min-height:44px;border-radius:14px!important;background:#ebd5b7!important;font-size:13px;color:#673113;padding:0 8px!important}
+#turner .paints .fold:before{display:none}
+#turner .paints.mini{width:auto;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#turner .paints.mini button{width:52px;min-height:52px}
+#turner .paints.mini button:before{width:40px;max-width:40px}
+#turner .paints.mini small{font-size:13px;color:#673113}

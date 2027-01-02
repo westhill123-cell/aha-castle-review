@@ -104,7 +104,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   for(let i=0;i<lumpNoise.length;i++){const k=1+amp*lumpNoise[i];a[i*3]=lumpBase[i*3]*k;a[i*3+1]=lumpBase[i*3+1]*(1+amp*.6*lumpNoise[i]);a[i*3+2]=lumpBase[i*3+2]*k}
   lumpGeo.attributes.position.needsUpdate=true;lumpGeo.computeVertexNormals()
  }
- let grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
+ let paintsMini=false,still=0,nudgedAt=-9,grow=1,glow=0,idle=0,hinted=false,scale=1,lastSplash=0,lastBuzz=0
  const wob={amp:0,t:0,phase:0}
  const v3=new T.Vector3(),v3b=new T.Vector3(),v3c=new T.Vector3(),UP=new T.Vector3(0,1,0)
  // hand placement: action point, main direction, palm direction. Size in stand units.
@@ -359,7 +359,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   ui.dataset.step=A.stage==='shape'?'shape':'stamp'
   ink.u.painted.value=A.stage==='shape'&&!A.piece.marks.length?0:1
   if(A.stage==='paint'){
-   panel.innerHTML='<div class="paints"><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>'+
+   const cur=inks[A.ink]||inks[0]
+   panel.innerHTML=(paintsMini?'<div class="paints mini"><button type="button" data-w="paintsOpen" style="--pigment:'+(A.pen==='rub'?'#ffffff':cur[1])+'" aria-label="색 고르기 펼치기"></button><small>색</small></div>':'<div class="paints"><button type="button" class="fold" data-w="paintsFold" aria-label="색 고르기 접기">접기</button><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>')+
    '<div class="kit">'+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
    '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
@@ -586,8 +587,27 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   drops.tick(calm?dt*3:dt)
  }
  function kick(amount){wob.amp=amount;wob.t=0;wob.phase=Math.random()*6.28}
+ // 다음 단계 반짝 (2027-01-02): once the child has done this step and then rests 4 s, the button
+ // for the next step pulses, again every 8 s while nothing is touched
+ function nextBtn(){
+  if(panel.hidden||trip||grab)return null
+  const q=k=>{const b=panel.querySelector('[data-w="'+k+'"]');return b&&!b.disabled?b:null}
+  if(A.stage==='shape')return hinted?q('paint'):null
+  if(A.stage==='paint')return tapped.paint?q('glass'):null
+  if(A.stage==='glass')return tapped.glass?q('bake'):null
+  if(A.stage==='ready'&&!(orders&&(orders.mode==='check'||orders.mode==='give')))return q('check')||q('order')||q('hang')||q('visit')||q('street')
+  return null
+ }
+ function nudge(dt,t){
+  const b=nextBtn()
+  if(!b){still=0;return}
+  still+=dt
+  if(still>4&&t-nudgedAt>8){nudgedAt=t;b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
+ }
+ document.addEventListener('pointerdown',()=>{still=0},true)
  function tick(dt,t,c,calm){
-  if(hintKey()!==hintStage){hintStage=hintKey();idle=0;if(hintOn){feel.hide();hintOn=false}}
+  if(hintKey()!==hintStage){hintStage=hintKey();idle=0;still=0;if(hintOn){feel.hide();hintOn=false}}
+  nudge(dt,t)
   cam=c
   const kilned=kilnStage(A.stage),hot=A.stage==='heating'
   if(trip&&A.stage===(trip.dir==='out'?'travel':'back')){
@@ -723,7 +743,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  function tap(u,v){
   if(!cam||grab)return
-  idle=0;tapped[hintKey()]=true;if(hintOn){feel.hide();hintOn=false}
+  idle=0;still=0;tapped[hintKey()]=true;if(hintOn){feel.hide();hintOn=false}
   if(A.stage==='prep'){if(prep.tap(aim(u,v),u*W,v*H))grab={kind:'prep',u,v};return}
   if(A.stage==='uses')return
   if(A.stage==='shop'){const id=shop.pick(aim(u,v));if(id){shop.select(id);layout()}return}
@@ -899,6 +919,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    say(slip[id][0]+' 바탕 위에 선을 그어 봐.');return
   }
   if(k==='zoom'){zoom=zoom>1?1:1.7;layout();return}
+  if(k==='paintsFold'||k==='paintsOpen'){paintsMini=k==='paintsFold';layout();return}
   if(k==='rub'){A.pen=A.pen==='rub'?'brush':'rub';tools();say(A.pen==='rub'?'지울 곳을 문질러 봐.':'다시 붓으로 그려 봐.');return}
   if(k==='old'){classic();return}
   // a press of 물레 turns it even when the device asks for less motion: the child chose it
@@ -976,7 +997,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    skipTrip:()=>{if(!trip)return false;endTrip();return true},
    // the automatic checks read these: the customer's path, and screen points of what the child touches now
    visitor:()=>visitor,stand:()=>stand,pot:()=>({body,S,base,foot,r:Math.max(...A.piece.r),h:A.piece.height}),
-   view:()=>({angle:A.angle,zoom,unit}),hint:()=>feel.visible?feel.kind:'',kilnKind:()=>climbing?'climb':firing?'small':'',
+   view:()=>({angle:A.angle,zoom,unit}),hint:()=>feel.visible?feel.kind:'',pulsed:()=>[...panel.querySelectorAll('button.pulse')].map(b=>b.dataset.w).join(','),kilnKind:()=>climbing?'climb':firing?'small':'',
    targets:()=>qaTargets()
   }
  }
