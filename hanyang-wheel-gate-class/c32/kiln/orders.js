@@ -318,6 +318,12 @@ export function makeOrders({stand,body,S,base,drops,cue,buzz,goods,handoff=false
      // child is never stuck on one customer
      const oid=api.order?.id,tries=(st.tries||={})[oid]||0
      let stars=starsOf(R.steps.map(x=>x.score)),refuse=R.steps.some(x=>x.k==='shape'&&x.score<.5),mercy=false
+     // 첫 주문(원장님 2027-01-02): never refused, and the stars follow the child's craft: 1 for a finished pot,
+     // +1 when the shape matches the order, +1 for 솜씨 (good logs twice or five brush strokes)
+     if(oid===ORDERS[0].id){const shapeOk=R.steps.filter(x=>x.k==='shape').every(x=>x.score>=.999),g=R.piece.goodLogs||0,mk=R.piece.marks?.length||0,craft=g>=2||mk>=5
+      refuse=false;stars=1+(shapeOk?1:0)+(craft?1:0)
+      R.lines.push({line:'솜씨',text:craft?'솜씨 별! '+(g>=2?'좋은 때 장작 '+g+'번':'붓질 '+mk+'번')+'.':'좋은 때 장작 2번이나 붓질 5번이면 솜씨 별이 하나 더.',pass:craft,score:craft?1:0})
+      for(const l of R.lines)if(l.text)l.text=l.text.replace('손님이 다시 만들어 달래.','그래도 첫 주문이라 받아 준대.')}
      if(refuse&&tries>=2){refuse=false;mercy=true;stars=1;for(const l of R.lines)if(l.text)l.text=l.text.replace('손님이 다시 만들어 달래.','세 번째라 이번엔 받아 준대.')}
      if(refuse)st.tries[oid]=tries+1;else if(oid)delete st.tries[oid]
      save(st)

@@ -231,7 +231,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   if(A.stage==='ready'&&stored&&orders.sold(stored.id)&&mode!=='give'&&!(r&&r.refuse))end='<p class="no">이 그릇은 이미 손님께 드렸어. 새 흙으로 빚어 와요.</p><div class="pair">'+btn('fresh','새 흙으로 빚기','next','fire')+btn('drop','주문 그만두기','back')+'</div>'
   if(mode==='check')end='<p class="wait">맞춰 보는 중…</p>'
-  else if(mode==='give'){const n=orders.stars;end='<p class="starBig">'+starRow(n)+' 별 '+n+'개 · 엽전 '+orders.pay+'닢</p>'+(orders.bonus.length?'<ul class="bonus">'+orders.bonus.map(b=>'<li class="'+(b.ok?'ok':'')+'">'+b.text+'</li>').join('')+'</ul>':'')+'<p class="go">'+(orders.result?.mercy?'세 번째라 손님이 별 1개로 받아 줄게요. 오른쪽 손님 쪽으로 끌어서 건네 봐. 다음엔 점선 모양을 따라 빚어 봐.':n===3?'주문에 꼭 맞아! 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.':'건네면 별 '+n+'개로 받아 줘. 다시 만들면 이번 흙으로 물레부터 다시 빚어.')+'</p>'+(n<3?'<div class="pair">'+btn('remake','다시 만들기','back')+btn('drop','주문 그만두기','back')+'</div>':'')}
+  else if(mode==='give'){const n=orders.stars;end='<p class="starBig">'+starRow(n)+' 별 '+n+'개 · 엽전 '+orders.pay+'닢</p>'+(orders.bonus.length?'<ul class="bonus">'+orders.bonus.map(b=>'<li class="'+(b.ok?'ok':'')+'">'+b.text+'</li>').join('')+'</ul>':'')+'<p class="go">'+(orders.result?.mercy?'세 번째라 별 1개로 받아 줄게요. 손님 쪽으로 끌어 건네 봐.':n===3?'주문에 꼭 맞아! 그릇을 오른쪽 손님 쪽으로 끌어서 건네 봐.':'건네면 별 '+n+'개로 받아 줘. 다시 만들면 이번 흙으로 물레부터 다시 빚어.')+'</p>'+(n<3?'<div class="pair">'+btn('remake','다시 만들기','back')+btn('drop','주문 그만두기','back')+'</div>':'')}
   else if(r&&r.refuse){const k=o.needs.find(([a])=>a==='shape'),name=k?{jar:'항아리',bottle:'병',bowl:'사발'}[k[1]]:'그릇';end='<p class="no">'+o.who+': "'+name+'을(를) 부탁했는데 모양이 달라요. 다시 만들어 주세요."</p><p class="note">엽전을 잃지 않아. 이번 흙으로 물레부터 다시 빚어 보자.</p><div class="pair">'+btn('remake','다시 만들기','next','fire')+btn('drop','주문 그만두기','back')+'</div>'}
   return '<div class="order"><b>'+o.who+price(o)+'</b>'+asks(o,mode==='check'||!!r)+end+'</div>'
  }
@@ -268,7 +268,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(phase==='load')return card('오름가마 · 그릇 넣기','산비탈을 따라 칸이 이어진 큰 가마야. 나무판 위 내 그릇을 가마 입구 쪽으로 끌어 넣어.')
   if(phase==='seal')return card('입구 막기','흙벽돌 더미를 눌러 칸 입구를 막아. 한 번 누를 때마다 한 줄씩 쌓여. ('+(firing?.bands||0)+'/3)')
   if(phase==='light')return card('불 지피기','맨 아래 아궁이를 두 번 눌러 불씨를 튀겨 불을 붙여.')
-  if(phase==='heating')return card('장작 넣기 · 불빛 보기','장작을 끌어 가마 옆 불구멍에 넣어 봐. 불구멍이 노랗게 환해질 때 넣으면 좋아! 끝날 때 불빛 색이 그릇 빛깔이 돼.',gauge+'<progress max="'+WINDOW+'" value="0"></progress>'+legend)
+  if(phase==='heating')return card('장작 넣기 · 불빛 보기','장작을 불구멍에 끌어 넣어. 노랗게 환할 때 넣으면 좋아! 마지막 불빛 색이 그릇 빛깔이 돼.',gauge+'<progress max="'+WINDOW+'" value="0"></progress>'+legend)
   if(phase==='night')return card('식히기','하룻밤이 지나도록 가마가 천천히 식어.')
   if(phase==='home')return card('다 구웠어!','그릇을 안고 성안 그릇집으로 돌아가자.',gauge)+revealCard()+'<div class="lower">'+btn('goHome','그릇집으로 돌아가기','next','fire')+'</div>'
   if(phase==='travel'||phase==='back')return trip?tripCard():''
