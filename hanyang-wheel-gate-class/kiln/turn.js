@@ -11,7 +11,7 @@ import {makePrep} from './prep.js'
 import {makeFiring,fires,WINDOW,classify,KILN,WIDE,FLOOR} from './firing.js'
 import {lathe,directions,foot} from './form.js'
 import {glaze,grain} from './glaze.js'
-const glyph={
+const glyph={zoom:'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6',
  undo:'M9 4L3 10l6 6M4 10h11a6 6 0 0 1 0 12h-5',
  reset:'M4 11a9 9 0 1 1 2 8M4 4v7h7',
  spin:'M6 9C-3 13 5 19 13 18c12 0 12-7 5-9M9 15l4 3-4 4M8 4h8l-1 3 3 6H6l3-6z',
@@ -155,7 +155,9 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  const gauge='<div class="gauge" aria-label="가마 온도"><div class="bar"><span class="hit"></span><i></i></div><div class="marks"><span>은은한 불</span><span>맑은 불</span><span>센 불</span></div></div>'
  // once the time is up, the band where the needle stopped lights up, so a needle on a border is not confusing
  function markBand(){const g=panel.querySelector('.gauge');if(!g)return;const b=firing.clock>WINDOW?String(classify(firing.needle)):'';if(g.dataset.band!==b)g.dataset.band=b}
+ let zoom=1
  function layout(){
+  if(A.stage!=='paint')zoom=1
   const changed=panel.dataset.stage!==A.stage
   panel.dataset.stage=A.stage
   if(changed||A.stage==='prep')scenery()
@@ -200,8 +202,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   ink.u.painted.value=A.stage==='shape'&&!A.piece.marks.length?0:1
   if(A.stage==='paint'){
    panel.innerHTML='<div class="paints"><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2].map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>'+
-   '<div class="kit">'+btn('rub','지우개')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
-   '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">그릇에 직접 그려 봐. 나무판을 밀면 뒷면이 보여!</span>'
+   '<div class="kit">'+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+   '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락으로 그려. 두 손가락으로 옆으로 밀면 그릇이 돌고, 벌리면 크게 보여. 그릇 밖을 밀어도 돌아가!</span>'
    history();tools();return
   }
   panel.innerHTML='<div class="advice"><b>그릇집 주인</b><span class="say">배를 살짝 밀어 봐. 입구를 위로 당기면 키가 커져!</span></div>'+
@@ -289,6 +291,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   unit=pixels*S
   let pitch=.354,y=base+.322
+  // 그림 그리기 close-up: two fingers or the 크게 button bring the pot nearer, centred on its belly
+  if(mode==='tight'&&A.stage==='paint'&&zoom>1){pixels*=zoom;unit=pixels*S;y=base+S*(foot+A.piece.height*.5);cy=H*.52}
   if(mode==='wide'){pixels=Math.min(pixels*.78,(portrait?W*.47:W*.4)/.93);pitch=.5;y=.86;cy=H*(portrait?.56:H<600?.61:.58)}
   // landscape kiln: a little lower and further back so the arch top clears the top bar
   if(mode==='kiln'){pixels=Math.min(pixels*(portrait?.66:.56),(portrait?W*.4:W*.4)/.9);pitch=.14;y=base+.2;cy=H*(portrait?.57:.66);if(!portrait){
@@ -306,7 +310,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    c.updateProjectionMatrix();c.updateMatrixWorld()
   }
   place()
-  if(!portrait&&(mode==='tight'||mode==='wide'||mode==='kiln'))fitWork(c,mode,place,()=>({cx,pixels}),(x,px)=>{cx=x;pixels=px;if(mode==='tight')unit=px*S})
+  if(!portrait&&!(A.stage==='paint'&&zoom>1)&&(mode==='tight'||mode==='wide'||mode==='kiln'))fitWork(c,mode,place,()=>({cx,pixels}),(x,px)=>{cx=x;pixels=px;if(mode==='tight')unit=px*S})
  }
  // Where the child's hand touches the turning wall, in stand space.
  function contact(t,side,out=v3){
@@ -400,7 +404,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(A.stage==='prep')prep.tick(dt,calm)
   const view=A.stage==='prep'?'wide':kilned?'kiln':'tight'
   c.layers.set(kilned?4:0);c.userData.kilnLight=kilned?ink.u.heat.value:0
-  const now=W+'x'+H+'-'+view
+  const now=W+'x'+H+'-'+view+(A.stage==='paint'&&zoom>1?'-z'+zoom.toFixed(2):'')
   if(key!==now){
    if(grab)up(true)
    key=now
@@ -579,6 +583,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    if(A.piece.slip!==id){keep(snapshot());A.piece.slip=id;ink.tint(A.piece);tools()}
    say(slip[id][0]+' 바탕 위에 선을 그어 봐.');return
   }
+  if(k==='zoom'){zoom=zoom>1?1:1.7;layout();return}
   if(k==='rub'){A.pen=A.pen==='rub'?'brush':'rub';tools();say(A.pen==='rub'?'지울 곳을 문질러 봐.':'다시 붓으로 그려 봐.');return}
   if(k==='old'){classic();return}
   // a press of 물레 turns it even when the device asks for less motion: the child chose it
@@ -627,6 +632,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    return {stage:st,targets:t,rects}
   }
   window.__wheel={
+   view:()=>({angle:A.angle,zoom,unit}),
    targets:()=>qaTargets(),
    stage:()=>A.stage,fire:()=>fireOf(A.piece),marks:()=>A.piece.marks.length,temp:()=>firing?firing.temp:0,clock:()=>firing?firing.clock:0,kneads:()=>prep.kneads,wet:()=>prep.wet,
    busy:()=>!!grab||prep.busy||!!firing?.busy,
@@ -647,5 +653,14 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  }
  window.addEventListener('resize',cancel)
  document.addEventListener('pointerdown',e=>{if(grab)cancel()},true)
+ // 그림 그리기: two fingers turn the pot (slide sideways together) and zoom (spread or pinch).
+ // One finger still paints; the second finger cancels that stroke (the line above) and the two
+ // fingers then steer the view.
+ const fingers=new Map();let pinch=null
+ const two=()=>{const [a,b]=[...fingers.values()];return {x:(a.x+b.x)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}
+ document.addEventListener('pointerdown',e=>{if(panel.hidden||A.stage!=='paint'||e.pointerType==='mouse')return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){const m=two();pinch={x:m.x,d:Math.max(m.d,24),angle:A.angle,zoom}}},true)
+ document.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&fingers.size===2&&A.stage==='paint'){const m=two();A.angle=angleWrap(pinch.angle+(m.x-pinch.x)/Math.max(unit,1)*1.28);rotate();const z=clamp(pinch.zoom*m.d/pinch.d,1,2.4);if(Math.abs(z-zoom)>.02){zoom=z<1.05?1:z;const zb=panel.querySelector('[data-w="zoom"]');if(zb)zb.lastChild.textContent=zoom>1?'작게':'크게'}}},true)
+ const lift=e=>{fingers.delete(e.pointerId);if(fingers.size<2)pinch=null}
+ document.addEventListener('pointerup',lift,true);document.addEventListener('pointercancel',lift,true)
  return {enter,exit,tick,tap,move,up,hint:()=>'물레가 돌 때 그릇의 옆을 눌러 봐요. 입구를 위로 당기면 키가 커져요.'}
 }

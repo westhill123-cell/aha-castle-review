@@ -16,7 +16,7 @@ import {makeToolshop,GOODS} from './toolshop.js'
 import {makeUses,PLACES,SETS} from './uses.js'
 import {makeVisitor} from './visitor.js'
 import {makeClimb} from './climb.js'
-const glyph={
+const glyph={zoom:'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6',
  undo:'M9 4L3 10l6 6M4 10h11a6 6 0 0 1 0 12h-5',
  reset:'M4 11a9 9 0 1 1 2 8M4 4v7h7',
  spin:'M6 9C-3 13 5 19 13 18c12 0 12-7 5-9M9 15l4 3-4 4M8 4h8l-1 3 3 6H6l3-6z',
@@ -241,7 +241,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  function tripAt(){const k=Math.min(1,trip.t/3.3);return trip.dir==='out'?k:1-k}
  function endTrip(){
   const dir=trip.dir;trip=null
-  if(dir==='out'){A.stage='load';layout();firing.enter('load');firing.hold?.(false);say('비탈 가마터에 왔어. 마을 도공들 그릇 사이에 내 그릇을 넣어.')}
+  if(dir==='out'){A.stage='load';layout();firing.enter('load');firing.hold?.(false);say('비탈 가마터에 왔어. 내 그릇을 끌어서 가마 칸에 넣어 봐.')}
   else{A.stage='ready';A.spin=false;const got=orders?orders.fillDex(A.piece,stored?.id):[];layout();say(got.length?'그릇 도감에 새 그릇을 채웠어: '+got.map(k=>DEX.find(d=>d.id===k).name).join(', ')+'! '+DEX.find(d=>d.id===got[got.length-1]).story:fires[fireOf(A.piece)].say+' 물레를 돌려 보고 전시해 봐.')}
  }
  // 꺼내기 순간: the colour the child's own fire gave, big in the middle of the screen
@@ -251,13 +251,13 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   return '<div class="reveal"><i style="background:'+sw+'"></i><b>'+name+'</b><span>'+fire+' 불로 구워졌어!'+(good?' 좋은 때 장작 '+good+'번':'')+'</span></div>'
  }
  function climbCard(phase){
-  // the child does three things by hand (장작 넣기, 불빛 보기, 꺼내기); the rest plays by itself, short
-  const steps=['그릇 넣기','입구 막기','불 지피기','장작 넣기 ✋','식히기','꺼내기 ✋'],at={load:0,seal:1,light:2,heating:3,night:4,unseal:5,unload:5,home:6,back:6}[phase]
+  // by hand: 그릇 넣기, 입구 막기, 장작 넣기(불빛 보기), 꺼내기; 불 지피기와 식히기는 저절로
+  const steps=['그릇 넣기 ✋','입구 막기 ✋','불 지피기','장작 넣기 ✋','식히기','꺼내기 ✋'],at={load:0,seal:1,light:2,heating:3,night:4,unseal:5,unload:5,home:6,back:6}[phase]
   const road='<ol class="climbSteps">'+steps.map((w,i)=>'<li class="'+(i<at?'done':i===at?'now':'')+(w.includes('✋')?' hand':'')+'">'+w+'</li>').join('')+'</ol>'
   const legend='<p class="fireKey"><span><i style="background:#c42a12"></i>빨강 은은한 불</span> <span><i style="background:#ff7a18"></i>주황 맑은 불</span> <span><i style="background:#fff0b8"></i>노란 흰빛 센 불</span></p>'
   const card=(title,words,extra='')=>road+'<div class="advice climb"><b>'+title+'</b><span class="say">'+words+'</span>'+extra+'</div>'
-  if(phase==='load')return card('오름가마 · 그릇 넣기','산비탈을 따라 칸이 이어진 큰 가마야. 마을 도공들 그릇 사이에 내 그릇을 넣어.')
-  if(phase==='seal')return card('입구 막기','칸 입구를 흙벽돌로 막아. ('+(firing?.bands||0)+'/3)')
+  if(phase==='load')return card('오름가마 · 그릇 넣기','산비탈을 따라 칸이 이어진 큰 가마야. 나무판 위 내 그릇을 가마 입구 쪽으로 끌어 넣어.')
+  if(phase==='seal')return card('입구 막기','흙벽돌 더미를 눌러 칸 입구를 막아. 한 번 누를 때마다 한 줄씩 쌓여. ('+(firing?.bands||0)+'/3)')
   if(phase==='light')return card('불 지피기','맨 아래 아궁이에 불을 붙였어.')
   if(phase==='heating')return card('장작 넣기 · 불빛 보기','장작을 끌어 가마 옆 불구멍에 넣어 봐. 불구멍이 노랗게 환해질 때 넣으면 좋아! 끝날 때 불빛 색이 그릇 빛깔이 돼.',gauge+'<progress max="'+WINDOW+'" value="0"></progress>'+legend)
   if(phase==='night')return card('식히기','하룻밤이 지나도록 가마가 천천히 식어.')
@@ -282,7 +282,9 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  const gauge='<div class="gauge" aria-label="가마 온도"><div class="bar"><span class="hit"></span><i></i></div><div class="marks"><span>은은한 불</span><span>맑은 불</span><span>센 불</span></div></div>'
  // once the time is up, the band where the needle stopped lights up, so a needle on a border is not confusing
  function markBand(){const g=panel.querySelector('.gauge');if(!g)return;const b=firing.clock>WINDOW?String(classify(firing.needle)):'';if(g.dataset.band!==b)g.dataset.band=b}
+ let zoom=1
  function layout(){
+  if(A.stage!=='paint')zoom=1
   const changed=panel.dataset.stage!==A.stage
   if(orders&&changed&&A.stage!=='ready'){orders.reset();offering=offering&&A.stage==='prep'&&A.goal==='order'&&!orders.order}
   showPurse()
@@ -348,8 +350,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   ink.u.painted.value=A.stage==='shape'&&!A.piece.marks.length?0:1
   if(A.stage==='paint'){
    panel.innerHTML='<div class="paints"><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>'+
-   '<div class="kit">'+btn('rub','지우개')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
-   '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">그릇에 직접 그려 봐. 나무판을 밀면 뒷면이 보여!</span>'
+   '<div class="kit">'+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+   '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락으로 그려. 두 손가락으로 옆으로 밀면 그릇이 돌고, 벌리면 크게 보여. 그릇 밖을 밀어도 돌아가!</span>'
    history();tools();return
   }
   panel.innerHTML='<div class="advice"><b>그릇집 주인</b><span class="say">배를 살짝 밀어 봐. 입구를 위로 당기면 키가 커져!</span></div>'+
@@ -449,6 +451,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   unit=pixels*S
   let pitch=.354,y=base+.322
+  // 그림 그리기 close-up: two fingers or the 크게 button bring the pot nearer, centred on its belly
+  if(mode==='tight'&&A.stage==='paint'&&zoom>1){pixels*=zoom;unit=pixels*S;y=base+S*(foot+A.piece.height*.5);cy=H*.52}
   if(mode==='wide'){pixels=Math.min(pixels*.78,(portrait?W*.47:W*.4)/.93);pitch=.5;y=.86;cy=H*(portrait?.56:H<600?.61:.58)}
   // the tool shop counter, seen from the front, all seven things in view
   // landscape: the counter sits right of centre so the hint card at the lower left covers no price
@@ -488,7 +492,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    }
    unit=pixels*S
   }
-  if(!portrait&&!serve&&(mode==='tight'||mode==='wide'||mode==='kiln'||mode==='climb'))fitWork(c,mode,place,()=>({cx,pixels}),(x,px)=>{cx=x;pixels=px;if(mode==='tight')unit=px*S})
+  if(!portrait&&!serve&&!(A.stage==='paint'&&zoom>1)&&(mode==='tight'||mode==='wide'||mode==='kiln'||mode==='climb'))fitWork(c,mode,place,()=>({cx,pixels}),(x,px)=>{cx=x;pixels=px;if(mode==='tight')unit=px*S})
  }
  // Where the child's hand touches the turning wall, in stand space.
  function contact(t,side,out=v3){
@@ -585,7 +589,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
     markBand()
    }
    const NEXT={loaded:'seal',sealed:'light',lit:'heating',morning:'unseal',opened:'unload'}
-   if(climbing&&A.stage==='seal'){const s=panel.querySelector('.say'),w='칸 입구를 흙벽돌로 막아. ('+firing.bands+'/3)';if(s&&s.textContent!==w)s.textContent=w}
+   if(climbing&&A.stage==='seal'){const s=panel.querySelector('.say'),w='흙벽돌 더미를 눌러 칸 입구를 막아. 한 번 누를 때마다 한 줄씩 쌓여. ('+firing.bands+'/3)';if(s&&s.textContent!==w)s.textContent=w}
    if(climbing&&NEXT[ev]){A.stage=NEXT[ev];layout();firing.enter(A.stage);buzzOn&&buzz(20)}
    else if(climbing&&ev==='unloaded'){A.stage='home';layout();firing.enter('home');say('다 구웠어! 그릇을 안고 성안 그릇집으로 돌아가자.')}
    else if(ev==='loaded'){A.stage='heating';firing.enter('heating');layout();buzzOn&&buzz(20)}
@@ -603,7 +607,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   const view=A.stage==='prep'?'wide':kilned?(climbing?'climb':'kiln'):shopping?'shop':reach?'tight:'+reach.toFixed(2):'tight'
   c.layers.set(kilned||shopping?4:0);c.userData.kilnLight=kilned?ink.u.heat.value:0
   serving=!!(orders&&A.stage==='ready'&&visitor?.who)
-  const now=W+'x'+H+'-'+view+(serving?'-serve':'')
+  const now=W+'x'+H+'-'+view+(serving?'-serve':'')+(A.stage==='paint'&&zoom>1?'-z'+zoom.toFixed(2):'')
   if(key!==now){
    if(grab)up(true)
    key=now
@@ -864,6 +868,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    if(A.piece.slip!==id){keep(snapshot());A.piece.slip=id;ink.tint(A.piece);tools()}
    say(slip[id][0]+' 바탕 위에 선을 그어 봐.');return
   }
+  if(k==='zoom'){zoom=zoom>1?1:1.7;layout();return}
   if(k==='rub'){A.pen=A.pen==='rub'?'brush':'rub';tools();say(A.pen==='rub'?'지울 곳을 문질러 봐.':'다시 붓으로 그려 봐.');return}
   if(k==='old'){classic();return}
   // a press of 물레 turns it even when the device asks for less motion: the child chose it
@@ -932,7 +937,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    pick:id=>A.stage==='shop'&&!!shop.target(id)&&gesture([shop.target(id),shop.target(id)],80),picked:()=>shop?.picked||'',tools:()=>orders?orders.state.tools.slice():[],
    give:()=>orders?.mode==='give'&&gesture([new T.Vector3(0,base+.25,0),new T.Vector3(0,base+.25,1.05)],700),
    load:()=>gesture(['pot','plate'],700),
-   log:()=>gesture(['logs','firebox'],420),flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
+   log:()=>gesture(['logs','firebox'],420),logTo:(dy=0,dz=0)=>gesture(['logs',firing.target('firebox').add(new T.Vector3(0,dy,dz))],420),bands:()=>firing?.bands||0,fed:()=>firing?.fed||0,flaring:()=>!!firing?.flaring,good:()=>firing?.good||0,
    unload:()=>gesture(['pot','outside'],700),
    seal:()=>A.stage==='seal'&&gesture(['bricks','bricks'],120),
    light:()=>A.stage==='light'&&gesture(['mouth','mouth'],120),
@@ -941,10 +946,20 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    skipTrip:()=>{if(!trip)return false;endTrip();return true},
    // the automatic checks read these: the customer's path, and screen points of what the child touches now
    visitor:()=>visitor,stand:()=>stand,pot:()=>({body,S,base,foot,r:Math.max(...A.piece.r),h:A.piece.height}),
+   view:()=>({angle:A.angle,zoom,unit}),
    targets:()=>qaTargets()
   }
  }
  window.addEventListener('resize',cancel)
  document.addEventListener('pointerdown',e=>{if(grab)cancel()},true)
+ // 그림 그리기: two fingers turn the pot (slide sideways together) and zoom (spread or pinch).
+ // One finger still paints; the second finger cancels that stroke (the line above) and the two
+ // fingers then steer the view.
+ const fingers=new Map();let pinch=null
+ const two=()=>{const [a,b]=[...fingers.values()];return {x:(a.x+b.x)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}
+ document.addEventListener('pointerdown',e=>{if(panel.hidden||A.stage!=='paint'||e.pointerType==='mouse')return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){const m=two();pinch={x:m.x,d:Math.max(m.d,24),angle:A.angle,zoom}}},true)
+ document.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&fingers.size===2&&A.stage==='paint'){const m=two();A.angle=angleWrap(pinch.angle+(m.x-pinch.x)/Math.max(unit,1)*1.28);rotate();const z=clamp(pinch.zoom*m.d/pinch.d,1,2.4);if(Math.abs(z-zoom)>.02){zoom=z<1.05?1:z;const zb=panel.querySelector('[data-w="zoom"]');if(zb)zb.lastChild.textContent=zoom>1?'작게':'크게'}}},true)
+ const lift=e=>{fingers.delete(e.pointerId);if(fingers.size<2)pinch=null}
+ document.addEventListener('pointerup',lift,true);document.addEventListener('pointercancel',lift,true)
  return {enter,exit,tick,tap,move,up,hint:()=>'물레가 돌 때 그릇의 옆을 눌러 봐요. 입구를 위로 당기면 키가 커져요.'}
 }
