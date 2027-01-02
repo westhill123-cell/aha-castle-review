@@ -53,8 +53,8 @@ export function push(original,t,by,spread){
 }
 export const counts=p=>p.marks.reduce((n,m)=>n+m.xy.length/2,0)
 // fire: the kiln heat the child chose (0 gentle, 1 clear, 2 strong). Older works have none and read as 1.
-// 붓질 수(솜씨): 전체 칠하기는 몇 번 눌러도 1번으로만 셈 (2027-01-02)
-export const strokesOf=p=>{const m=p?.marks||[];return m.filter(x=>x.tool!=='fill').length+(m.some(x=>x.tool==='fill')?1:0)}
+// 붓질 수(솜씨 덤·도장·첫 주문 솜씨 별): 붓으로 그은 것만 셈. 전체 칠하기·도장·귀얄은 세지 않음 (2027-01-02 원장님 확정)
+export const strokesOf=p=>(p?.marks||[]).filter(x=>x.tool==='brush').length
 export const fireOf=p=>[0,1,2].includes(p?.fire)?p.fire:1
 // temp: where the kiln needle stopped (orders only use it for the fire 덤); older works have none
 export function copy(p){const c={height:p.height,r:p.r.slice(),slip:p.slip,line:finite(p.line,.015,.93)?p.line:.18,marks:p.marks.slice(),fire:fireOf(p)};if(finite(p.temp,0,1.5))c.temp=p.temp;if(Number.isInteger(p.goodLogs)&&p.goodLogs>=0&&p.goodLogs<50)c.goodLogs=p.goodLogs;return c}

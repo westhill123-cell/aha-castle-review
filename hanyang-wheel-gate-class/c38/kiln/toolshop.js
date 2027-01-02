@@ -2,6 +2,7 @@
 // from orders on things used in the next pot. Every price is shown by a stack of coins in front of
 // the thing; nothing is random, nothing can be bought twice, and there is no debt.
 import * as T from '../lib/three.module.js'
+import {TITLES} from './orders.js'
 
 // what each item unlocks is an index into clay.js slip/inks or a brush size, used by the paint stage
 export const GOODS=[
@@ -12,8 +13,8 @@ export const GOODS=[
  {id:'bigbrush',name:'아주 굵은 붓',price:3,unlock:['tip',3],color:0xc99a55,kind:'brush'},
  // 4단계: two more for the harder orders, so the list ends at seven
  // these two open when the child's title reaches 솜씨 좋은 도공 (8 points)
- {id:'silver',name:'은빛 물감',price:3,unlock:['ink',12],color:0xc3c8cf,kind:'jar',level:4},
- {id:'leaf',name:'연둣빛 바탕흙',price:3,unlock:['slip',8],color:0xcfe3a8,kind:'clay',level:4}
+ {id:'silver',name:'은빛 물감',price:3,unlock:['ink',12],color:0xc3c8cf,kind:'jar',level:TITLES[1][0]},
+ {id:'leaf',name:'연둣빛 바탕흙',price:3,unlock:['slip',8],color:0xcfe3a8,kind:'clay',level:TITLES[1][0]}
 ]
 
 export function makeToolshop({stand,T:_}){
