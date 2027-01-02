@@ -193,4 +193,4 @@
 #turner .order.sell .sellRow span{flex:0 0 auto;font-weight:800;font-size:14px}
 #turner .order.sell .sellRow small{flex:1 1 auto;font-size:12px;color:#7a4a1c}
 #turner .order.sell .sellRow button{min-height:44px;padding:4px 12px}
-#turner .dryTag{position:absolute;left:var(--edge2);bottom:64px;pointer-events:none;background:#fff1dbf2;border:2px solid #e3ba81;border-radius:12px;padding:3px 10px;font-size:13px;color:#673113}
+#turner .advice .dryTag{display:block;margin-top:3px;font-size:12px;color:#8a4a1c;font-weight:700}

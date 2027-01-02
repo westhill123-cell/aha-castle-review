@@ -65,13 +65,14 @@ export const strokesOf=p=>(p?.marks||[]).filter(x=>x.tool==='brush').length
 export const fireOf=p=>[0,1,2].includes(p?.fire)?p.fire:1
 // temp: where the kiln needle stopped (orders only use it for the fire 덤); older works have none
 // 흙가래 붙이기 (3차): parts stuck onto the pot, {kind,t,a,s}; see parts.js
-export const PART_KINDS=['loop'],T_MIN=.2,T_MAX=.9
+export const PART_KINDS=['loop','spout','ear'],T_MIN=.2,T_MAX=.9
 export function cleanParts(v){
  if(v===undefined)return []
  if(!Array.isArray(v)||v.length>3)return null
  const out=[]
  for(const q of v){
   if(!q||!PART_KINDS.includes(q.kind)||!finite(q.t,T_MIN,T_MAX)||!finite(q.a,0,1)||![0,1,2].includes(q.s))return null
+  if(out.some(o=>o.kind===q.kind))return null
   out.push({kind:q.kind,t:+q.t.toFixed(3),a:+q.a.toFixed(4),s:q.s})
  }
  return out
