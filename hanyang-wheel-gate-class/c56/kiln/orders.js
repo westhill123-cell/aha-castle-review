@@ -107,7 +107,7 @@ export function bonusOf(piece,o,owns,goods){
  const strokes=strokesOf(piece),art=strokes>=ART_STROKES
  out.push({key:'art',ok:art,text:art?'그림을 정성껏 그렸구나! 붓질 '+strokes+'번. 덤 1닢':'붓질 '+strokes+'번. ('+ART_STROKES+'번부터 덤)'})
  // things bought in the shop, used on this pot: the customer is even more pleased
- const used=(goods||[]).filter(g=>owns(g.id)&&(g.unlock[0]==='ink'?piece.marks?.some(m=>m.ink===g.unlock[1]):g.unlock[0]==='slip'?piece.slip===g.unlock[1]:g.unlock[0]==='stamp'?piece.marks?.some(m=>m.tool==='petal'||m.tool==='star'):g.unlock[0]==='tool'?(g.unlock[1]==='stand2'?false:g.unlock[1]==='bigwheel'?piece.height>2.58||Math.max(...piece.r)>1.37:piece.marks?.some(m=>m.tool===g.unlock[1])):piece.marks?.some(m=>m.size===.15)))
+ const used=(goods||[]).filter(g=>owns(g.id)&&(g.unlock[0]==='ink'?piece.marks?.some(m=>m.ink===g.unlock[1]):g.unlock[0]==='slip'?piece.slip===g.unlock[1]:g.unlock[0]==='stamp'?piece.marks?.some(m=>g.unlock[1]===2?(m.tool==='fish'||m.tool==='lotus'):(m.tool==='petal'||m.tool==='star')):g.unlock[0]==='tool'?(g.unlock[1]==='stand2'?false:g.unlock[1]==='gupkal'?radius(piece.r,.06)<=.55*Math.max(...piece.r):g.unlock[1]==='bigwheel'?piece.height>2.58||Math.max(...piece.r)>1.37:piece.marks?.some(m=>m.tool===g.unlock[1])):piece.marks?.some(m=>m.size===.15)))
  if(used.length)out.push({key:'tool',ok:true,text:'가게에서 산 '+used[0].name+'(으)로 꾸민 그릇이라 손님이 더 기뻐해. 덤 1닢'})
  return out
 }

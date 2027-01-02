@@ -30,7 +30,7 @@ const glyph={zoom:'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21
  star:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',
 }
 export const icon=k=>glyph[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>':''
-const STAMPS=['petal','star','band']
+const STAMPS=['petal','star','band','fish','lotus']
 export const btn=(k,text,art=k,css='')=>'<button type="button" data-w="'+k+'" class="'+css+'">'+icon(art)+text+'</button>'
 export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
  const css=document.createElement('link');css.rel='stylesheet';css.href='kiln/turn.css';document.head.append(css)
@@ -157,6 +157,8 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   get('star')?.setAttribute('aria-pressed',String(A.pen==='star'))
   get('ring')?.setAttribute('aria-pressed',String(A.pen==='ring'))
   get('band')?.setAttribute('aria-pressed',String(A.pen==='band'))
+  get('fish')?.setAttribute('aria-pressed',String(A.pen==='fish'))
+  get('lotus')?.setAttribute('aria-pressed',String(A.pen==='lotus'))
  }
  let stored=null,parentID=null,draft=null,first=true
  function view(item){
@@ -407,12 +409,12 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(A.stage==='paint'){
    const cur=inks[A.ink]||inks[0]
    panel.innerHTML=(paintsMini?'<div class="paints mini"><button type="button" data-w="paintsOpen" style="--pigment:'+(A.pen==='rub'?'#ffffff':cur[1])+'" aria-label="색 고르기 펼치기"></button><small>색</small></div>':'<div class="paints"><button type="button" class="fold" data-w="paintsFold" aria-label="색 고르기 접기">접기</button><b>바탕</b><div>'+swatches('slip',slip,A.piece.slip)+'</div><b>붓 색</b><div>'+swatches('ink',inks,A.ink)+'</div><div class="tips">'+[0,1,2,3].filter(n=>have('tip',n)).map((n)=>'<button data-w="tip'+n+'" aria-label="'+['가는 붓','중간 붓','굵은 붓','아주 굵은 붓'][n]+'"><i style="width:'+(6+7*n)+'px"></i></button>').join('')+'</div></div>')+
-   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('tool','ring')?btn('ring','귀얄 붓'):'')+(have('tool','band')?btn('band','국화 띠','petal'):'')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+   '<div class="kit">'+btn('fill','전체 칠하기','base')+(have('tool','ring')?btn('ring','귀얄 붓'):'')+(have('tool','band')?btn('band','국화 띠','petal'):'')+(have('stamp',1)?btn('petal','꽃 도장')+btn('star','별 도장'):'')+(have('stamp',2)?btn('fish','물고기 도장','petal')+btn('lotus','연꽃 도장','petal'):'')+btn('rub','지우개')+btn('zoom',zoom>1?'작게':'크게')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
    '<div class="lower">'+btn('back','빚기')+btn('glass','유약 입히기','next','fire')+'</div><span class="strokeTip say">한 손가락은 그리기, 두 손가락은 돌리기·크게 보기야.</span>'
    history();tools();return
   }
   panel.innerHTML='<div class="advice"><b>그릇집 주인</b><span class="say">배를 살짝 밀어 봐. 입구를 위로 당기면 키가 커져!</span></div>'+
-  '<div class="kit">'+btn('palm','손바닥')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
+  '<div class="kit">'+btn('palm','손바닥')+(have('tool','gupkal')?btn('gup','굽 깎기','smooth'):'')+btn('spin','물레')+btn('undo','되돌리기')+btn('redo','다시','undo')+'</div>'+
   '<div class="lower">'+btn('reset','새 흙')+btn('paint','그림 그리기','brush','fire')+'</div>'
   const aux=document.createElement('div');aux.className='shelf'
   const n=list().length
@@ -998,6 +1000,15 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   }
   if(k==='zoom'){zoom=zoom>1?1:1.7;layout();return}
   if(k==='paintsFold'||k==='paintsOpen'){paintsMini=k==='paintsFold';layout();return}
+  if(k==='gup'){
+   // 굽칼 (명장 10닢): each press pares the foot a little slimmer, down to the clay's own limit
+   // the foot may go down to about half the pot's widest part, less so higher up, so a few presses finish it
+   const r=A.piece.r,lo=i=>bounds(i/N)[0],before=r.slice(),top=Math.max(...r)
+   for(let i=0;i<=8;i++){const k2=.16*(1-i/9),floor=Math.max(lo(i),top*(.45+.055*i));if(r[i]>floor)r[i]=Math.max(floor,r[i]*(1-k2))}
+   if(r.every((x,i)=>Math.abs(x-before[i])<.006)){for(let i=0;i<=8;i++)r[i]=before[i];say('굽이 이미 가장 날씬해. 더 깎으면 그릇이 서지 못해.');return}
+   keep({piece:{...copy(A.piece),r:before},angle:A.angle});mark();kick(.03);cue?.('rub',.5);buzzOn&&buzz(10)
+   say('굽칼로 그릇 발을 깎았어. 발이 날씬해지면 그릇이 가벼워 보여.');return
+  }
   if(k==='fill'){
    // 전체 칠하기 (2027-01-02): the chosen ink covers the whole pot; pressing again only changes the colour
    const last=A.piece.marks.at(-1)
@@ -1018,6 +1029,10 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   if(k==='band'){
    // 국화 도장 띠 (도공 6닢): one press stamps twelve little chrysanthemums all round at that height (인화)
    A.pen=A.pen==='band'?'brush':'band';tools();say(A.pen==='band'?'그릇의 한 높이를 누르면 작은 국화가 한 바퀴 촘촘히 찍혀. 이걸 인화라고 해.':'다시 붓으로 그려 봐.');return
+  }
+  if(k==='fish'||k==='lotus'){
+   // 물고기·연꽃 도장 (명장 8닢): 분청사기에 자주 나오는 무늬, 한 번 누르면 하나
+   A.pen=A.pen===k?'brush':k;tools();say(A.pen===k?'그릇을 누르면 '+(k==='fish'?'물고기':'연꽃')+'가 하나 찍혀. 분청사기에 자주 나오는 무늬야.':'다시 붓으로 그려 봐.');return
   }
   if(k==='petal'||k==='star'){
    // 꽃·별 도장 (2027-01-02, 가게 5닢): each touch stamps one flower or star in the chosen ink
