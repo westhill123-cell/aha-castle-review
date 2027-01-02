@@ -117,7 +117,11 @@ export function makeToolshop({stand,T:_}){
  return {group,
   show(owned){group.visible=true;for(const it of items)it.root.visible=!owned.includes(it.g.id)},
   hide(){group.visible=false;S.picked=null},
-  pick(ray){const h=ray.intersectObjects(items.filter(i=>i.root.visible).map(i=>i.hit),false)[0];return h?h.object.userData.good:null},
+  // the front row's touch boxes reach up over the back row on screen: of every box the finger's ray passes
+  // through, the thing whose middle lies nearest the ray is the one meant (2027-01-03, 검사 세션 9i)
+  pick(ray){const hs=ray.intersectObjects(items.filter(i=>i.root.visible).map(i=>i.hit),false);if(!hs.length)return null
+   let best=null,bd=1e9;for(const h of hs){const it=items.find(i=>i.hit===h.object);if(!it)continue;it.root.updateWorldMatrix(true,false);const c=it.root.localToWorld(new T.Vector3(0,.08,0)),d=ray.ray.distanceSqToPoint(c);if(d<bd){bd=d;best=it}}
+   return best?best.g.id:null},
   select(id){S.picked=id},
   get picked(){return S.picked},
   // the bought thing lifts off the counter and drops into the child's basket, below the picture

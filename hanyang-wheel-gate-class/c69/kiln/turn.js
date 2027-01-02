@@ -231,7 +231,7 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
   visitor.want({id:'view-'+B.r.id})
   if(B.phase==='want'&&visitor.here){visitor.receive();B.phase='recv';B.t=0}
   if(B.phase==='recv'){B.t+=dt;if(B.t>.7){const a=[];if(B.r.pts)a.push('솜씨 '+B.r.pts+'점');if(B.r.coins)a.push('엽전 '+B.r.coins+'닢');visitor.happy((B.r.name+': 잘 쓸게요!')+(a.length?' '+a.join(' + '):''),3);B.phase='happy';cue?.('wood',.5);buzzOn&&buzz(16)}}
-  if(visitor.carrying){const h=visitor.hands(v3b),R=S*Math.max(...A.piece.r);h.x-=.9*R*.88;h.z-=.43*R*.88;h.setY(h.y-S*(foot+A.piece.height)*.58)
+  if(visitor.carrying){const h=visitor.hands(v3b),ks=body.scale.x,R=ks*Math.max(...A.piece.r);h.x-=.9*R*.88;h.z-=.43*R*.88;h.setY(h.y-ks*(foot+A.piece.height)*.58)
    if(c){for(let i=0;i<40;i++){stand.updateMatrixWorld(true);const q=stand.localToWorld(v3c.copy(h)).project(c);if((1-q.y)/2<=1-40/H)break;h.y+=.03}}
    body.position.lerp(h,Math.min(1,dt*7));body.visible=true}
   const gone=visitor.tick(dt*1.6,t,false,c,true)==='gone'
@@ -807,10 +807,11 @@ export function build({THREE:T,scene,ui,notify,cue,back},classic,drop){
    // the pot rests in the customer's hands: its foot a little below them
    // held low in both arms, so the customer's face stays in view above the pot
    // the pot sits just in front of the hands (toward the way the customer faces), so the fingers touch its sides and never poke through
-   const h=visitor.hands(v3b),R=S*Math.max(...A.piece.r)
+   // the pot shrinks when it is big (body.scale), so the hands hold its real, smaller size
+   const h=visitor.hands(v3b),ks=body.scale.x,R=ks*Math.max(...A.piece.r)
    // clearly in front of the hands (they hold it from behind, so no finger pokes through) and higher, so its foot stays on screen
    h.x-=.9*R*.88;h.z-=.43*R*.88
-   h.setY(h.y-S*(foot+A.piece.height)*.58)
+   h.setY(h.y-ks*(foot+A.piece.height)*.58)
    // a tall pot held this low can drop below the bottom edge: lift it until its foot is on screen
    if(c){for(let i=0;i<40;i++){stand.updateMatrixWorld(true);const q=stand.localToWorld(v3c.copy(h)).project(c);if((1-q.y)/2<=1-40/H)break;h.y+=.03}}
    body.position.lerp(h,Math.min(1,dt*7));body.visible=true
